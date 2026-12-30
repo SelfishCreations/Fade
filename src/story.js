@@ -97,7 +97,7 @@ export const EPISODES=[
   {fx:{trust:1}}]},
  {n:'Collections',steps:[
   {s:'soi',w:'twophones',l:[['twophones','This gym is on the list now. Nothing personal. I liked the envelope thing.'],['me','What does it take to get it off the list?'],['twophones','Me, on my back, in front of witnesses. He respects paperwork.']]},
-  {f:'twophones',a:'soi',l:8,p:1000,must:1,win:[['twophones','Consider it stamped.'],['','Both of his phones ring. He answers neither.']],lose:[['lek','He spins because he is afraid to stand close. Stand close.']]},
+  {f:'twophones',a:'soi',l:6.5,p:1000,must:1,win:[['twophones','Consider it stamped.'],['','Both of his phones ring. He answers neither.']],lose:[['lek','He spins because he is afraid to stand close. Stand close.']]},
   {s:'soi',w:'tenant',l:[['','At the end of the street, a figure in black. No crowd sound. Just rain.'],['tenant','You wrap your hands the old way. Over the thumb, twice. Who taught you that?'],['me','My coach.'],['tenant','Mine too.'],['','When the light changes, there is nobody there.']]},
   {fx:{rep:3}}]}]},
 {id:'e4',n:'High Ground',p:'Tokyo',d:'Forty floors up, a guest list of eight, and a face you half know.',hub:{a:'rooftop',city:'Tokyo',l:8},ch:[
