@@ -44,7 +44,7 @@ export const title=l=>TITLES.filter(t=>l>=t[0]).pop()[1];
 export const need=l=>90+l*45;
 export const STATS=[['pow','Power','Damage on every strike'],['spd','Speed','Hands, feet and footwork'],['stm','Stamina','Gas tank and recovery'],['def','Defense','Damage taken goes down'],['chin','Chin','Health and stun resistance']];
 export const npc=(l,st)=>{const b=Math.min(9,1.5+l*.72);return st=='box'?{pow:b+1,spd:b,stm:b,def:b-.5,chin:b+.5}:st=='kick'?{pow:b,spd:b+1,stm:b,def:b,chin:b}:{pow:b+.5,spd:b,stm:b+.5,def:b,chin:b}};
-export const UNLOCK={durag:2,band:2,stars:2,mongkol:3,stripes:3,chain:4,geometric:4,bolts:5,shades:6,smoke:6,flames:7,shins:3};
+export const UNLOCK={}; // every look is open from the start
 const KEY='fade-save-1';
 export const save={me:null,mine:[],act:0,xp:0,lvl:1,sp:0,st:{pow:3,spd:3,stm:3,def:3,chin:3},prog:0,stars:{},drills:{},w:0,l:0,ko:0,pick:'kai',set:{q:null,m:.55,s:.9}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(save,s)}catch(e){}
