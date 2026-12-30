@@ -5,7 +5,7 @@ export const TONES=['#f0c6a8','#dba47c','#c08153','#94603d','#6f4730','#4b3022',
 export const toneColor=t=>{const x=Math.min(.9999,Math.max(0,t))*(TONES.length-1),i=x|0;return TONES[i].clone().lerp(TONES[i+1],x-i)};
 export const BAKE_F=`precision highp float;varying vec3 vP,vN;varying vec2 vU;varying float vHead;
 uniform float uMode,uTone,uBrow,uBeard,uHairLo,uHairHi,uHairDen,uFem,uScar,uSlit,uAnk,uHand,uKnee,uTatA,uTatL,uTatC,uTatB,uLine;uniform vec3 uSkin,uHair,uAnkC,uAnkC2,uHandC,uHandC2,uKneeC;
-uniform vec3 jE,jW,jK,jKn,jA,jT,jS,jH;uniform float hS,uHT;uniform vec3 jHd;
+varying float vFin;uniform vec3 jE,jW,jK,jKn,jA,jT,jS,jH;uniform float hS,uHT;uniform vec3 jHd;
 ${NOISE}
 float band(float t,float n,float w){float f=fract(t*n);return sst(0.,.12,f)*sst(w+.12,w,f);}
 float tat(vec3 p,float t,float a,float k){ // t along limb, a angle
@@ -76,9 +76,9 @@ void main(){vec3 p=vP,ap=vec3(abs(p.x),p.yz);float dv=abs(vU.y-.4833),u=vU.x;flo
  col=mix(col,vec3(.018,.024,.03)+col*.12,ink*.82);
  // ---- wraps: hands, ankles, knee sleeves
  vec3 wc;float wm=0.;
- if(uHand>.5&&isH>.5){float e=sst(.70,.715,tf);float fing=sst(1.32,1.28,th);if(uHand>1.5)fing=sst(1.75,1.7,th);wm=e*fing;vec3 fd=normalize(fa),rv=ap-jE-fd*dot(ap-jE,fd),fu=normalize(cross(fd,vec3(0.,0.,1.)));float t=tf*13.+atan(dot(rv,cross(fd,fu)),dot(rv,fu))/6.283*(th>.45?0.:1.);float b=fract(t);float ridge=sst(0.,.16,b)*sst(1.,.9,b);wc=uHandC*(.62+.38*ridge)*(.86+.2*vn(p*1400.));if(tf>.7&&tf<.735)wc=uHandC2;col=mix(col,wc,wm);h=mix(h,ridge*2.2+vn(p*1500.)*.7,wm);ro=mix(ro,.86,wm);}
+ if(uHand>.5&&isH>.5){float e=sst(.70,.715,tf);float fing=sst(.13,.09,vFin);if(uHand>1.5)fing=sst(.4,.35,vFin);wm=e*fing;vec3 fd=normalize(fa),rv=ap-jE-fd*dot(ap-jE,fd),fu=normalize(cross(fd,vec3(0.,0.,1.)));float t=tf*13.+atan(dot(rv,cross(fd,fu)),dot(rv,fu))/6.283*(th>.45?0.:1.);float b=fract(t);float ridge=sst(0.,.16,b)*sst(1.,.9,b);wc=uHandC*(.62+.38*ridge)*(.86+.2*vn(p*1400.));if(tf>.7&&tf<.735)wc=uHandC2;col=mix(col,wc,wm);h=mix(h,ridge*2.2+vn(p*1500.)*.7,wm);ro=mix(ro,.86,wm);}
  if(uAnk>.5){float e=onLeg*sst(.665,.675,tl);float toe=sst(jT.z-.012*s,jT.z-.02*s,p.z);float heel=1.-sst(.034*s,.03*s,length(vec2(p.z-(jA.z-.062*s),(ap.y-.018*s))))*1.;wm=e*toe*heel;float b=fract((ap.y*1.3-p.z*.9)/s*24.);float ridge=sst(0.,.12,b)*sst(1.,.92,b);wc=uAnkC*(.7+.3*ridge)*(.85+.2*vn(p*1300.));if(tl<.7)wc=uAnkC2;col=mix(col,wc,wm);h=mix(h,ridge*1.8+vn(p*1500.)*.7,wm);ro=mix(ro,.88,wm);}
  if(uKnee>.5){wm=onLeg*sst(-.27,-.255,tl)*sst(.24,.225,tl);wc=uKneeC*(.8+.2*vn(p*1400.));if(abs(tl+.245)<.018||abs(tl-.215)<.018)wc*=1.5;col=mix(col,wc,wm);h=mix(h,vn(p*1500.)*.8+sin(tl*180.)*.3,wm);ro=mix(ro,.85,wm);}
  if(uMode<.5)gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),ro);else gl_FragColor=vec4(vec3(clamp(.45+h*.07,0.,1.)),1.);
 }`;
-export const BAKE_V=`varying vec3 vP,vN;varying vec2 vU;varying float vHead;attribute float aHead;uniform vec2 uOff;void main(){vP=position*2.4;vN=normal;vU=uv;vHead=aHead;gl_Position=vec4((uv+uOff)*2.-1.,0.,1.);}`;
+export const BAKE_V=`varying vec3 vP,vN;varying vec2 vU;varying float vHead,vFin;attribute float aHead,aFin;uniform vec2 uOff;void main(){vP=position*2.4;vN=normal;vU=uv;vHead=aHead;vFin=aFin;gl_Position=vec4((uv+uOff)*2.-1.,0.,1.);}`;
