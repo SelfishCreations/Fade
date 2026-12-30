@@ -35,7 +35,7 @@ export class Fighter{
   else if(this.st=='atk'){const m=this.mv,q=dt*rate;this.t+=q-dt;const t=this.t,gap=this.pos.distanceTo(o.pos),lim=m.sp?.62:.7;if(t<m.su){const u=t/m.su,v=m.lunge/m.su*2*u*(m.id=='flyknee'?1.1:1);if(gap>lim)mv.addScaledVector(F,v*rate)}
     if(t>=m.su-.1&&!this.sfx){this.sfx=1;this.m.ev('swing',{s:this.side,p:m.dmg})}
     if(t>=m.su&&t<=m.su+m.ac+q&&!this.hitDone)this.m.tryHit(this,o,m);
-    if(this.buf&&t>m.su+m.ac+(this.hitDone?.03:m.rc*.55)&&!m.sp){this.st='idle';if(this.buf.b==BTN.F&&this.fcd>0)this.buf=null;else return this.step(0,{...inp,press:0})}
+    if(this.buf&&t>m.su+m.ac+m.rc*(/[fk]$/.test(m.limb)?(this.hitDone?.5:.8):this.hitDone?.1:.55)&&!m.sp){this.st='idle';if(this.buf.b==BTN.F&&this.fcd>0)this.buf=null;else return this.step(0,{...inp,press:0})}
     if(t>=m.dur){this.set('idle');}}
   else if(this.st=='fade'){const u=this.t/.34;mv.addScaledVector(this.fd,4.2*Math.max(0,1-u));if(u>=1||(this.buf&&u>.55))this.set('idle')}
   else if(this.st=='hit'){if(this.t>=this.d)this.set('idle')}
@@ -45,7 +45,7 @@ export class Fighter{
   this.vel.lerp(mv,1-Math.exp(-(this.st=='atk'?30:13)*dt));this.pos.addScaledVector(this.vel,dt).addScaledVector(this.kb,dt);this.kb.multiplyScalar(Math.exp(-6.5*dt))}
  pose(dt){const r=this.rig,st=this.st;let p=STY[this.style],rate=13,aim=null,opt={bounce:this.style=='muay'?5.2:7.4,live:1};const o=this.opp;const tired=1-this.stam/100;
   if(!(st=='atk'&&this.mv.wrap)){const c=r.cur;for(const k of [3,28,36])if(c[k]<-3.6)c[k]+=6.2832}
-  if(st=='atk'){p=movePose(this.mv,this.t,p,this.out);rate=60;aim={limb:this.mv.limb,p:o.rig.point(this.mv.at),heel:this.mv.heel,w:this.t<this.mv.su+this.mv.ac&&this.m.reach(this,o,this.mv)?1:0}}
+  if(st=='atk'){p=movePose(this.mv,this.t,p,this.out);rate=Math.min(60,18+this.t*420);aim={limb:this.mv.limb,p:o.rig.point(this.mv.at),heel:this.mv.heel,w:this.t<this.mv.su+this.mv.ac&&this.m.reach(this,o,this.mv)?1:0}}
   else if(st=='block'){p=this.low?this.poses.blockLow:this.poses.block;rate=24;opt.bounce=0}
   else if(st=='fade'){p=this.poses.fade;rate=22;opt.bounce=0}else if(st=='stun'){p=this.poses.stun;rate=9;r.sp.tr[1]+=Math.sin(this.t*7)*dt*9;r.sp.hr[1]+=Math.sin(this.t*5)*dt*12;opt.bounce=0}
   else if(st=='down'||st=='ko'){const f=st=='ko'&&this.d<0?0:1;p=this.t<.26&&f?this.poses.fall:this.poses.down;rate=this.t<.26?11:9;opt={bounce:0,live:st=='ko'?.5:1,limp:1}}else if(st=='up'){p=this.t<.42?this.poses.sit:STY[this.style];rate=this.t<.42?8:9;opt.bounce=0}
@@ -108,7 +108,7 @@ export class Match{
   this.fx.update(sd>0?sd:dt*.15);this.hype=Math.max(this.phase=='end'?.8:0,this.hype-dt*.5);this.camera(dt);const mid=a.pos.clone().lerp(b.pos,.5);this.arena.update(dt*Math.max(k,.3),mid,this.hype,this.cam);this.post.render(dt,this.arena.exp,this.des)}
  collide(){const [a,b]=this.f,d=V().subVectors(b.pos,a.pos).setY(0),l=d.length()||.01,m=a.st=='down'||b.st=='down'||a.st=='ko'||b.st=='ko'?.4:.58;if(l<m){d.multiplyScalar((m-l)/2/l);a.pos.sub(d);b.pos.add(d)}for(const f of this.f){const B=this.bound;if(this.o.arena=='gym'||this.o.arena=='fadedome'){f.pos.x=cl(f.pos.x,-B,B);f.pos.z=cl(f.pos.z,-B,B)}else{const r=Math.hypot(f.pos.x,f.pos.z);if(r>B)f.pos.multiplyScalar(B/r)}}}
  camera(dt){const [a,b]=this.f,mid=a.pos.clone().lerp(b.pos,.5),ax=V().subVectors(b.pos,a.pos).setY(0),gap=ax.length();ax.normalize();const n=V(-ax.z,0,ax.x);if(n.dot(this.fr)<0&&n.dot(this.fr)>-.2)n.copy(this.fr);this.fr.lerp(n,1-Math.exp(-2.4*dt)).normalize();
-  const asp=this.cam.aspect,fv=this.cam.fov*Math.PI/360,wide=(gap+1.55)/2/Math.tan(fv)/asp;let D=cl(Math.max(wide,3.75),3.75,asp<.8?9:6.4),p=mid.clone().addScaledVector(this.fr,D).setY(1.25+D*.045),l=mid.clone().setY(asp<.8?.72:1.1),k=5;
+  const asp=this.cam.aspect,fv=this.cam.fov*Math.PI/360,wide=(gap+1.55)/2/Math.tan(fv)/asp;const lowH=innerHeight<440&&asp>1.2;const nD=lowH?4.55:3.75;let D=cl(Math.max(wide,nD),nD,asp<.8?9:6.4),p=mid.clone().addScaledVector(this.fr,D).setY((lowH?1.42:1.25)+D*.045),l=mid.clone().setY(asp<.8?.72:lowH?1.36:1.1),k=5;
   if(this.phase=='intro'){const w=this.pt<1.7?0:1,f=this.f[w],t=this.pt-(w?1.7:0),F=f.fwd(),L=V(F.z,0,-F.x);if(L.dot(this.fr)<0)L.negate();const by=f.rig.s;p=f.pos.clone().addScaledVector(F,1.5-t*.12).addScaledVector(L,(.75-t*.2)).setY((1.42+t*.05)*by);l=f.pos.clone().setY(1.42*by);k=99}
   if(this.phase=='end'&&this.pt>1.9){const f=this.f[a.st=='win'?0:1],t=this.pt-1.9;p=f.pos.clone().addScaledVector(f.fwd().applyAxisAngle(V(0,1,0),-.5+t*.22),2.5).setY(.8+t*.12);l=f.pos.clone().setY(1.3);k=this.pt<2?99:6}
   if(this.cut){const c=this.cut;c.t+=dt;if(c.t<c.d){p=c.p.clone().add(V(c.t*.18,c.t*.05,0));l=c.ko?b.st=='ko'?b.rig.wp[3].clone().lerp(c.l,.4):a.rig.wp[3].clone().lerp(c.l,.4):c.l;k=c.t<dt*1.5?99:8}else{this.cut=null;k=99}}
