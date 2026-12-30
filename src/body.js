@@ -59,10 +59,10 @@ function geo(P,N,t,ix,L=[]){const g=new T.BufferGeometry(),vi=B[t+'.vi'];g.setAt
 
 
 const col=c=>new T.Color(c),quad=[];
-export const ACC={hair:['bald','buzz','twists','locs','afro','cornrows','mohawk','curls','ponytail','wild','long','bushy','freeform'],beard:['none','stubble','goatee','full'],tat:['none','tribal','geometric','smoke'],top:['none','tank','rash','bra','tee'],hands:['wraps','gloves','mma','bare'],ankles:['none','wraps','shins'],style:['muay','kick','box']};
+export const ACC={hair:['bald','buzz','twists','locs','afro','cornrows','mohawk','curls','ponytail','wild','long','bushy','freeform','bantu','taper'],beard:['none','stubble','goatee','full'],tat:['none','tribal','geometric','smoke'],top:['none','tank','rash','bra','tee'],hands:['wraps','gloves','mma','bare'],ankles:['none','wraps','shins'],style:['muay','kick','box']};
 function bake(rd,g,c,J,j,size){
  const fem=c.g=='f'?1:0,H=c.hair||{},st=H.style||'twists';
- const hs={bald:[0,.001,0],buzz:[0,.14,.85],twists:[.05,.34,1],locs:[0,.12,1],afro:[0,.2,1],cornrows:[0,.1,.75],mohawk:[.12,.4,.6],curls:[.04,.32,1],ponytail:[0,.03,1],wild:[0,.16,1],long:[0,.12,1],bushy:[0,.2,1],freeform:[0,.13,1]}[st];
+ const hs={bald:[0,.001,0],buzz:[0,.14,.85],twists:[.05,.34,1],locs:[0,.12,1],afro:[0,.2,1],cornrows:[0,.1,.75],mohawk:[.12,.4,.6],curls:[.04,.32,1],ponytail:[0,.03,1],wild:[0,.16,1],long:[0,.12,1],bushy:[0,.2,1],freeform:[0,.13,1],bantu:[0,.03,1],taper:[0,.07,1]}[st];
  const fade=H.fade??1;const v=n=>({value:n}),ab=i=>{const a=j(i).clone();a.x=Math.abs(a.x);return a};
  const u={uMode:v(0),uTone:v(c.tone),uSkin:v(toneColor(c.tone)),uHair:v(col(H.root||H.color||'#0d0a09')),uBrow:v(c.browT??1),uBeard:v(ACC.beard.indexOf(c.beard||'none')),uHairLo:v(hs[0]*fade),uHairHi:v(hs[1]*fade+.002),uHairDen:v(hs[2]),uFem:v(fem),uScar:v(c.scar||0),uSlit:v(c.slit?1:0),
  uAnk:v(c.ankles=='none'||!c.ankles?0:1),uAnkC:v(col(c.ankC||'#e8e4da')),uAnkC2:v(col(c.ankC2||c.ankC||'#e8e4da')),uHand:v(c.hands=='wraps'?1:c.hands=='mma'?2:0),uHandC:v(col(c.handC||'#f0c02a')),uHandC2:v(col(c.handC2||c.handC||'#f0c02a')),uKnee:v(c.knee?1:0),uKneeC:v(col(c.kneeC||'#15171b')),
@@ -214,9 +214,14 @@ export class Body{
   const st=c.durag?'none':H.style||'twists',L=(H.len??.5);
   if(st=='twists')for(const e of spaced(250,.0088*s,e=>e.h>.0&&e.y>.3+.33*(H.fade??1)))strand(e,(.022+.05*L)*(.7+R()*.55)*s,.0054*s,9,.34,.9,7,5,.012);
   if(st=='locs'&&L>1)for(const e of spaced(190,.0105*s,e=>e.h>.02))drape(e,(.14+.24*L)*(.8+R()*.35)*s,.0058*s,2.5,0);else if(st=='locs')for(const e of spaced(150,.012*s,e=>e.h>.03))strand(e,(.1+.24*L)*(.85+R()*.3)*s,.0056*s,7,.42,.35,12,5,.055);
+  // locs wound into knots: each one spirals up off the scalp and tucks into its own middle. A few are left loose at the nape and temples
+  if(st=='bantu'){const K=spaced(34,.0415*s,e=>e.h>.036);for(const e of K){const n=e.n.clone(),x=V().crossVectors(n,Math.abs(n.y)>.9?V(1,0,0):V(0,1,0)).normalize(),y=V().crossVectors(n,x),pts=[],ph=R()*6.3,W=(.0162+.0025*R())*s,hh=(.035+.008*R())*s,dir=R()<.5?-1:1,tn=3.4;for(let i=0;i<=46;i++){const t=i/46,a=ph+dir*t*tn*6.283,r=W*(1-.72*t*t),z=-.002*s+hh*Math.pow(t,1.15);pts.push(e.p.clone().addScaledVector(n,z).addScaledVector(x,Math.cos(a)*r).addScaledVector(y,Math.sin(a)*r))}pts.push(e.p.clone().addScaledVector(n,hh*.93));G.tube(pts,t=>.0056*s*(1-.25*t),5,hc,[.8,0,1],5,0,(t,k)=>.62+.5*t+.35*Math.sin(t*150+k*6.28))}
+   for(const e of spaced(26,.0125*s,e=>e.h>.005&&e.p.z<hj.z-HT*.3&&e.y<.5))drape(e,(.11+.05*R()+.1*L)*s,.0052*s,2.6,0,hc,(t,k)=>.65+.5*t+.3*Math.sin(t*40+k*6.28),1)}
+  // low taper: a full sponge-curled top, faded only at the temples and nape
+  if(st=='taper')for(const e of spaced(540,.0057*s,e=>e.h>.025))strand(e,(.012+.024*L)*(.8+R()*.4)*Math.min(1,.4+e.h*2.6)*s,.0054*s,14,.2,1.5,5,4,.003);
   if(st=='freeform'){const pal=['#d3a759','#b27f3c','#e3c586','#96652c','#c99a4e'].map((x,i)=>{const b=new T.Color(hc),l=b.r*.3+b.g*.6+b.b*.1;return '#'+(l>.18?b.lerp(new T.Color(x),.6):b.multiplyScalar([1,1.7,.8,2.3,1.3][i])).getHexString()}),dk=new T.Color(hc).g<.15,Sh=L<.6,shade=(ln,ph)=>(t,k)=>(dk?.6+.5*t:.13+.72*ss(0,ln,t))*(.82+.28*Math.sin(t*31+ph+k*6.28)+.12*Math.sin(t*67+ph*2));
    for(const e of spaced(200,.0098*s,e=>e.h>.02)){const u=R(),ph=R()*6.3,c=pal[R()*5|0],fat=(.0045+.0042*R()*R()+.0006)*s;if(u<(Sh?.5:.62))drape(e,(Sh?.1+.2*L*(.4+R()*.9):.2+.25*L*(.45+R()*.75))*s,fat,2.2+R()*2.4,0,c,shade(.24,ph),e.p.z>hj.z+.01*s&&Math.abs(e.p.x-hj.x)>.03*s?2:1);else strand(e,(.05+.1*Math.max(.5,L)*R()+.03*R())*s,fat*.92,4+R()*3,.36+R()*.26,.8,10,5,.045,0,c,shade(.55,ph))}}
-  if(st=='long')for(const e of spaced(440,.0061*s,e=>e.h>.002))drape(e,(.17+.27*L)*(.88+R()*.2)*s,.0054*s,H.wave?13:2,1);
+  if(st=='long')for(const e of spaced(H.fine?760:440,(H.fine?.0044:.0061)*s,e=>e.h>.002))drape(e,(.17+.27*L)*(.88+R()*.2)*s,(H.fine?.0038:.0054)*s,H.wave?13:2,1);
   if(st=='bushy')for(const e of spaced(430,.0062*s,e=>e.h>.02))strand(e,(.045+.065*L)*(.55+R()*.6)*s,.0098*s,17,.2,2.1,7,5,.014);
   if(st=='curls')for(const e of spaced(300,.0078*s,e=>e.h>.0&&e.y>.3+.33*(H.fade??1)))strand(e,(.03+.03*L)*s,.0042*s,16,.1,1.1,7,4,.006);
   if(st=='wild')for(const e of spaced(330,.0076*s,e=>e.h>.01))strand(e,(.06+.13*L)*(.55+R()*.9)*s,.0036*s,5,.13,1.5,8,4,.03);
