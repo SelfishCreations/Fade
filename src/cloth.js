@@ -14,7 +14,8 @@ export class Sleeve{
    for(let r=0;r<CR;r++)for(let c=0;c<CC;c++){const p=this.x[o+r*CC+c],n=this.x[o+r*CC+(c+1)%CC];this.d.copy(n).sub(p);const l=this.d.length()||1e-6,f=(l-tg[o+r*CC+c].distanceTo(tg[o+r*CC+(c+1)%CC]))/l*.3;p.addScaledVector(this.d,f);n.addScaledVector(this.d,-f);
      // thigh collision
      const t=Math.max(0,Math.min(1,((p.x-A.x)*ab.x+(p.y-A.y)*ab.y+(p.z-A.z)*ab.z)/L)),q0=tg[o+r*CC+c],t0=Math.max(0,Math.min(1,((q0.x-A.x)*ab.x+(q0.y-A.y)*ab.y+(q0.z-A.z)*ab.z)/L)),mn=Math.min((.088-.02*t)*s,Math.hypot(q0.x-A.x-ab.x*t0,q0.y-A.y-ab.y*t0,q0.z-A.z-ab.z*t0)*.97);this.d.set(p.x-A.x-ab.x*t,p.y-A.y-ab.y*t,p.z-A.z-ab.z*t);const q=this.d.length()||1e-6;if(q<mn){p.addScaledVector(this.d,(mn-q)/q);this.v[o+r*CC+c].addScaledVector(this.d,Math.min(1.2,(mn-q)*14)/q*.2)}}}
-  const lim=.09*s;for(let k=0;k<this.u.length;k++){const u=this.u[k].copy(this.x[k]).sub(tg[k]),l=u.length();if(l>lim)u.multiplyScalar(lim/l)}}
+  // the drawn cloth may swing along and around the leg, but never sinks into it or balloons away from it
+  for(let k=0;k<this.u.length;k++){const i=k<CC*CR?0:1,r=((k%(CC*CR))/CC)|0,A=W[i?23:18],B=W[i?25:20],u=this.u[k].copy(this.x[k]).sub(tg[k]),ab=this.a.copy(B).sub(A).normalize(),n=this.d.copy(tg[k]).sub(A);n.addScaledVector(ab,-n.dot(ab)).normalize();const rad=u.dot(n),c=Math.max(0,Math.min(.022*s,rad));u.addScaledVector(n,c-rad);const lim=[.012,.024,.038][r]*s,l=u.length();if(l>lim)u.multiplyScalar(lim/l)}}
 }
 export const CLOTH_VH=`uniform vec3 uCl[${2*CC*CR}];uniform vec4 uLg,uYr;
 vec3 clP(int l,int r,float c){int a=int(floor(c)),b=(a+1)%${CC};int o=l*${CC*CR}+r*${CC};return mix(uCl[o+a%${CC}],uCl[o+b],fract(c));}

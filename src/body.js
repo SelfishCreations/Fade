@@ -169,7 +169,7 @@ export class Body{
   if(top!='none'){const Q=smooth(P,2,lo,NV,.5),R=new Float32Array(Q);const N0=normals(Q,vi,ix);for(let i=lo;i<NV;i++)for(let k=0;k<3;k++)R[i*3+k]+=N0[i*3+k]*(top=='rash'?.004:top=='tee'?.014:.0085)*s;
    const f2=i=>P[i*3+1]>waist-.08*s&&(top=='rash'||top=='tee'||armW(i)<.93),sel=sub(f2);const N=normals(R,vi,sel);
    add(geo(R,N,'tights',sel,[sub(f2,B['tights.l1']),sub(f2,B['tights.l2'])]),patch(new T.MeshStandardMaterial({roughness:.7,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}),u,{fh:'uniform vec4 uHem,uTop;uniform vec3 uTopC,uTopC2,jW,jWd;float gH;\n'+TOPE,
-    color:`{float s=uTop.w;vec3 a=vec3(abs(vRest.x),vRest.yz)/s;float sy=uTop.y/s,sx=uTop.z/s;float y=a.y;float e=topE(a,vRest.z,uTop.x,sy,sx,uHem.y/s-.045,jW/s,jWd);
+    color:`{float s=uTop.w;vec3 a=vec3(abs(vRest.x),vRest.yz)/s;float sy=uTop.y/s,sx=uTop.z/s;float y=a.y;float e=topE(a,vRest.z,uTop.x,sy,sx,uHem.y/s-(uTop.x>2.5&&uTop.x<3.5?.045:.014),jW/s,jWd);
      if(e<0.)discard;float w=fbm(vec3(a.x*20.,a.y*9.,a.z*20.));gH=w*.008+(1.-sst(.006,.008,e))*.0014;if(uTop.x>3.5)gH+=(sin(a.y*46.+a.x*30.+w*14.)*.5+.5)*.0035*sst(sy-.05,sy-.3,y);else if(uTop.x<1.5||uTop.x>2.5)gH+=sin(a.y*190.+w*9.)*.0011*sst(sy-.27,sy-.36,y);
      vec3 c=mix(uTopC2,uTopC,sst(.0075,.0085,e));if(uTop.x>1.5&&uTop.x<2.5)c=mix(c,uTopC2,step(.55,fract(a.x*2.6+a.y*1.5))*step(sx,a.x));diffuseColor.rgb=c*(.75+.4*w);if(!gl_FrontFacing)diffuseColor.rgb*=.3;}`,normal:'normal=bumpH(-vViewPosition,normal,gH,1.);'}))}
  }
