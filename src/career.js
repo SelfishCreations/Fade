@@ -1,11 +1,12 @@
+const SG=['flyknee','spin','blackout','haymaker','liver','money','cyclone','superman'];
 const O=(t,f,n,x)=>({t,f,n,x});
 const by=(c,...k)=>k.reduce((s,i)=>s+(c.by[i]||0),0);
 export const OBJ={
  ko:O('Win by knockout',(c,m)=>m.why=='KO'&&m.won?1:0,1,60),fast:(s)=>O(`Win a round in under ${s}s`,(c,m)=>m.fast&&m.fast<=s?1:0,1,60),
- jabs:n=>O(`Land ${n} jabs`,c=>by(c,'jab','bodyjab'),n,30),punch:n=>O(`Land ${n} punches`,c=>by(c,'jab','bodyjab','cross','hook','bodyhook','upper','overhand','blackout','backfist','superman'),n,35),
- kicks:n=>O(`Land ${n} kicks`,c=>by(c,'low','body','head','teep','spin','front','revround'),n,40),low:n=>O(`Land ${n} low kicks`,c=>by(c,'low'),n,35),body:n=>O(`Land ${n} body shots`,c=>by(c,'bodyjab','bodyhook','body','teep','knee','spin'),n,40),
+ jabs:n=>O(`Land ${n} jabs`,c=>by(c,'jab','bodyjab'),n,30),punch:n=>O(`Land ${n} punches`,c=>by(c,'jab','bodyjab','cross','hook','bodyhook','upper','overhand','blackout','backfist','superman','haymaker','liver','money'),n,35),
+ kicks:n=>O(`Land ${n} kicks`,c=>by(c,'low','body','head','teep','spin','front','revround','cyclone'),n,40),low:n=>O(`Land ${n} low kicks`,c=>by(c,'low'),n,35),body:n=>O(`Land ${n} body shots`,c=>by(c,'bodyjab','bodyhook','body','teep','knee','spin'),n,40),
  clinch:n=>O(`Land ${n} elbows, knees or uppercuts`,c=>by(c,'elbow','knee','upper','flyknee','blackout'),n,40),power:n=>O(`Land ${n} power punches`,c=>by(c,'cross','hook','bodyhook','upper','overhand','backfist'),n,35),
- combo:n=>O(`Land a ${n}-hit combo`,c=>c.best,n,45),block:n=>O(`Block ${n} strikes`,c=>c.blocks,n,35),fade:n=>O(`Perfect Fade ${n} strike${n>1?'s':''}`,c=>c.perfect,n,55),counter:n=>O(`Land ${n} counters`,c=>c.counter,n,45),special:n=>O(`Land your signature move${n>1?` ${n} times`:''}`,c=>by(c,'flyknee','spin','blackout','superman'),n,50),
+ combo:n=>O(`Land a ${n}-hit combo`,c=>c.best,n,45),block:n=>O(`Block ${n} strikes`,c=>c.blocks,n,35),fade:n=>O(`Perfect Fade ${n} strike${n>1?'s':''}`,c=>c.perfect,n,55),counter:n=>O(`Land ${n} counters`,c=>c.counter,n,45),special:n=>O(`Land your signature move${n>1?` ${n} times`:''}`,c=>by(c,...SG),n,50),
  stand:O('Never get knocked down',(c,m)=>m.done?(c.kdd==0&&m.won?1:0):(c.kdd?0:0),1,45),health:p=>O(`Win a round with ${p}% health left`,(c,m)=>m.bestHp>=p?1:0,1,55),kd:n=>O('Score a knockdown',c=>c.kd,n,50)};
 export const POOL=[()=>OBJ.ko,()=>OBJ.fast(35),()=>OBJ.jabs(8),()=>OBJ.punch(18),()=>OBJ.body(8),()=>OBJ.combo(4),()=>OBJ.block(8),()=>OBJ.fade(2),()=>OBJ.counter(3),()=>OBJ.special(1),()=>OBJ.stand,()=>OBJ.health(60),()=>OBJ.kd(1),()=>OBJ.clinch(5)];
 export const CH=[
@@ -35,7 +36,7 @@ export const DRILLS=[
  {id:'shell',n:'Shell Defense',d:'Your partner throws. You keep your hands up.',x:90,m:'attack',t:s=>[{k:'c',f:c=>c.blocks,n:8,t:'Block 8 strikes'}]},
  {id:'fade',n:'The Fade',d:'Slip as the strike lands. Time slows, damage goes up.',x:130,m:'attack',t:s=>[{k:'c',f:c=>c.perfect,n:4,t:'Perfect Fade 4 strikes'},{k:'c',f:c=>c.counter,n:3,t:'Land 3 counters'}]},
  {id:'spinning',n:'Spins and Front Kicks',d:'Hold back and strike. Big risk, big damage.',x:120,m:'idle',t:s=>[{k:'land',id:['backfist'],n:3,t:'Land 3 Spinning Backfists: back + Jab'},...(s=='box'?[]:[{k:'land',id:['front'],n:3,t:'Land 3 Front Kicks: back + Low'},{k:'land',id:['revround'],n:3,t:'Land 3 Reverse Roundhouses: back + High'}])]},
- {id:'power',n:'Signature Move',d:'Fill the meter, then let it go.',x:110,m:'meter',t:s=>[{k:'land',id:['flyknee','spin','blackout'],n:2,t:'Land your signature move twice'},{k:'land',id:['superman'],n:2,t:'Land 2 Superman Punches: hold forward, press Special'}]},
+ {id:'power',n:'Signature Move',d:'Fill the meter, then let it go.',x:110,m:'meter',t:s=>[{k:'land',id:SG.slice(0,7),n:2,t:'Land your signature move twice'},{k:'land',id:['superman'],n:2,t:'Land 2 Superman Punches: hold forward, press Special'}]},
  {id:'spar',n:'Open Sparring',d:'Live partner, no clock, no knockouts.',x:0,m:'spar',t:s=>[]}];
 export const TITLES=[[1,'Rookie'],[4,'Prospect'],[8,'Contender'],[12,'Headliner'],[16,'Champion'],[20,'Best Fade Fighter']];
 export const title=l=>TITLES.filter(t=>l>=t[0]).pop()[1];
@@ -48,3 +49,9 @@ export const save={me:null,mine:[],act:0,xp:0,lvl:1,sp:0,st:{pow:3,spd:3,stm:3,d
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(save,s)}catch(e){}
 export const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 export function gain(x){save.xp+=x;let up=0;while(save.xp>=need(save.lvl)&&save.lvl<30){save.xp-=need(save.lvl);save.lvl++;save.sp+=2;up++}store();return up}
+
+// combo trainer: every one of these links before the other fighter can recover
+export const COMBOS={
+ muay:[['One-Two',['jab','cross']],['Chop the Tree',['jab','cross','low']],['Hook, Line',['jab','hook','low']],['Open the Ribs',['cross','hook','body']],['Elbow Room',['jab','cross','elbow']],['Climb the Ladder',['low','cross','head']],['Eight Limbs',['jab','cross','elbow','knee']],['Curtain Call',['jab','cross','hook','S']]],
+ kick:[['One-Two',['jab','cross']],['Dutch Classic',['cross','hook','low']],['Straight Through',['jab','cross','front']],['Open the Ribs',['jab','hook','body']],['High Road',['hook','cross','head']],['Spin Doctor',['jab','cross','backfist']],['Around the World',['low','cross','revround']],['Curtain Call',['jab','cross','hook','S']]],
+ box:[['One-Two',['jab','cross']],['Double Up',['jab','jab','cross']],['One-Two-Three',['jab','cross','hook']],['Down, Up',['bodyjab','cross','hook']],['Elevator',['jab','upper','hook']],['Rib Check',['bodyhook','hook','cross']],['Four on the Floor',['jab','cross','bodyhook','overhand']],['Curtain Call',['jab','cross','hook','S']]]};

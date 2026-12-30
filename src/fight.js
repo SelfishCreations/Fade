@@ -6,10 +6,10 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a,b)=>Math.min(b,Math.max(a,v)
 export const BTN={P:1,H:2,K:4,R:8,E:16,B:32,F:64,S:128};
 const KITS={muay:{sp:'flyknee'},kick:{sp:'spin'},box:{sp:'blackout'}};
 // button + direction (f forward, b back, d down) -> technique, per style
-export function pick(style,b,d){const bx=style=='box';switch(b){
+export function pick(style,b,d,sp){const bx=style=='box';switch(b){
  case BTN.P:return d=='d'?'bodyjab':d=='b'?'backfist':'jab';case BTN.H:return d=='f'?'hook':d=='d'?'upper':d=='b'?'bodyhook':'cross';
  case BTN.K:return bx?(d=='d'?'bodyjab':'bodyhook'):d=='f'?'teep':d=='b'?'front':'low';case BTN.R:return bx?(d=='d'?'upper':'overhand'):d=='f'?'head':d=='b'?'revround':d=='d'?'low':'body';
- case BTN.E:return bx?(d=='f'?'hook':'upper'):style=='kick'?'knee':d=='f'||d=='d'?'knee':'elbow';case BTN.S:return d=='f'?'superman':KITS[style].sp}}
+ case BTN.E:return bx?(d=='f'?'hook':'upper'):style=='kick'?'knee':d=='f'||d=='d'?'knee':'elbow';case BTN.S:return d=='f'?'superman':(sp&&MOVES[sp]?sp:KITS[style].sp)}}
 export const STATES=['idle','atk','block','hit','stun','down','up','fade','ko','win','intro'];
 const poseOf=(n,st)=>mk(P[n],STY[st]);
 export class Fighter{
@@ -30,7 +30,7 @@ export class Fighter{
   const F=this.fwd(),L=V(F.z,0,-F.x),spd=(1.55+S.spd*.075)*(.72+.28*this.stam/100);let mv=V();
   const rate=(.93+S.spd*.018)*(.8+.2*Math.min(1,this.stam/45));
   if(free){const can=this.buf;if(can){const b=can.b;if(b==BTN.F){if(this.fcd<=0&&this.stam>10){this.buf=null;this.fd=V().addScaledVector(L,inp.sx||(rnd()<.5?-1:1)).addScaledVector(F,can.d=='f'?.7:-.75).normalize();this.set('fade');this.inv=.3;this.fcd=.55;this.stam-=10;this.c.fades++;this.m.ev('fade',{s:this.side})}}
-     else if(b!=BTN.S||this.meter>=100){this.buf=null;this.start(pick(this.style,b,can.d))}else{this.buf=null;this.m.ev('nometer',{s:this.side})}}}
+     else if(b!=BTN.S||this.meter>=100){this.buf=null;this.start(pick(this.style,b,can.d,this.cfg.sp))}else{this.buf=null;this.m.ev('nometer',{s:this.side})}}}
   if(this.st=='idle'||this.st=='block'){if(inp.block&&this.st!='block')this.set('block');else if(!inp.block&&this.st=='block'&&this.t>.1)this.set('idle');const k=this.st=='block'?.45:1;mv.addScaledVector(F,(inp.mx||0)*spd*k*(inp.mx<0?.86:1)).addScaledVector(L,(inp.sx||0)*spd*.7*k)}
   else if(this.st=='atk'){const m=this.mv,q=dt*rate;this.t+=q-dt;const t=this.t,gap=this.pos.distanceTo(o.pos),lim=m.sp?.62:.7;if(t<m.su){const u=t/m.su,v=m.lunge/m.su*2*u*(m.id=='flyknee'?1.1:1);if(gap>lim)mv.addScaledVector(F,v*rate)}
     if(t>=m.su-.1&&!this.sfx){this.sfx=1;this.m.ev('swing',{s:this.side,p:m.dmg})}
