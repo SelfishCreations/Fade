@@ -244,7 +244,7 @@ export class Body{
     G.tube(pts,t=>(.0062+.0014*Math.sin(t*95))*s,6,hc,hairM,5,st=='cornrows'?.01:0,(t,k)=>.75+.4*Math.sin(t*95+k*6))}delete this._sc;
    if(st=='ponytail'){const o=V(hj.x,hj.y+HT*.82,hj.z-HT*.52);G.ball(o,.02*s,c.shC2||'#f2c321',clothM,5);for(let k=0;k<26;k++){const pts=[],p=o.clone().add(V((R()-.5)*.016*s,(R()-.5)*.016*s,0)),v=V((R()-.5)*.3,.25,-1);const n=14;for(let i=0;i<=n;i++){pts.push(p.clone());v.y-=.32;v.normalize();p.addScaledVector(v,(.13+.25*L)*s/n)}G.tube(pts,t=>.0062*s*(1-t*.5),5,hc,hairM,5,.09,(t,q)=>.7+.5*Math.sin(t*60+k))}}}
   // gloves
-  for(const sd of [0,1]){const w=J[sd?17:11],k3=J[sd?32:28],id=J[sd?33:29],pk=J[sd?34:30],y=k3.clone().sub(w).normalize(),x=id.clone().sub(pk).normalize();const z=V().crossVectors(x,y).normalize();x.crossVectors(y,z).normalize();if(sd)z.negate();/* palm */const fl=sd==1;
+  for(const sd of [0,1]){const w=J[sd?17:11],k3=J[sd?32:28],id=J[sd?33:29],pk=J[sd?34:30],y=k3.clone().sub(w).normalize(),x=id.clone().sub(pk).normalize();const z=V().crossVectors(x,y).normalize();x.crossVectors(y,z).normalize();if(!sd)z.negate();/* the side the fingers curl to */const fl=!sd;
     this.palm=this.palm||[];this.palm[sd]=z.clone();
     if(c.hands=='gloves'){const k=1.1*s,M=gloveMesh(VIEW.q>1?.0040:VIEW.q>0?.0047:.0056),GP=M.p,bn=sd?17:11,fb=sd?16:10,c1=col(c.handC||'#15171a'),c2=col(c.handC2||'#c4442f'),c3=col('#0c0d0f'),th=c2.clone().lerp(col(c2.r*.3+c2.g*.6+c2.b*.1>.25?'#15171a':'#efe6d4'),.55),d=V();
      // measure this fighter's own wrist and forearm so the cuff sits snug on it

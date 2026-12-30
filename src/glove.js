@@ -14,7 +14,7 @@ const Y0=-.104,Y1=-.010,S0=-.088,S1=-.021;
 const cuff=(x,y,z)=>{const [a,b]=CR(y),k=len(x/a,z/b),r=(k-1)*Math.min(a,b),q=Math.max(Y0-y,y-Y1,0);let d=len(Math.max(r,0),q)-.0032;
  // the strap: a second band on top, softly rounded, with a gap where the hook tape shows
  const an=Math.atan2(z,x),gap=velcro(an),sr=r-.0042,sq=Math.max(S0-y,y-S1,0);let s=len(Math.max(sr,0),sq)-.0024;s=Math.max(s,(gap-.5)*.006);d=smin(d,s,.0022);
- return Math.max(d,-(len(Math.max(r+.0045,0),Math.max(0,y+.03))-.0002))};
+ const ir=r+.0045,iy=y+.026;return Math.max(d,-(len(Math.max(ir,0),Math.max(iy,0))+Math.min(Math.max(ir,iy),0)))};
 const velcro=a=>ss(2.36,2.42,a)*ss(2.86,2.80,a);
 export function sdf(x,y,z){let d=back(x,y,z);d=smin(d,roll(x,y,z),.009);d=smin(d,thumb(x,y,z),.006);
  // vent slit in the heel of the palm
