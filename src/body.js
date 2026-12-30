@@ -82,6 +82,11 @@ function patch(m,uni,{vh='',vb='',fh='',color='',normal='',rough='',end='',metal
 vec3 bumpH(vec3 sp,vec3 N,float h,float k){vec2 d=vec2(dFdx(h),dFdy(h))*k;vec3 a=dFdx(sp),b=dFdy(sp),r1=cross(b,N),r2=cross(N,a);float t=dot(a,r1)*(gl_FrontFacing?1.:-1.);vec3 g=sign(t)*(d.x*r1+d.y*r2),q=(abs(t)*N-g)*1e4;return dot(q,q)>1e-20?normalize(q):N;}
 `+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+color).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+rough).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+metal).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normal).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+(coat&&m.isMeshPhysicalMaterial?coat:'')).replace('#include <opaque_fragment>',RIM+end+'\n#include <opaque_fragment>')};
  m.customProgramCacheKey=()=>vh.length+'|'+vb.length+'|'+fh.length+'|'+color.length+'|'+normal.length+'|'+rough.length+'|'+metal.length+'|'+coat.length+m.type+(m.sheen>0?'s':'')+(m.clearcoat>0?'c':'');return m}
+
+// threads: warp and weft pass over and under each other. k 0 plain, 1 twill (diagonal), 2 satin (long floats). Returns height, which thread is on top, and a per-thread shade
+const WEAVE=`
+vec3 weave(vec2 q,float k){vec2 i=floor(q),f=fract(q)-.5;float o=k<.5?mod(i.x+i.y,2.):k<1.5?step(2.,mod(i.x+i.y,4.)):step(.5,mod(i.x*2.+i.y,5.));vec2 c=cos(f*3.14159);float a=c.x*(.62+.38*c.y),b=c.y*(.62+.38*c.x);float h=mix(b,a,o);float s=mix(h31(vec3(i.y,3.,1.)),h31(vec3(i.x,7.,2.)),o);return vec3(h,o,s);}
+`;
 export const SW={uT:{value:0}};
 // where each top ends, shared by the cloth and the skin under it: inside is positive. Sleeves stop at the wrist, or at mid-arm on a tee, so hands always show.
 const TOPE=`
@@ -160,7 +165,7 @@ export class Body{
    const sl=this.sleeve=c.shorts=='brief'||c.shorts=='pants'?null:new Sleeve(this,hem,crotch+.075*s);const vel=c.shM=='velvet',foil=c.shM=='foil',PB=VIEW.q>0&&(vel||c.shM=='satin'||!c.shM||foil);if(sl)Object.assign(u,{uCl:{value:sl.u},uLg:{value:sl.leg},uYr:{value:sl.yr}});
    // layered PBR: velvet and satin get a fibre sheen, metallic cloth gets a clear top coat
    const m=patch(PB?new T.MeshPhysicalMaterial({roughness:.5,side:T.DoubleSide,envMapIntensity:.9,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6,...(foil?{clearcoat:.5,clearcoatRoughness:.25}:{sheen:vel?1:.45,sheenRoughness:vel?.35:.6,sheenColor:col(c.shC||'#1f5a35').lerp(new T.Color('#fff'),vel?.35:.5)})}):new T.MeshStandardMaterial({roughness:.5,side:T.DoubleSide,envMapIntensity:.9,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}),u,{vh:'uniform vec3 uSway;uniform vec4 uHem;uniform float uT;\n'+(sl?CLOTH_VH:''),vb:sl?'transformed+=cloth(vRest);':'{float t=clamp((uHem.z+.05-vRest.y)/(uHem.z+.05-uHem.x),0.,1.2);transformed+=uSway*.9*t*t;}',
-    fh:'uniform vec4 uHem,uTop;uniform vec3 uM,uTr,uWb;uniform sampler2D uDec;uniform float uSt,uPat,uFab;float gH,gPl;\n',
+    fh:'uniform vec4 uHem,uTop;uniform vec3 uM,uTr,uWb;uniform sampler2D uDec;uniform float uSt,uPat,uFab,uSweat;float gH,gPl,gWt;\n'+WEAVE,
     color:`{float s=uTop.w,y=vRest.y,ax=abs(vRest.x);float sideD=abs(vRest.z-.005);float outer=step(uHem.w,ax);float hem=uHem.x+(uSt==1.?.05*s*exp(-pow(sideD/(.036*s),2.))*outer:0.)+(uSt==2.?.09*s*sst(.05*s,.15*s,ax):0.);
      if(y<hem||y>uHem.y+.004*s)discard;float wb=sst(uHem.y-.062*s,uHem.y-.0605*s,y);float tr=1.-sst(.0125*s,.0135*s,y-hem);if(uSt==1.)tr=max(tr,(1.-sst(.0065*s,.0075*s,sideD-.0))*outer*step(y,uHem.y));else if(uSt<.5)tr=max(tr*.8,(1.-sst(.014*s,.0155*s,sideD))*outer);
      vec3 q=vRest/s;float an=atan(vRest.z,vRest.x);float w=fbm(vec3(q.x*16.,q.y*7.,q.z*16.));gH=w*.012+sin(an*16.+q.y*22.+w*7.)*.0011*(1.-wb);float fw=1.-sst(.35,1.2,max(fwidth(y/s)*155.,fwidth(q.x)*250.));gH*=fw;gH+=fw*wb*(abs(sin(an*42.))*.0035+abs(sin((y-uHem.y)/s*155.))*.0035);gH+=tr*.0015;
@@ -171,14 +176,23 @@ export class Body{
      else if(uFab>1.5&&uFab<2.5){vec2 k=vec2(an*46.,q.y*300.);k.x+=.5*mod(floor(k.y),2.);vec2 h=fract(k)-.5;float o=(1.-sst(.2,.34,length(h)))*pl*fw;c*=1.-.72*o;gH-=o*.0012;}
      else if(uFab>2.5&&uFab<3.5)c=mix(c,c*1.25+.03,pl);
      else if(uFab>3.5){float k1=fbm(vec3(q.x*11.,q.y*15.,q.z*11.)),k2=fbm(vec3(q.x*13.+9.,q.y*17.,q.z*13.));vec3 cm=c*.55;cm=mix(cm,c,step(.47,k1));cm=mix(cm,c*.22,step(.55,k2));cm=mix(cm,mix(c,uTr,.55),step(.62,k1));c=mix(c,cm,pl);}
-     gPl=pl;diffuseColor.rgb=c*(.75+.45*w);if(uFab>2.5&&uFab<3.5)diffuseColor.rgb+=.022*pl;if(!gl_FrontFacing)diffuseColor.rgb*=.5;}`,normal:'normal=bumpH(-vViewPosition,normal,gH,1.);',rough:'{float r0=.42+.25*vn(vRest*60.);roughnessFactor=mix(r0,uFab<.5?r0:uFab<1.5?.95:uFab<2.5?.68:uFab<3.5?.2+.12*vn(vRest*90.):.8,gPl);}',metal:'metalnessFactor=uFab>2.5&&uFab<3.5?.5*gPl:0.;'});
+     gPl=pl;{// weave: satin floats, twill camo, open mesh, plain cotton; crossfades to a flat average before threads get too small to draw
+      float rad=length(vRest.xz-vec2(sign(vRest.x)*.09*s,0.))/s;vec2 tq=vec2(atan(vRest.z,abs(vRest.x)-.09*s)*max(rad,.05)*330.,q.y*330.);float fk=1.-sst(.25,.8,max(fwidth(tq.y),fwidth(q.x*330.)));if(fk>.01){vec3 wv=weave(tq,uFab<.5?2.:uFab>3.5?1.:0.);float am=uFab>.5&&uFab<1.5?.35:uFab>2.5&&uFab<3.5?.25:1.;c*=1.+fk*am*pl*((wv.x-.62)*.55+(wv.z-.5)*.16+(wv.y-.5)*(uFab<.5?.1:.05));gH+=fk*am*pl*wv.x*.0007;}
+      vec3 el=weave(vec2(tq.x*.5,q.y*210.),0.);c*=1.+wb*fk*(el.x-.6)*.4;}
+     // sweat soaks in from the waistband and between the legs, darkening and flattening the cloth
+     gWt=(uFab>2.5&&uFab<3.5?0.:1.)*sst(.55,1.,uSweat)*sst(.35,.62,fbm(vec3(q.x*7.,q.y*4.,q.z*7.))+.42*sst(uHem.y/s-.17,uHem.y/s-.04,q.y)+.25*sst(.1,.02,abs(q.x))-.12);c*=1.-.42*gWt*pl;
+     diffuseColor.rgb=c*(.75+.45*w);if(uFab>2.5&&uFab<3.5)diffuseColor.rgb+=.022*pl;if(!gl_FrontFacing)diffuseColor.rgb*=.5;}`,normal:'normal=bumpH(-vViewPosition,normal,gH,1.);',rough:'{float r0=.42+.25*vn(vRest*60.);roughnessFactor=mix(r0,uFab<.5?r0:uFab<1.5?.95:uFab<2.5?.68:uFab<3.5?.2+.12*vn(vRest*90.):.8,gPl);roughnessFactor*=1.-.38*gWt;}',metal:'metalnessFactor=uFab>2.5&&uFab<3.5?.5*gPl:0.;'});
    add(g,m)}
   if(top!='none'){const Q=smooth(P,2,lo,NV,.5),R=new Float32Array(Q);const N0=normals(Q,vi,ix);if(top=='bra'||top=='tank')for(let i=lo;i<NV;i++){const a=i*3,d=(Q[a]-P[a])*N0[a]+(Q[a+1]-P[a+1])*N0[a+1]+(Q[a+2]-P[a+2])*N0[a+2];if(d<0)for(let k=0;k<3;k++)R[a+k]-=N0[a+k]*d}for(let i=lo;i<NV;i++)for(let k=0;k<3;k++)R[i*3+k]+=N0[i*3+k]*(top=='rash'?.004:top=='tee'?.014:.0085)*s;
    const f2=i=>P[i*3+1]>waist-.08*s&&(top=='rash'||top=='tee'||armW(i)<.93),sel=sub(f2);const N=normals(R,vi,sel);
-   add(geo(R,N,'tights',sel,[sub(f2,B['tights.l1']),sub(f2,B['tights.l2'])]),patch(new T.MeshStandardMaterial({roughness:.7,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}),u,{fh:'uniform vec4 uHem,uTop;uniform vec3 uTopC,uTopC2,jW,jWd;float gH;\n'+TOPE,
+   add(geo(R,N,'tights',sel,[sub(f2,B['tights.l1']),sub(f2,B['tights.l2'])]),patch(new T.MeshStandardMaterial({roughness:.7,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}),u,{fh:'uniform vec4 uHem,uTop;uniform vec3 uTopC,uTopC2,jW,jWd;uniform float uSweat;float gH,gWt;\n'+TOPE+WEAVE,
     color:`{float s=uTop.w;vec3 a=vec3(abs(vRest.x),vRest.yz)/s;float sy=uTop.y/s,sx=uTop.z/s;float y=a.y;float e=topE(a,vArm,vRest.z,uTop.x,sy,sx,uHem.y/s-(uTop.x>2.5&&uTop.x<3.5?.045:.014),jW/s,jWd);
      if(e<0.)discard;float w=fbm(vec3(a.x*20.,a.y*9.,a.z*20.));gH=w*.008+(1.-sst(.006,.008,e))*.0014;if(uTop.x>3.5)gH+=(sin(a.y*46.+a.x*30.+w*14.)*.5+.5)*.0035*sst(sy-.05,sy-.3,y);else if(uTop.x<1.5||uTop.x>2.5)gH+=sin(a.y*190.+w*9.)*.0011*sst(sy-.27,sy-.36,y);
-     vec3 c=mix(uTopC2,uTopC,sst(.0075,.0085,e));if(uTop.x>1.5&&uTop.x<2.5)c=mix(c,uTopC2,step(.55,fract(a.x*2.6+a.y*1.5))*step(sx,a.x));diffuseColor.rgb=c*(.75+.4*w);if(!gl_FrontFacing)diffuseColor.rgb*=.3;}`,normal:'normal=bumpH(-vViewPosition,normal,gH,1.);'}))}
+     vec3 c=mix(uTopC2,uTopC,sst(.0075,.0085,e));if(uTop.x>1.5&&uTop.x<2.5)c=mix(c,uTopC2,step(.55,fract(a.x*2.6+a.y*1.5))*step(sx,a.x));{vec2 tq=vec2(a.x+a.z*sign(vRest.z)*.6,a.y)*300.;float fk=1.-sst(.25,.8,max(fwidth(tq.x),fwidth(tq.y)));
+      // jersey knit: columns of little V stitches
+      vec2 k=vec2(tq.x*.55,tq.y*.6);float cx=abs(fract(k.x)-.5)*2.;float st=.5+.5*cos((k.y+cx*.55)*6.283);float h=st*(1.-cx*cx*.6);c*=1.+fk*((h-.45)*.42+(h31(vec3(floor(k.x),2.,3.))-.5)*.1);gH+=fk*h*.0008;}
+     gWt=sst(.55,1.,uSweat)*sst(.38,.62,fbm(vec3(a.x*6.,a.y*4.,a.z*6.))+.4*sst(.09,.0,a.x)*sst(sy-.3,sy-.05,y)-.05);c*=1.-.4*gWt;
+     diffuseColor.rgb=c*(.75+.4*w);if(!gl_FrontFacing)diffuseColor.rgb*=.3;}`,rough:'roughnessFactor*=1.-.35*gWt;',normal:'normal=bumpH(-vViewPosition,normal,gH,1.);'}))}
  }
  gear(c,add,s){const G=new Gear(),J=this.J,P=this.P,N=this.N,R=rnd(77),H=c.hair||{},hc=H.color||'#0d0a09',hj=J[5],HT=J[36].y-hj.y;
   const hairM=[.62,0,1],clothM=[.85,0,2],metal=[.22,1,0],leather=[.36,0,3];

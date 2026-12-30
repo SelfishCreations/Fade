@@ -39,7 +39,7 @@ export class Wet{
  stamp(x,z,r=.05,a=.5,wait=0){if(this.rt&&this.q.length<260)this.q.push([x,z,r,a,wait])}
  ripple(x,z,a=1){const v=wetU.uRp.value[this.ri=(this.ri+1)%6];v.set(x,z,wetU.uWT.value,a)}
  clear(q){this.q.length=0;if(!this.rt&&q>=0)this.rt=new T.WebGLRenderTarget(512,512,{depthBuffer:false,generateMipmaps:false});if(this.rt){const t=this.rd.getRenderTarget(),c=new T.Color(),a=this.rd.getClearAlpha();this.rd.getClearColor(c);this.rd.setRenderTarget(this.rt);this.rd.setClearColor(0,1);this.rd.clear();this.rd.setRenderTarget(t);this.rd.setClearColor(c,a);wetU.uWm.value=this.rt.texture}}
- update(dt){wetU.uWT.value+=dt;if(!this.rt)return;this.dry+=dt;let n=0;const A=this.a.array;for(let i=0;i<this.q.length;i++){const s=this.q[i];if((s[4]-=dt)>0||n>=this.M)continue;A.set([s[0],-s[1],s[2],s[3]],n++*4);this.q[i]=this.q[this.q.length-1];this.q.pop();i--}
+ update(dt){wetU.uWT.value+=dt;if(!this.rt)return;this.dry+=dt;let n=0;const A=this.a.array;for(let i=0;i<this.q.length;i++){const s=this.q[i];if((s[4]-=dt)>0||n>=this.M)continue;A.set([s[0],s[1],s[2],s[3]],n++*4);this.q[i]=this.q[this.q.length-1];this.q.pop();i--}
   const d=this.dry>.16?1:0;if(!n&&!d)return;if(d)this.dry=0;this.a.needsUpdate=true;this.G.setDrawRange(0,n);this.pt.visible=n>0;this.fade.visible=!!d;this.fade.material.uniforms.d.value=1.01/255;const rd=this.rd,t=rd.getRenderTarget(),ac=rd.autoClear;rd.autoClear=false;rd.setRenderTarget(this.rt);rd.render(this.sc,this.cam);rd.setRenderTarget(t);rd.autoClear=ac}
 }
 // ---------------------------------------------------------------- air: fog that thins with height, turns distant things bluer and glows toward the light. Every material gets it.
