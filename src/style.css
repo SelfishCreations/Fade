@@ -70,3 +70,4 @@ input[type=text]{background:var(--slab);border:1px solid var(--line);padding:9px
 .say.nar{border-left-color:var(--dim)}.say.nar p,.say p.nar{color:#c9d0d8}.say p+b{margin-top:8px}.say .chs{justify-content:flex-start}.vsc h2{font-size:32px}.vsc p{min-height:1.2em}
 
 .vsc{text-align:left;left:calc(24px + var(--sL));right:auto;max-width:34vw}@media (max-width:720px) and (orientation:portrait){.vsc{max-width:90vw}}
+.ping{position:absolute;top:calc(46px + var(--st));left:50%;transform:translateX(-50%);font-weight:700;font-size:14px;text-shadow:0 1px 4px #000}

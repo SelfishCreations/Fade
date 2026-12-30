@@ -42,6 +42,9 @@ export const S={
  bell(n=1){if(!C)return;for(let i=0;i<n;i++){const t=C.currentTime+i*.28;[[880,.34,1.5],[1318,.2,1.1],[2217,.13,.8],[3110,.07,.45]].forEach(([f,p,d])=>tone(t,'sine',f,0,d,p,sfx));noise(t,.02,.3,'highpass',4000,1,sfx)}},
  cheer(p=1){if(!C||CB.roar)return;const t=C.currentTime;for(let i=0;i<3;i++)noise(t+i*.06,1.3+p,.16*p,'bandpass',620+i*420,.8,sfx,900+i*380)},
  ready(){if(!C)return;const t=C.currentTime;[62,69,74,81].forEach((n,i)=>tone(t+i*.055,'triangle',mtof(n),0,.45,.13,sfx));tone(t,'sine',60,130,.4,.4,sfx,.02);noise(t,.4,.1,'bandpass',900,1.5,sfx,5200)},
+ thunder(d=.5){if(!C)return;const t=C.currentTime+d;noise(t,.09,.34,'highpass',1800,.6,sfx,600);for(let i=0;i<5;i++)noise(t+.05+i*(.16+Math.random()*.2),1.1+Math.random()*.9,.42/(1+i*.45),'lowpass',240-i*22,.8,sfx,48);tone(t+.04,'sine',58,26,2.2,.5,sfx,.05)},
+ zap(){if(!C)return;const t=C.currentTime;for(let i=0;i<4;i++)noise(t+i*.035,.03,.28,'bandpass',2600+Math.random()*2600,2.2,sfx,1200);tone(t,'sawtooth',180,50,.16,.16,sfx)},
+ crack(){if(!C)return;const t=C.currentTime;for(let i=0;i<7;i++)noise(t+Math.random()*.16,.05,.4,'bandpass',500+Math.random()*1700,1.2,sfx,240);tone(t,'sine',70,30,.4,.8,sfx)},
  ui(){if(!C)return;const t=C.currentTime;noise(t,.03,.2,'highpass',2400,1,sfx);tone(t,'triangle',330,180,.05,.13,sfx)},
  ok(){if(!C)return;const t=C.currentTime;[67,74].forEach((n,i)=>tone(t+i*.07,'triangle',mtof(n),0,.18,.16,sfx))},
  level(){if(!C)return;const t=C.currentTime;[62,66,69,74,78].forEach((n,i)=>tone(t+i*.08,'triangle',mtof(n),0,.5,.17,sfx))}};
