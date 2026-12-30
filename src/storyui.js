@@ -19,7 +19,7 @@ export function installStory(X){const {SC,A,go,start,save,store,ROSTER,npc,STATS
  const canGo=()=>{const e=ep();return e&&!e.soon&&e.ch[ST().c]};
  // ---- fights
  const myStats=()=>({...ST().st});
- function bout(o){const s=ST();ctx.sf=o;start({mode:'story',p1:s.c0,p2:o.cfg,s1:myStats(),s2:npc(Math.max(1,o.l*.86),o.cfg.style),ai:Math.max(1,Math.min(10,o.l)),arena:o.a,rounds:o.rounds||1,time:o.friendly?60:75,obj:[],xp:30+o.l*10,friendly:o.friendly})}
+ function bout(o){const s=ST();ctx.sf=o;start({mode:'story',p1:s.c0,p2:o.cfg,s1:myStats(),s2:npc(Math.max(.5,o.l*.68-(o.tries||0)*.5),o.cfg.style),ai:Math.max(1,o.l*.6-(o.tries||0)*.4),arena:o.a,rounds:o.rounds||1,time:o.friendly?60:75,obj:[],xp:30+o.l*10,friendly:o.friendly})}
  X.over=m=>{const s=ST(),o=ctx.sf,won=m.won;o.won=won;s[won?'w':'l']++;const p=won?o.p||0:Math.round((o.p||0)*.2)-(o.fee||0);s.cash=Math.max(0,s.cash+p);o.paid=p;if(won){s.rep+=o.rep??1}if(o.side){s.bouts=(s.bouts||0)+1;s.seed++;if(!s.call&&s.bouts%2==0&&s.e<=EPISODES.length)s.call=rival()}if(o.call)s.call=null;if(o.rival){s.rv[o.rival]??=[0,0];s.rv[o.rival][won?0:1]++}m.won?save.w++:save.l++;gain(m.won?m.o.xp:Math.round(m.o.xp*.3));store();go('result')};
  // rivals call you out between chapters
  const CALL=[['deuce',['Same time, same stupid idea?','I have been working on something. It is a fist.','Loser cleans the bags.']],['canary',['I told everyone we are fighting! So now we have to!','I wrote a song about beating you. Want to hear it after?']],['niran',['You are thinking again. I can see it from here.','Friendly. I promise. I am even smiling.']],['nightshift',['My break is fifteen minutes. I only need ten.']],['mika',['Curry. Winner picks this time.']]];
@@ -62,7 +62,7 @@ export function installStory(X){const {SC,A,go,start,save,store,ROSTER,npc,STATS
   stlesson(){const p=step();drill(p.t,{by:p.by,a:(GYMS[p.by]||{}).a||hub().hub.a,lesson:1})},
   sttrain(k){const g=G();if(ST().cash<g.cost)return toast('Not enough cash');drill(k,{by:g.coach,a:g.a,cost:g.cost})},
   stsw(k){ST().gym=k;store();go('stgym')},stper(i){ctx.pi=+i;go('people')},
-  stfight(){const p=step(),riv=['deuce','canary','niran','nightshift','mika','saint','twophones','tenant'].includes(p.f)?p.f:null;bout({...p,cfg:cast(p.f),main:1,rival:riv,rep:p.friendly?1:2})},stagain(){const o=ctx.sf;bout(o)},
+  stfight(){const p=step(),riv=['deuce','canary','niran','nightshift','mika','saint','twophones','tenant'].includes(p.f)?p.f:null;bout({...p,cfg:cast(p.f),main:1,rival:riv,rep:p.friendly?1:2})},stagain(){const o=ctx.sf;o.tries=(o.tries||0)+1;bout(o)},
   stbout(i){const o=ctx.co[+i];bout({cfg:stranger(o.seed),l:o.l,a:o.a,p:o.p,fee:o.fee,side:1})},
   stcall(){const c=ST().call;bout({cfg:cast(c.id),l:c.l,a:hub().hub.a,p:c.p,friendly:1,call:1,rival:c.id,win:[[c.id,'Good round. Do not get used to it.']],lose:[[c.id,'You will get me next time. Probably. Maybe.']]})},
   streset(){if(!ctx.sure2||Date.now()-ctx.sure2>3000){ctx.sure2=Date.now();return toast('Tap Start over again to erase this story')}save.story=null;store();go('story')}});
