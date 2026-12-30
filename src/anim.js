@@ -7,6 +7,8 @@ const mk=(o,b)=>{const a=b?new Float32Array(b):new Float32Array(N);for(const k i
 const GUARD={hip:[0,-.055,-.02],hr:[-.62,.06,0],ch:[-.12,.16,0],hd:[0,.1,0],lh:[.07,.035,.31],le:[.55,-1,.05],rh:[-.055,.02,.2],re:[-.6,-1,-.1],lf:[.1,0,.2],lr:[0,-.12],lk:[.25,0,1],rf:[-.15,0,-.24],rr:[.42,-.85],rk:[-.55,0,1],lt:0,rt:0};
 export const G=mk(GUARD);
 export const STY={muay:mk({lh:[.09,.09,.3],rh:[-.09,.08,.25],le:[.8,-1,.15],re:[-.8,-1,.1],hip:[0,-.03,-.03],hr:[-.45,0,0],ch:[-.05,.12,0],lf:[.11,0,.17],rf:[-.14,0,-.2]},G),kick:mk({lh:[.09,.0,.33],hip:[0,-.05,0]},G),box:mk({hip:[0,-.085,0],hr:[-.75,.08,0],ch:[-.1,.24,0],lh:[.05,.03,.27],rh:[-.03,.03,.17]},G)};
+// where the guard sits, from the centre of the head: out to the side, up, forward. Lead hand, rear hand, then both hands when blocking
+export const HANDS={box:[[.15,-.18,.285],[.15,-.2,.135],[.135,-.125,.1]],kick:[[.145,-.19,.285],[.148,-.195,.125],[.135,-.125,.1]],muay:[[.142,-.13,.24],[.145,-.125,.16],[.13,-.12,.11]]};
 export const P={
  block:{lh:[.055,.09,.17],rh:[-.055,.09,.16],le:[.35,-1,.35],re:[-.35,-1,.35],ch:[-.02,.34,0],hr:[-.4,.12,0],hip:[0,-.09,-.03],hd:[0,.28,0]},
  blockLow:{lk:[.4,0,1],lf:[.13,.34,.2],la:1,lh:[.055,.06,.18],rh:[-.055,.08,.16],ch:[-.02,.25,0],hip:[-.03,-.02,-.08],hd:[0,.2,0]},
@@ -51,6 +53,11 @@ for(const k in MOVES){const v=MOVES[k];v.id=k;v.dur=v.su+v.ac+v.rc;v.K=v.k.map((
 const EASE=[t=>t*t*(3-2*t),t=>t*t*(.35+.65*t),t=>1-(1-t)*(1-t)];
 export function movePose(mv,t,base,out){let a=base,ta=0;for(const [tk,e,o] of mv.K){const b=mk(o,base);if(t<tk){const w=EASE[e]((t-ta)/(tk-ta));for(let i=0;i<N;i++)out[i]=a[i]+(b[i]-a[i])*w;return out}a=b;ta=tk}
  const b=mv.wrap?(x=>{x[3]-=6.2832;x[28]-=6.2832;if(mv.wrap>1)x[36]-=6.2832;return x})(new Float32Array(base)):base;const w=EASE[0](Math.min(1,(t-ta)/(mv.dur-ta)));for(let i=0;i<N;i++)out[i]=a[i]+(b[i]-a[i])*w;return out}
+// defensive movement, played like a move: rolls under, pulls back, or steps off line with the guard still up
+export const EV={
+ weave:{dur:.56,K:[[.13,2,{hip:[.14,-.26,.02],ch:[-.1,.34,-.3],hd:[0,-.16,.05]}],[.28,0,{hip:[0,-.42,.07],ch:[-.12,.56,0],hd:[0,-.34,0]}],[.42,0,{hip:[-.16,-.24,.06],ch:[-.16,.32,.32],hd:[0,-.14,-.05]}]]},
+ lean:{dur:.46,K:[[.12,2,{hip:[-.02,-.08,-.17],ch:[-.1,-.4,.1],hd:[0,.3,0],rk:[-.6,0,1]}],[.29,0,{hip:[-.02,-.08,-.18],ch:[-.1,-.42,.12],hd:[0,.3,0]}]]},
+ step:{dur:.36,K:[[.1,2,{hip:[0,-.13,0],ch:[-.1,.26,.16]}],[.24,0,{hip:[0,-.11,0],ch:[-.1,.24,.08]}]]}};
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),M4=new T.Matrix4();
 const basis=(d,h,q)=>{const c=V().crossVectors(d,h).normalize(),h2=V().crossVectors(c,d);return q.setFromRotationMatrix(M4.makeBasis(d,h2,c))};
 const eul=(a,o)=>Q().setFromEuler(new T.Euler(a[o+1],a[o],a[o+2],'YXZ'));
@@ -74,8 +81,10 @@ export class Rig{
    const air=c[i?41:40];if(f.t>=1){const d=Math.hypot(want.x-f.p.x,want.z-f.p.z),oth=this.feet[1-i];const dy=Math.atan2(Math.sin(wy-f.y),Math.cos(wy-f.y));if(air>.04){f.p.copy(want);f.y=wy}else if((d>(v.length()<.25&&c[44]<.05?.03:.11)*s&&(oth.t>=1||d>.4*s)&&!(d<.32*s&&Math.hypot(oth.p.x-oth.w?.x,oth.p.z-oth.w?.z)>d))||d>.55*s){f.t=0;f.a.copy(f.p);f.ya=f.y}else f.y+=dy*Math.min(1,dt*14)}
    f.w=want;if(f.t<1){f.t=Math.min(1,f.t+dt/(v.length()>1.6?.13:.17));const e=EASE[0](f.t);f.b.copy(want).addScaledVector(v,.09*(1-f.t));f.b.y=0;f.p.lerpVectors(f.a,f.b,e);f.y=f.ya+Math.atan2(Math.sin(wy-f.ya),Math.cos(wy-f.ya))*e;f.p.y=0;f.l=Math.sin(f.t*Math.PI)*.055*s}else f.l=0}
   // --- pelvis + spine
-  const H=toW(V(c[0]+S.hx[0]*.25,0,c[2]+S.hz[0]*.3));const drop=Math.min(0,-Math.abs(S.kn[0])*.25);let hy=this.hipY+(c[1]-.012*(1-br)*.4-.012*Math.abs(bo)+drop)*s;
-  const hq=Q().multiplyQuaternions(yq,eul(c,3)),chq=Q().multiplyQuaternions(hq,new T.Quaternion().setFromEuler(new T.Euler(c[7]+S.tp[0]+br*.012,c[6]+S.ty[0],c[8]+S.tr[0],'YXZ')));
+  // head movement: boxers never stand still, everyone tilts into a sideways step
+  const sw=opt.sway||0,sp=this.t*2.3,sx=Math.sin(sp)*.05*sw,lv=v.x*Math.cos(this.yaw)-v.z*Math.sin(this.yaw),tl=(this.tl=(this.tl||0)+(Math.max(-.16,Math.min(.16,lv*.1))-(this.tl||0))*Math.min(1,dt*8));
+  const H=toW(V(c[0]+S.hx[0]*.25+sx,0,c[2]+S.hz[0]*.3));const drop=Math.min(0,-Math.abs(S.kn[0])*.25);let hy=this.hipY+(c[1]-.012*(1-br)*.4-.012*Math.abs(bo)+drop-.05*sw*Math.cos(sp)**2)*s;
+  const hq=Q().multiplyQuaternions(yq,eul(c,3)),chq=Q().multiplyQuaternions(hq,new T.Quaternion().setFromEuler(new T.Euler(c[7]+S.tp[0]+br*.012+.07*sw*Math.cos(sp)**2,c[6]+S.ty[0],c[8]+S.tr[0]-sx*2.6-tl,'YXZ')));
   // foot goals
   for(let i=0;i<2;i++){const o=i?32:24,L=this.leg[i],f=this.feet[i],air=Math.min(1,c[i?41:40]),pit=Math.max(0,c[o+3])*(1)+f.l*2.2,fq=Q().setFromAxisAngle(Y,f.y),pq=Q().multiplyQuaternions(fq,Q().setFromAxisAngle(X,pit));const g=f.p.clone();g.y=L.ay+f.l;
    const toe=g.clone().add(L.toe.clone().applyQuaternion(fq)),ank=toe.clone().sub(L.toe.clone().applyQuaternion(pq));const a=toW(V(c[o],c[o+1],c[o+2]));a.y=Math.max(a.y,L.ay*.9);foot[i]={p:ank.lerp(a,air),q:pq,tq:fq,air}}
@@ -89,8 +98,11 @@ export class Rig{
   // --- arms
   const gt=c[3]+c[6]+S.ty[0],gw=Math.atan2(Math.sin(gt),Math.cos(gt)),gk=.6+.4*Math.min(1,Math.max(0,(Math.abs(gw)-1.2)/.9)),gq=Q().setFromEuler(new T.Euler((c[4]+c[7])*.6,this.yaw+gt-gw*(1-gk),(c[5]+c[8])*.6,'YXZ'));if(c[4]<-.9)gq.copy(yq).slerp(chq,.6);
   const aimW=aim?c[44]*(aim.w??1):0;
+  // guard: a hand that is not busy sits beside its own cheek, one on each side, so the eyes look out between the gloves
+  const gd=opt.guard,hc=gd&&V(0,.09,.03).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);
   for(let i=0;i<2;i++){const A=this.arm[i],o=i?18:12,cl=i?12:6,key=i?'r':'l';
    let tg=V(c[o],c[o+1]+(live?Math.sin(this.t*3.1+i*1.7)*.006:0),c[o+2]).multiplyScalar(s).applyQuaternion(gq).add(W[4]);const pole=V(c[o+3],c[o+4],c[o+5]).applyQuaternion(gq).normalize();
+   if(gd){const D=q=>Math.hypot(c[o]-q[o],c[o+1]-q[o+1],c[o+2]-q[o+2]),a=D(gd.idle),b=D(gd.block),q=Math.min(a,b),x=Math.max(0,Math.min(1,(q-.05)/.13)),w=1-x*x*(3-2*x);if(w>0){const u=a/(a+b+1e-5),g=gd.at,e=g[i?1:0],f=g[2],mixv=k=>e[k]*(1-u)+f[k]*u,sd=i?-1:1;tg.lerp(V(sd*mixv(0),mixv(1),mixv(2)+(i?-.012:.012)*u).multiplyScalar(s).applyQuaternion(yq).add(hc),w);pole.lerp(V(sd*(.5-.1*u),-1,.12).normalize().applyQuaternion(yq),w).normalize()}}
    if(aim&&aim.limb==key+'h'&&aimW>0){const t=aim.p.clone(),n=t.clone().sub(W[4]).normalize();tg.lerp(t.addScaledVector(n,-(this.b.cfg.hands=='gloves'?.2:.13)*s),aimW)}
    ch(cl,3);const sh0=V().copy(J[A.o]).sub(J[cl]).applyQuaternion(chq).add(W[cl]);const cd=tg.clone().sub(sh0).normalize().applyQuaternion(Q().copy(chq).invert());
    R[cl].copy(chq).multiply(Q().slerp(Q().setFromUnitVectors(A.d0,cd),.2));ch(A.o,cl);const Sh=W[A.o];
