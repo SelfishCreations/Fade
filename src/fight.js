@@ -56,7 +56,7 @@ export class Fighter{
 class AI{constructor(f,lvl){this.f=f;this.l=lvl;this.t=.6;this.q=[];this.in={mx:0,sx:0};this.bt=0}
  think(dt){const f=this.f,o=f.opp,L=this.l,i=this.in;i.press=0;const gap=f.pos.distanceTo(o.pos);this.t-=dt;this.bt-=dt;
   if(o.st=='down'||o.st=='up'||o.st=='ko'){i.mx=gap<1.7?-.8:0;i.sx=0;i.block=false;this.q.length=0;return i}
-  if(o.st=='atk'&&o.t<.05&&!this.seen){this.seen=1;const r=rnd();const br=.12+L*.068,fr=.01+L*.022;if(gap<1.7){if(r<fr&&o.mv.su>.18)this.re=['f',o.mv.su*.45];else if(r<fr+br)this.re=['b',Math.max(.02,.13-L*.011)]}}if(o.st!='atk')this.seen=0;
+  if(o.st=='atk'&&o.t<.05+dt&&!this.seen){this.seen=1;const r=rnd();const br=.12+L*.068,fr=.01+L*.022;if(gap<1.7){if(r<fr&&o.mv.su>.18)this.re=['f',o.mv.su*.45];else if(r<fr+br)this.re=['b',Math.max(.02,.13-L*.011)]}}if(o.st!='atk')this.seen=0;
   if(this.re&&(this.re[1]-=dt)<=0){if(this.re[0]=='f'){i.press=BTN.F;i.dir='b';if(L>4)this.q=[[.32,BTN.H,'']]}else{this.bt=.34+rnd()*.25;if(L>5&&rnd()<.5)this.q=[[.36,BTN.P,''],[.2,BTN.H,'']]}this.re=null;return i}
   i.block=this.bt>0;if(this.q.length&&!i.block){const q=this.q[0];if((q[0]-=dt)<=0){this.q.shift();i.press=q[1];i.dir=q[2]}i.mx=gap>1.05?1:0;return i}
   if(this.t<=0){const bx=f.style=='box',rng=bx?1.12:1.38;this.t=(.95-L*.062)*(.5+rnd()*.9);const tired=f.stam<28;if(tired&&rnd()<.7){i.mx=-1;i.sx=rnd()<.5?1:-1;return i}
@@ -67,7 +67,8 @@ class AI{constructor(f,lvl){this.f=f;this.l=lvl;this.t=.6;this.q=[];this.in={mx:
 // ------------------------------------------------------------------ Match
 export class Match{
  constructor(g,o){Object.assign(this,{rd:g.rd,scene:g.scene,cam:g.cam,fx:g.fx,post:g.post,arena:g.arena,q:g.q,o,on:o.on||(()=>{})});this.f=[];this.f=[new Fighter(this,0,o.p1,o.s1),new Fighter(this,1,o.p2,o.s2)];this.ai=o.ai==null?null:new AI(this.f[1],o.ai);if(o.demo)this.ai0=new AI(this.f[0],o.demo);
-  this.round=1;this.need=o.rounds==1?1:2;this.clock=o.time||75;this.phase='intro';this.pt=0;this.stop=0;this.slow=1;this.slowT=0;this.shake=0;this.cp=V(0,1.4,5);this.ct=V(0,1,0);this.cut=null;this.hype=0;this.des=0;this.time=0;this.evq=[];this.bound=['gym','fadedome'].includes(o.arena)?3.45:4.6;this.inputs=[{mx:0,sx:0},{mx:0,sx:0}];if(o.skipIntro){this.phase='ready';this.pt=0}for(const f of this.f)f.set(o.skipIntro?'idle':'intro');this.f.forEach(f=>{f.pose(0.016)});this.fr=V(0,0,1);this.tr=[0,0]}
+  this.spd=1;this.round=1;this.need=o.rounds==1?1:2;this.clock=o.time||75;this.phase='intro';this.pt=0;this.stop=0;this.slow=1;this.slowT=0;this.shake=0;this.cp=V(0,1.4,5);this.ct=V(0,1,0);this.cut=null;this.hype=0;this.des=0;this.time=0;this.evq=[];this.bound=['gym','fadedome'].includes(o.arena)?3.45:4.6;this.inputs=[{mx:0,sx:0},{mx:0,sx:0}];if(o.skipIntro){this.phase='ready';this.pt=0}for(const f of this.f)f.set(o.skipIntro?'idle':'intro');this.f.forEach(f=>{f.pose(0.016)});this.fr=V(0,0,1);this.tr=[0,0]}
+ setAuto(on,l){this.ai0=on?new AI(this.f[0],l):null;Object.assign(this.inputs[0],{mx:0,sx:0,block:false,press:0})}
  dispose(){this.f.forEach(f=>f.dispose());this.fx.trails.forEach(t=>{t.visible=false;t.h.length=0})}
  ev(t,d={}){if(this.net=='host')this.evq.push([t,d.p?.isVector3?{...d,p:[d.p.x,d.p.y,d.p.z]}:d]);this.fire(t,d)}
  fire(t,d){this.view(t,d);this.on(t,d,this)}
@@ -92,12 +93,12 @@ export class Match{
  snap(){return{r:this.round,c:this.clock,ph:this.phase,pt:this.pt,sl:this.slow,f:this.f.map(f=>[+f.pos.x.toFixed(3),+f.pos.z.toFixed(3),+f.yaw.toFixed(3),STATES.indexOf(f.st),+f.t.toFixed(3),f.mv?.id||0,+f.hp.toFixed(1),+f.stam.toFixed(1),+f.meter.toFixed(1),f.c.rw,+f.d.toFixed(2),f.combo,f.low?1:0,f.inv>0?1:0]),e:this.evq.splice(0)}}
  apply(s){this.round=s.r;this.clock=s.c;if(s.ph!=this.phase){this.phase=s.ph}this.pt=s.pt;this.slow=s.sl;s.f.forEach((a,i)=>{const f=this.f[i];f.tp=V(a[0],0,a[1]);if(f.pos.distanceTo(f.tp)>1.2)f.pos.copy(f.tp);f.yaw=a[2];const st=STATES[a[3]];if(st!=f.st||Math.abs(f.t-a[4])>.12||(a[5]&&f.mv?.id!=a[5])){f.st=st;f.t=a[4]}f.mv=a[5]?MOVES[a[5]]:null;f.hp=a[6];f.stam=a[7];f.meter=a[8];f.c.rw=a[9];f.d=a[10];f.combo=a[11];f.low=a[12];f.inv=a[13]?.1:0});for(const [t,d] of s.e)this.fire(t,d)}
  roundEnd(w,why){this.phase='end';this.pt=0;if(w>=0)this.f[w].c.rw++;this.ev('round',{w,why,r:this.round})}
- update(dt){dt=Math.min(dt,.05);this.time+=dt;let k=1;if(this.slowT>0){this.slowT-=dt;k=this.slow}else this.slow=1;if(this.net=='guest')k=this.slow||1;let sd=dt*k;if(this.stop>0){this.stop-=dt;sd=0}
-  this.pt+=dt;const [a,b]=this.f;
+ update(dt){dt=Math.min(dt,.05);this.time+=dt;let k=1;const sp=this.spd;if(this.slowT>0){this.slowT-=dt*sp;k=this.slow}else this.slow=1;if(this.net=='guest')k=this.slow||1;let sd=dt*k*sp;if(this.stop>0){this.stop-=dt*sp;sd=0}
+  this.pt+=dt*sp;const [a,b]=this.f;
   if(this.net=='guest'){for(const f of this.f){f.t+=sd;if(f.tp)f.pos.lerp(f.tp,1-Math.exp(-18*dt));if(f.st=='atk'&&f.mv)f.t=Math.min(f.t,f.mv.dur)}}
   else{
    if(this.phase=='intro'&&this.pt>3.4){this.phase='ready';this.pt=0;for(const f of this.f)f.set('idle')}
-   if(this.phase=='ready'){if(this.pt<dt*1.5)this.ev('ready',{r:this.round});if(this.pt>(this.o.training?.5:1.5)){this.phase='fight';this.pt=0;this.ev('fight')}}
+   if(this.phase=='ready'){if(!this.rdy){this.rdy=1;this.ev('ready',{r:this.round})}if(this.pt>(this.o.training?.5:1.5)){this.phase='fight';this.pt=0;this.rdy=0;this.ev('fight')}}
    let acc=sd;const I=[this.inputs[0],this.inputs[1]];const live=this.phase=='fight';if(sd>0){if(live&&!this.o.training)this.clock-=sd;if(this.ai0&&live)I[0]=this.ai0.think(sd);if(this.ai&&live)I[1]=this.ai.think(sd);if(this.o.dummy&&live)I[1]=this.o.dummy(this,sd);
     let first=1;while(acc>1e-5){const h=Math.min(acc,1/60);acc-=h;this.f.forEach((f,i)=>f.step(h,live?(first?I[i]:{...I[i],press:0}):{mx:0,sx:0}));first=0;this.collide()}for(const i of this.inputs)i.press=0}
    if(live&&!this.o.training){if(a.st=='ko'||b.st=='ko'){const w=a.st=='ko'?1:0;this.roundEnd(w,'KO')}else if(this.clock<=0){this.clock=0;const pa=a.hp/a.maxHp,pb=b.hp/b.maxHp;this.roundEnd(Math.abs(pa-pb)<.01?(a.c.dmg>=b.c.dmg?0:1):pa>pb?0:1,'TIME')}}
