@@ -60,7 +60,7 @@ const SK=`#include <skinning_vertex>
 function patch(m,uni,{vh='',vb='',fh='',color='',normal='',rough='',end='',metal='',rk=1}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni,rimU);s.uniforms.uRimK={value:rk};
  s.vertexShader='varying vec3 vRest;varying vec3 vRN;\n'+vh+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;vRN=normal;').replace('#include <skinning_vertex>',SK+vb);
  s.fragmentShader='varying vec3 vRest;varying vec3 vRN;uniform vec3 uRimA,uRimB,uFlash;uniform float uRimK;\n'+NOISE+fh+`
-vec3 bumpH(vec3 sp,vec3 N,float h,float k){vec2 d=vec2(dFdx(h),dFdy(h))*k;vec3 a=dFdx(sp),b=dFdy(sp),r1=cross(b,N),r2=cross(N,a);float t=dot(a,r1)*(gl_FrontFacing?1.:-1.);vec3 g=sign(t)*(d.x*r1+d.y*r2);return normalize(abs(t)*N-g);}
+vec3 bumpH(vec3 sp,vec3 N,float h,float k){vec2 d=vec2(dFdx(h),dFdy(h))*k;vec3 a=dFdx(sp),b=dFdy(sp),r1=cross(b,N),r2=cross(N,a);float t=dot(a,r1)*(gl_FrontFacing?1.:-1.);vec3 g=sign(t)*(d.x*r1+d.y*r2),q=(abs(t)*N-g)*1e4;return dot(q,q)>1e-20?normalize(q):N;}
 `+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+color).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+rough).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+metal).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normal).replace('#include <opaque_fragment>',RIM+end+'\n#include <opaque_fragment>')};
  m.customProgramCacheKey=()=>vh.length+'|'+vb.length+'|'+fh.length+'|'+color.length+'|'+normal.length+'|'+rough.length;return m}
 export const SW={uT:{value:0}};
@@ -79,7 +79,7 @@ export class Body{
  constructor(rd,cfg,{size=2048}={}){this.rd=rd;this.size=size;this.group=new T.Group();this.bones=D.bones.map(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;return b});this.parent=D.bones.map(b=>b.p);
   this.u={uBruise:{value:0},uSweat:{value:.35},uHideH:{value:0},uHem:{value:new T.Vector4()},uTop:{value:new T.Vector4()},jW:{value:V()},jWd:{value:V()},uCut:{value:0},uSway:{value:V()},uFlash:{value:new T.Color(0,0,0)},...SW};
   this.set(cfg)}
- dispose(){this.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});this.rts?.forEach(r=>r.dispose());this.group.clear();this.tex?.dispose()}
+ dispose(){this.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});this.rts?.forEach(r=>r.dispose());this.skel?.boneTexture?.dispose();this.group.clear();this.tex?.dispose()}
  set(c){this.dispose();this.cfg=c;const P=this.P=shape(c),N=this.N=normals(P,B['body.vi'],B['body.ix']);const s=c.ht/1.8;
   const j=i=>V(P[(NV+i)*3],P[(NV+i)*3+1],P[(NV+i)*3+2]);this.J=Array.from({length:NJ},(_,i)=>j(i));const J=this.J;
   this.skel=new T.Skeleton(this.bones,J.slice(0,28).map(p=>new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z)));this.skel.calculateInverses=()=>{};
@@ -94,7 +94,7 @@ export class Body{
   this.skin=patch(new T.MeshStandardMaterial({map:this.rts[0].texture,bumpMap:this.rts[1].texture,bumpScale:2.6,roughness:1,envMapIntensity:.75}),u,{
    fh:'uniform float uBruise,uSweat,uHideH;uniform vec4 uHem,uTop;uniform vec3 jW,jWd;\n',
    color:`{vec3 a=vec3(abs(vRest.x),vRest.yz);if(uHideH>.5&&dot(a-jW,jWd)>-.03*uTop.w&&a.x>uTop.z&&vRest.y>uHem.z)discard;
-    if(vRest.y>uHem.x+.026*uTop.w+.05*uTop.w*exp(-pow(vRest.z/(.05*uTop.w),2.))&&vRest.y<uHem.y-.012*uTop.w&&a.x<uTop.z*1.55&&a.x<.33*uTop.w)discard;
+    if(vRest.y>uHem.x+.026*uTop.w+.05*uTop.w*exp(-vRest.z*vRest.z/(.0025*uTop.w*uTop.w))&&vRest.y<uHem.y-.012*uTop.w&&a.x<uTop.z*1.55&&a.x<.33*uTop.w)discard;
     if(uTop.x>.5){float s=uTop.w;vec3 b=a/s;float sy=uTop.y/s,sx=uTop.z/s;float e;if(uTop.x>1.5&&uTop.x<2.5)e=min(min(b.y-(uHem.y/s-.045),(sy+.075)-b.y),length(vRest/s-vec3(sign(vRest.x)*jW.x,jW.y,jW.z)/s)-.03);
      else{e=min(length(vec2(b.x,(b.y-(sy+.085))*(vRest.z>0.?.62:1.25)))-(vRest.z>0.?.092:.088),length(vec2(b.x-(sx+.045),(b.y-sy)*.62))-.125);e=min(e,uTop.x>2.5?b.y-(sy-.235):b.y-(uHem.y/s-.045));}
      if(e>.005&&vRest.y<uTop.y+.1*s&&(a.x<sx*s*1.02||uTop.x==2.))discard;}
