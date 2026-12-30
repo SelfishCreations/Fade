@@ -1,0 +1,50 @@
+const O=(t,f,n,x)=>({t,f,n,x});
+const by=(c,...k)=>k.reduce((s,i)=>s+(c.by[i]||0),0);
+export const OBJ={
+ ko:O('Win by knockout',(c,m)=>m.why=='KO'&&m.won?1:0,1,60),fast:(s)=>O(`Win a round in under ${s}s`,(c,m)=>m.fast&&m.fast<=s?1:0,1,60),
+ jabs:n=>O(`Land ${n} jabs`,c=>by(c,'jab','bodyjab'),n,30),punch:n=>O(`Land ${n} punches`,c=>by(c,'jab','bodyjab','cross','hook','bodyhook','upper','overhand','blackout','backfist','superman'),n,35),
+ kicks:n=>O(`Land ${n} kicks`,c=>by(c,'low','body','head','teep','spin','front','revround'),n,40),low:n=>O(`Land ${n} low kicks`,c=>by(c,'low'),n,35),body:n=>O(`Land ${n} body shots`,c=>by(c,'bodyjab','bodyhook','body','teep','knee','spin'),n,40),
+ clinch:n=>O(`Land ${n} elbows, knees or uppercuts`,c=>by(c,'elbow','knee','upper','flyknee','blackout'),n,40),power:n=>O(`Land ${n} power punches`,c=>by(c,'cross','hook','bodyhook','upper','overhand','backfist'),n,35),
+ combo:n=>O(`Land a ${n}-hit combo`,c=>c.best,n,45),block:n=>O(`Block ${n} strikes`,c=>c.blocks,n,35),fade:n=>O(`Perfect Fade ${n} strike${n>1?'s':''}`,c=>c.perfect,n,55),counter:n=>O(`Land ${n} counters`,c=>c.counter,n,45),special:n=>O(`Land your signature move${n>1?` ${n} times`:''}`,c=>by(c,'flyknee','spin','blackout','superman'),n,50),
+ stand:O('Never get knocked down',(c,m)=>m.done?(c.kdd==0&&m.won?1:0):(c.kdd?0:0),1,45),health:p=>O(`Win a round with ${p}% health left`,(c,m)=>m.bestHp>=p?1:0,1,55),kd:n=>O('Score a knockdown',c=>c.kd,n,50)};
+export const POOL=[()=>OBJ.ko,()=>OBJ.fast(35),()=>OBJ.jabs(8),()=>OBJ.punch(18),()=>OBJ.body(8),()=>OBJ.combo(4),()=>OBJ.block(8),()=>OBJ.fade(2),()=>OBJ.counter(3),()=>OBJ.special(1),()=>OBJ.stand,()=>OBJ.health(60),()=>OBJ.kd(1),()=>OBJ.clinch(5)];
+export const CH=[
+ {n:'Eight Count',d:'Everybody starts in the same ring.',f:[
+  {o:'rico',a:'gym',l:1,obj:[OBJ.jabs(5),OBJ.punch(12),OBJ.ko],x:90,s:[['Coach Mae','You want on the Fade circuit? Nobody asks to get on. You get noticed.'],['Coach Mae','Rico has never lost a spar in this gym. Go get noticed.'],['Rico','I hit like the building fell on you, kid.']],w:'Coach Mae: Huh. Rico is still looking for his mouthpiece. Tomorrow, the Yard.'},
+  {o:'zuri',a:'warehouse',l:2,obj:[OBJ.block(5),OBJ.body(5),OBJ.combo(3)],x:110,s:[['Vee Laurent','No cameras, no commission. Just a cage and people who talk.'],['Zuri','They call me Hornet. You only hear me after it stings.']],w:'Vee Laurent: The clip has two million views. I run Fade. We should talk.'},
+  {o:'sol',a:'warehouse',l:3,obj:[OBJ.fade(1),OBJ.kicks(6),OBJ.ko],x:130,s:[['Vee Laurent','Win tonight and I fly you to Bangkok. Lose and I never met you.'],['Sol','No hard feelings. I just really want that plane ticket.']],w:'Sol: Window seat. Take the window seat.'}]},
+ {n:'Soi Season',d:'Bangkok teaches you the other four limbs.',f:[
+  {o:'niran',a:'soi',l:4,obj:[OBJ.low(5),OBJ.block(8),OBJ.stand],x:150,s:[['Coach Mae','Rain on the street, no ropes. Keep your feet under you.'],['Niran','I had my first fight at eight. This is number two hundred.']],w:'Niran: Two hundred and one, then. Come back tomorrow. I will show you the knee.'},
+  {o:'mika',a:'soi',l:5,obj:[OBJ.counter(2),OBJ.combo(4),OBJ.fast(45)],x:170,s:[['Mika','You telegraph your right. I have watched every fight you ever had. Twice.'],['Coach Mae','So show her something that is not on tape.']],w:'Mika: Fine. That one was not on tape.'},
+  {o:'kai',a:'temple',l:6,obj:[OBJ.clinch(5),OBJ.fade(2),OBJ.ko],x:200,s:[['Kai','Eight limbs. You have been fighting with two and a half.'],['Kai','Beat me here and the whole circuit has to say your name.']],w:'Kai: Say it with me. Eight limbs. Now go win something with them.'}]},
+ {n:'Skyline',d:'Bigger names. Longer drops.',f:[
+  {o:'marcus',a:'rooftop',l:6,obj:[OBJ.body(10),OBJ.stand,OBJ.special(1)],x:220,s:[['Boone','They call me Gravity. Look over the edge and think about that.'],['Coach Mae','Do not trade with him. Fade, then make him pay.']],w:'Boone: Huh. So that is what falling feels like.'},
+  {o:'anton',a:'rooftop',l:7,obj:[OBJ.counter(3),OBJ.kicks(8),OBJ.health(40)],x:240,s:[['Volkov','Where I am from, this is warm weather.'],['Vee Laurent','He broke two sparring partners this week. The gate loves him.']],w:'Vee Laurent: Coliseum. Saturday. It sold out in nine minutes.'},
+  {o:'dre',a:'coliseum',l:8,obj:[OBJ.combo(5),OBJ.fade(2),OBJ.ko],x:280,s:[['Dre','I turn the lights off. That is the whole job.'],['Coach Mae','He is the best right hand alive. So be somewhere else when it lands.']],w:'Dre: ...Who turned the lights back on?'}]},
+ {n:'The Fade',d:'One name left above yours.',f:[
+  {o:'kai',a:'coliseum',l:8,obj:[OBJ.clinch(7),OBJ.block(10),OBJ.kd(1)],x:300,s:[['Kai','I taught you that knee. I did not teach you the answer to it.'],['Vee Laurent','Winner gets the eliminator. Loser gets a handshake.']],w:'Kai: Now I am going to have to learn the answer.'},
+  {o:'dre',a:'fadedome',l:9,obj:[OBJ.counter(4),OBJ.special(2),OBJ.health(35)],x:330,s:[['Dre','I have watched that knockout every night since. Not tonight.'],['Coach Mae','The Phantom is in the front row. Do not look at him.']],w:'The Phantom: Finally.'},
+  {o:'phantom',a:'fadedome',l:10,obj:[OBJ.fade(3),OBJ.combo(5),OBJ.ko],x:500,s:[['Coach Mae','I trained him before you. He never lost because he never stayed for the hit.'],['The Phantom','Thirty-one fights. Nobody has ever touched me twice.'],['Coach Mae','Then touch him three times.']],w:'Coach Mae: Best Fade fighter in the world. I should have charged you more.'}]}];
+export const FIGHTS=CH.flatMap((c,i)=>c.f.map((f,j)=>({...f,ch:i,k:j})));
+const T3={muay:[['jab','cross'],['jab','cross','low'],['cross','hook','body']],kick:[['jab','cross'],['jab','cross','low'],['hook','cross','head']],box:[['jab','cross'],['jab','cross','hook'],['bodyhook','hook','overhand']]};
+const KIT={muay:['low','body','teep','elbow','knee'],kick:['low','body','teep','head','knee'],box:['bodyhook','upper','hook','overhand','bodyjab']};
+export const DRILLS=[
+ {id:'basics',n:'Fundamentals',d:'Straight punches at range.',x:60,m:'idle',t:s=>[{k:'land',id:['jab'],n:5,t:'Land 5 jabs'},{k:'land',id:['cross'],n:5,t:'Land 5 crosses'},{k:'seq',q:['jab','cross'],n:3,t:'Jab, then cross. 3 times'}]},
+ {id:'arsenal',n:'Full Arsenal',d:'One of everything your style has.',x:80,m:'idle',t:s=>KIT[s].map(i=>({k:'land',id:[i],n:3,name:i}))},
+ {id:'combos',n:'Combination Work',d:'Link strikes before the hit-stun ends.',x:100,m:'idle',t:s=>T3[s].map(q=>({k:'seq',q,n:2})).concat({k:'c',f:c=>c.best,n:5,t:'Land a 5-hit combo'})},
+ {id:'shell',n:'Shell Defense',d:'Your partner throws. You keep your hands up.',x:90,m:'attack',t:s=>[{k:'c',f:c=>c.blocks,n:8,t:'Block 8 strikes'}]},
+ {id:'fade',n:'The Fade',d:'Slip as the strike lands. Time slows, damage goes up.',x:130,m:'attack',t:s=>[{k:'c',f:c=>c.perfect,n:4,t:'Perfect Fade 4 strikes'},{k:'c',f:c=>c.counter,n:3,t:'Land 3 counters'}]},
+ {id:'spinning',n:'Spins and Front Kicks',d:'Hold back and strike. Big risk, big damage.',x:120,m:'idle',t:s=>[{k:'land',id:['backfist'],n:3,t:'Land 3 Spinning Backfists: back + Jab'},...(s=='box'?[]:[{k:'land',id:['front'],n:3,t:'Land 3 Front Kicks: back + Low'},{k:'land',id:['revround'],n:3,t:'Land 3 Reverse Roundhouses: back + High'}])]},
+ {id:'power',n:'Signature Move',d:'Fill the meter, then let it go.',x:110,m:'meter',t:s=>[{k:'land',id:['flyknee','spin','blackout'],n:2,t:'Land your signature move twice'},{k:'land',id:['superman'],n:2,t:'Land 2 Superman Punches: hold forward, press Special'}]},
+ {id:'spar',n:'Open Sparring',d:'Live partner, no clock, no knockouts.',x:0,m:'spar',t:s=>[]}];
+export const TITLES=[[1,'Rookie'],[4,'Prospect'],[8,'Contender'],[12,'Headliner'],[16,'Champion'],[20,'Best Fade Fighter']];
+export const title=l=>TITLES.filter(t=>l>=t[0]).pop()[1];
+export const need=l=>90+l*45;
+export const STATS=[['pow','Power','Damage on every strike'],['spd','Speed','Hands, feet and footwork'],['stm','Stamina','Gas tank and recovery'],['def','Defense','Damage taken goes down'],['chin','Chin','Health and stun resistance']];
+export const npc=(l,st)=>{const b=Math.min(9,1.5+l*.72);return st=='box'?{pow:b+1,spd:b,stm:b,def:b-.5,chin:b+.5}:st=='kick'?{pow:b,spd:b+1,stm:b,def:b,chin:b}:{pow:b+.5,spd:b,stm:b+.5,def:b,chin:b}};
+export const UNLOCK={durag:2,band:2,stars:2,mongkol:3,stripes:3,chain:4,geometric:4,bolts:5,shades:6,smoke:6,flames:7,shins:3};
+const KEY='fade-save-1';
+export const save={me:null,mine:[],act:0,xp:0,lvl:1,sp:0,st:{pow:3,spd:3,stm:3,def:3,chin:3},prog:0,stars:{},drills:{},w:0,l:0,ko:0,pick:'kai',set:{q:null,m:.55,s:.9}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(save,s)}catch(e){}
+export const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+export function gain(x){save.xp+=x;let up=0;while(save.xp>=need(save.lvl)&&save.lvl<30){save.xp-=need(save.lvl);save.lvl++;save.sp+=2;up++}store();return up}
