@@ -102,7 +102,7 @@ export class Body{
   const j=i=>V(P[(NV+i)*3],P[(NV+i)*3+1],P[(NV+i)*3+2]);this.J=Array.from({length:NJ},(_,i)=>j(i));const J=this.J;
   this.skel=new T.Skeleton(this.bones,J.slice(0,28).map(p=>new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z)));this.skel.calculateInverses=()=>{};
   this.bones.forEach((b,i)=>b.matrixWorld.makeTranslation(J[i].x,J[i].y,J[i].z));
-  const add=(g,m,sh=true)=>{const k=new T.SkinnedMesh(g,m);k.bind(this.skel,new T.Matrix4());k.boundingSphere=this.bs;k.castShadow=sh;k.receiveShadow=true;const L=g.lod;if(sh)k.customDepthMaterial=DEPTH;if(L){k.onBeforeShadow=()=>g.setDrawRange(...L[this.sl]);k.onAfterShadow=()=>g.setDrawRange(...L[this.dl]);(this.lm??=[]).push(k)}this.group.add(k);return k};
+  const add=(g,m,sh=true)=>{const k=new T.SkinnedMesh(g,m);k.bind(this.skel,new T.Matrix4());k.boundingSphere=this.bs;k.castShadow=sh;k.receiveShadow=true;const L=g.lod;if(sh)k.customDepthMaterial=DEPTH;if(L&&L.length>1){k.onBeforeShadow=()=>g.setDrawRange(...L[this.sl]);k.onAfterShadow=()=>g.setDrawRange(...L[this.dl]);(this.lm??=[]).push(k)}this.group.add(k);return k};
   // body
   const g=geo(P,N,'body',null,[B['body.l1'],B['body.l2']]),vi=B['body.vi'],hd=new Float32Array(vi.length);for(let i=0;i<vi.length;i++)for(let k=0;k<4;k++)if(B.sj[vi[i]*4+k]==5)hd[i]+=B.sw[vi[i]*4+k]/255;g.setAttribute('aHead',new T.BufferAttribute(Uint8Array.from(hd,v=>Math.round(v*255)),1,true));
   this.rts=bake(this.rd,g,c,J,j,this.size);
