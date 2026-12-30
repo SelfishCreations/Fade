@@ -23,8 +23,8 @@ export class Net{
  // same-browser rooms, used for testing
  local(role){this.role=role;const me=role=='host'?'host':Math.random().toString(36).slice(2),bc=this.bc=new BroadcastChannel('fade-local'),L={},mk=to=>L[to]=this.add({out:m=>this.bc?.postMessage({f:me,to,m}),end:()=>bc.postMessage({f:me,to,m:{t:'bye'}})});
   bc.onmessage=e=>{const {f,to,m}=e.data;if(to!=me)return;if(m.t=='knock'){const l=mk(f);bc.postMessage({f:me,to:f,m:{t:'knock2'}});this.on('open',null,l)}else if(m.t=='knock2')this.on('open',null,mk(f));else if(m.t=='bye')L[f]?.lost();else L[f]?.got(m)};if(role=='guest')bc.postMessage({f:me,to:'host',m:{t:'knock'}})}
- host(code){return new Promise((res,rej)=>{this.role='host';code=code||Array.from({length:4},()=>AB[Math.random()*AB.length|0]).join('');let up=0;const p=this.p=new Peer(PRE+code);p.on('open',()=>{up=1;res(code)});p.on('error',e=>{if(!up)rej(e)});
+ host(code){return new Promise((res,rej)=>{this.role='host';code=code||Array.from({length:4},()=>AB[Math.random()*AB.length|0]).join('');let up=0;const p=this.p=new Peer(PRE+code,globalThis.__peer);p.on('open',()=>{up=1;res(code)});p.on('error',e=>{if(!up)rej(e)});
    // stay listed so friends can still join; players already in the room are not affected if the listing drops for a moment
    p.on('disconnected',()=>{if(up&&!this.dead)setTimeout(()=>{if(!this.dead&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},2000)});p.on('connection',c=>this.wire(c))})}
- join(code){return new Promise((res,rej)=>{this.role='guest';let up=0;const p=this.p=new Peer(),to=setTimeout(()=>rej({type:'timeout'}),11000);p.on('open',()=>{const c=p.connect(PRE+code.toUpperCase(),{reliable:true});this.wire(c);c.on('open',()=>{up=1;clearTimeout(to);res()})});p.on('error',e=>{if(!up){clearTimeout(to);rej(e)}})})}
+ join(code){return new Promise((res,rej)=>{this.role='guest';let up=0;const p=this.p=new Peer(globalThis.__peer),to=setTimeout(()=>rej({type:'timeout'}),11000);p.on('open',()=>{const c=p.connect(PRE+code.toUpperCase(),{reliable:true});this.wire(c);c.on('open',()=>{up=1;clearTimeout(to);res()})});p.on('error',e=>{if(!up){clearTimeout(to);rej(e)}})})}
 }
