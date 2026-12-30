@@ -81,4 +81,4 @@ void main(){vec3 p=vP,ap=vec3(abs(p.x),p.yz);float dv=abs(vU.y-.4833),u=vU.x;flo
  if(uKnee>.5){wm=onLeg*sst(-.27,-.255,tl)*sst(.24,.225,tl);wc=uKneeC*(.8+.2*vn(p*1400.));if(abs(tl+.245)<.018||abs(tl-.215)<.018)wc*=1.5;col=mix(col,wc,wm);h=mix(h,vn(p*1500.)*.8+sin(tl*180.)*.3,wm);ro=mix(ro,.85,wm);}
  if(uMode<.5)gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),ro);else gl_FragColor=vec4(vec3(clamp(.45+h*.07,0.,1.)),1.);
 }`;
-export const BAKE_V=`varying vec3 vP,vN;varying vec2 vU;varying float vHead;attribute float aHead;uniform vec2 uOff;void main(){vP=position;vN=normal;vU=uv;vHead=aHead;gl_Position=vec4((uv+uOff)*2.-1.,0.,1.);}`;
+export const BAKE_V=`varying vec3 vP,vN;varying vec2 vU;varying float vHead;attribute float aHead;uniform vec2 uOff;void main(){vP=position*2.4;vN=normal;vU=uv;vHead=aHead;gl_Position=vec4((uv+uOff)*2.-1.,0.,1.);}`;

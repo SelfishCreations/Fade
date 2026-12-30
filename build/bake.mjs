@@ -1,5 +1,5 @@
 // Bakes the CC0 MakeHuman base mesh into one compact morphable, skinned body file (public/body.bin)
-import fs from 'fs';import path from 'path';import zlib from 'zlib';
+import fs from 'fs';import path from 'path';import zlib from 'zlib';import {MeshoptSimplifier as MS} from 'meshoptimizer';
 const REF='a8bc2d54ff0ac92e78ff71431b1023eda42bf482',LOCAL='./makehuman-data/',
  URL_=`https://raw.githubusercontent.com/makehumancommunity/makehuman/${REF}/makehuman/data/`;
 async function get(p){if(fs.existsSync(LOCAL+p))return fs.readFileSync(LOCAL+p,'utf8');
@@ -112,14 +112,18 @@ function nets(f,lo,hi,h){const n=lo.map((l,i)=>Math.ceil((hi[i]-l)/h)+1),id=(i,j
 const G=nets(glove,[-.085,-.112,-.075],[.1,.18,.09],.0052);
 // ---------- write
 const head={bones,nv:keep.length,nj:J.length,bufs:{}},chunks=[];let off=0;
-const put=(name,arr,meta={})=>{const b=Buffer.from(arr.buffer,arr.byteOffset,arr.byteLength);head.bufs[name]={o:off,n:arr.length,t:arr.constructor.name,...meta};chunks.push(b);off+=b.length;const p=(4-off%4)%4;if(p){chunks.push(Buffer.alloc(p));off+=p}};
+// mesh compression: predict each value from the one before it, then split high and low bytes so gzip sees long runs. The best stride is picked per buffer.
+const enc=(a,k)=>{const n=a.length,B=a.BYTES_PER_ELEMENT;if(B==1){const o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=a[i]-(i>=k?a[i-k]:0);return Buffer.from(o)}const o=new Uint8Array(n*2);for(let i=0;i<n;i++){let d=(a[i]-(i>=k?a[i-k]:0))<<16>>16;d=((d<<1)^(d>>31))&65535;o[i]=d&255;o[n+i]=d>>8}return Buffer.from(o)};
+const put=(name,arr,meta={})=>{let b=Buffer.from(arr.buffer,arr.byteOffset,arr.byteLength),f=0;if(arr.BYTES_PER_ELEMENT<3){let m=zlib.gzipSync(b,{level:9}).length;for(const k of [1,2,3,4,6]){const e=enc(arr,k),z=zlib.gzipSync(e,{level:9}).length;if(z<m){m=z;b=e;f=k}}}head.bufs[name]={o:off,n:arr.length,t:arr.constructor.name,...(f?{f}:{}),...meta};chunks.push(b);off+=b.length;const p=(4-off%4)%4;if(p){chunks.push(Buffer.alloc(p));off+=p}};
 const quant=a=>{let m=1e-9;for(const v of a)m=Math.max(m,Math.abs(v));const s=m/32767;return[Int16Array.from(a,v=>Math.round(v/s)),s]};
 for(const [n,a] of dense){const [q,s]=quant(a);put('d:'+n,q,{s})}
 for(const n in face){const a=pack(face[n]),ids=[],v=[];for(let i=0;i<a.length/3;i++)if(Math.abs(a[i*3])+Math.abs(a[i*3+1])+Math.abs(a[i*3+2])>2e-5){ids.push(i);v.push(a[i*3],a[i*3+1],a[i*3+2])}const [q,s]=quant(v);put('i:'+n,new Uint16Array(ids));put('s:'+n,q,{s})}
 put('sj',sj);put('sw',sw);for(const t in T){put(t+'.vi',T[t].vi);put(t+'.uv',T[t].uv);put(t+'.ix',T[t].ix)}
+// level of detail: the same vertices with fewer triangles, for shadows and distant fighters
+await MS.ready;for(const t of ['body','tights']){const v=T[t].vi,b=dense[0][1],P=new Float32Array(v.length*3);v.forEach((q,i)=>{for(let k=0;k<3;k++)P[i*3+k]=b[q*3+k]});const I=Uint32Array.from(T[t].ix);for(const [n,r] of [['l1',.42],['l2',.15]]){const [x,e]=MS.simplify(I,P,3,Math.floor(I.length*r/3)*3,.02,[]);console.log(t,n,I.length/3,'->',x.length/3,'error',e.toFixed(4));put(t+'.'+n,Uint16Array.from(x))}}
 put('glove.p',quant(G.p)[0],{s:quant(G.p)[1]});put('glove.ix',G.ix);
 let h=Buffer.from(JSON.stringify(head));h=Buffer.concat([h,Buffer.alloc((4-h.length%4)%4,32)]);const L=Buffer.alloc(4);L.writeUInt32LE(h.length);
 const raw=Buffer.concat([L,h,...chunks]),gz=zlib.gzipSync(raw,{level:9});
-const out=path.join(process.cwd(),'public');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'body.bin'),gz);
+const out=path.join(process.cwd(),'public');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'body2.bin'),gz);
 console.log('body.bin',raw.length,'->',gz.length,'glove verts',G.p.length/3,'body verts',T.body.vi.length);
 if(process.argv[2]=='-v'){const b=dense[0][1];bones.forEach((x,i)=>console.log(i,x.n,x.p,[0,1,2].map(k=>b[(keep.length+i)*3+k].toFixed(3)).join(' ')))}

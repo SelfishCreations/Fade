@@ -11,6 +11,6 @@ export const RIM=`
  {float fr=uRimK*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);
  vec3 wn=inverseTransformDirection(normal,viewMatrix);
  outgoingLight+=diffuseColor.rgb*fr*(uRimA*saturate(-wn.x*.7+.35)+uRimB*saturate(wn.x*.7+.35))+fr*fr*(uRimA+uRimB)*.03;
- outgoingLight+=uFlash*(fr*.9+.12);}
+ outgoingLight+=uFlash*(fr*.9+.12)+diffuseColor.rgb*(1.-metalnessFactor*.5)*lamps((cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz),wn);}
 `;
 export const rimU={uRimA:{value:null},uRimB:{value:null}};
