@@ -64,8 +64,10 @@ void main(){vec3 p=vP,ap=vec3(abs(p.x),p.yz);float dv=abs(vU.y-.4833),u=vU.x;flo
   col=mix(col,uHair*(.45+.35*grain),st);h+=st*grain*1.6;ro=mix(ro,.78,st);
   float bz=sst(.46,.34,q.y)*sst(.05,.25,q.z);float jaw=max(sst(.918,.93,u),sst(.075,.1,dv)*sst(.868,.885,u))*bz;float side=sst(.09,.115,dv)*sst(.84,.86,u)*sst(.42,.36,q.y)*step(0.,q.z);
   float mus=bell(u,.8935,.0055)*sst(.034,.022,dv)*sst(.0015,.005,dv);float goat=sst(.921,.927,u)*sst(.03,.02,dv)*sst(.965,.95,u);float ch=bell(dv,.0285,.005)*sst(.89,.9,u)*sst(.935,.925,u);
-  float bd=uBeard<.5?0.:uBeard<1.5?max(max(jaw,side),mus)*.45:uBeard<2.5?max(max(goat,mus),ch):max(max(max(jaw,side),max(mus,ch)),sst(.9,.912,u)*sst(.024,.036,dv)*bz);
-  bd*=face*sst(-.02,.08,q.y+q.z*.35);float gb=vn(p*vec3(1300.,900.,1300.));bd=clamp(bd*(.5+.75*gb),0.,1.);col=mix(col,uHair*(.5+.3*gb),bd*.92);h+=bd*gb*2.;ro=mix(ro,.7,bd);}
+  float bd=uBeard<.5?0.:uBeard<1.5?max(max(jaw,side),mus)*.45:uBeard<2.5?max(max(goat,mus),ch):uBeard>3.5?max(max(bell(u,.8925,.0068)*sst(.037,.026,dv)*(.55+.45*sst(.0,.006,dv)),bell(dv,.0305,.0048)*sst(.89,.896,u)*sst(.912,.902,u)*.9),0.):max(max(max(jaw,side),max(mus,ch)),sst(.9,.912,u)*sst(.024,.036,dv)*bz);
+  bd*=face*sst(-.02,.08,q.y+q.z*.35);
+  // jawline beard: a dense band along the edge of the jaw and under the chin, the front of the chin left clean
+  if(uBeard>3.5){float wb=(vn(p*220.)-.5)*.035,ye=mix(-.2,-.35,sst(.0,.42,q.z))-.02*sst(.12,.0,qa);float jl=sst(ye+.045,ye-.045,q.y+wb)*sst(-.64,-.54,q.y)*sst(-.02,.12,q.z);jl=max(jl,sst(.05,.12,q.z)*sst(.27,.17,q.z+wb)*sst(.32,.36,qa)*sst(.2,.05,q.y)*.75);bd=max(bd*1.25,jl*1.15*face*step(dv,.3));}float gb=vn(p*vec3(1300.,900.,1300.));bd=clamp(bd*(.5+.75*gb),0.,1.);col=mix(col,uHair*(.5+.3*gb),bd*.92);h+=bd*gb*2.;ro=mix(ro,.7,bd);}
  // ---- tattoos
  float an=atan(p.z-mix(jS.z,jW.z,tu*.5),ap.x)/6.283;float ink=0.;
  if(uTatA>.5&&(uTatL>=0.))ink=max(ink,tat(p,tu*.55+tf*.0,an,uTatA)*onArm*sst(.12,.16,tu)*sst(.97,.93,tu)*step(0.,p.x));

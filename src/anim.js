@@ -120,6 +120,13 @@ export const MOVES={
   [.36,1,{hip:[.03,-.09,.18],hr:[-.95,.05,0],ch:[-.28,.12,-.1],lh:[.37,.07,.31],le:[.48,.16,-.99],rh:[-.07,.04,.17],lf:[.1,0,.3],lr:[.5,-1.0],la:0,rf:[-.15,.02,-.2],ra:.2,aim:1,lt:.7}],
   [.45,0,{hip:[.02,-.1,.17],hr:[-1.06,.06,.02],ch:[-.36,.14,-.08],lh:[.24,.05,.35],le:[.45,.1,-.96],lr:[.55,-1.1],ra:0,rf:[-.15,0,-.18],aim:.3}],
   [.62,0,{hip:[.02,-.16,.08],hr:[-.82,.08,0],ch:[-.2,.2,0],lh:[.2,-.02,.24],le:[.6,-.7,-.5],lr:[.15,-.5],aim:0}]]}),
+ // a leaping elbow that comes straight down: sink, spring off both feet with the arm cocked overhead, drop the point of the elbow, land heavy
+ destroyer:m({n:'The Destroyer',limb:'re',at:'head',sp:1,fl:1,su:.44,ac:.09,rc:.56,dmg:27,rng:1.12,lunge:.34,st:0,stun:.8,push:.4,kd:1,k:[
+  [.15,0,{hip:[0,-.27,.0],hr:[-.62,.16,0],ch:[-.22,.36,.04],hd:[0,-.16,0],lh:[.15,-.1,.24],le:[.7,-.9,-.2],rh:[-.22,-.3,.02],re:[-.8,-.3,-.8],lf:[.11,0,.16],rf:[-.15,0,-.2],la:0,ra:0,rr:[.6,-.6],aim:0}],
+  [.31,0,{hip:[0,.2,.06],hr:[-.5,-.12,0],ch:[-.38,-.14,-.1],hd:[0,.12,0],lh:[.12,.08,.34],rh:[-.16,.2,-.1],re:[-.55,1,.25],rf:[-.1,.72,.2],lf:[.1,.24,-.12],la:1,ra:1,rk:[-.1,.6,1],lk:[.12,.1,1],lt:.4,rt:.3}],
+  [.44,1,{hip:[0,.15,.08],hr:[.05,.1,0],ch:[.34,.26,.02],hd:[0,.04,0],lh:[.16,-.16,.2],rh:[-.08,.06,.12],re:[-.35,.3,1],rf:[-.12,.42,-.1],lf:[.1,.2,.04],rk:[-.1,.1,1],aim:1,rt:.2}],
+  [.55,0,{hip:[0,-.06,.05],hr:[.12,.16,0],ch:[.4,.34,.03],rh:[-.06,-.16,.24],re:[-.6,-.6,.6],rf:[-.15,.08,-.16],lf:[.11,.0,.2],la:.1,ra:.3,aim:.15}],
+  [.68,0,{hip:[0,-.25,.02],hr:[0,.14,0],ch:[.16,.36,0],hd:[0,-.16,0],lh:[.16,-.08,.22],rh:[-.14,-.16,.2],re:[-.8,-.8,-.2],rf:[-.15,0,-.2],lf:[.11,0,.18],la:0,ra:0,aim:0}]]}),
  // axe kick: the leg swings up the outside, hangs, and the heel comes down
  menace:m({n:'Red Menace',limb:'rf',at:'head',sp:1,heel:1,fl:1,su:.48,ac:.09,rc:.54,dmg:26,rng:1.2,lunge:.4,st:0,stun:.8,push:.45,kd:1,k:[
   [.1,0,{hr:[-.7,.08,0],ch:[-.04,.2,0],hip:[.04,-.12,.05],lr:[.1,.1],rf:[-.17,0,-.26],ra:0,rr:[.95,-.5],rk:[-.4,.2,1],rh:[-.12,.02,.18],re:[-.7,-1,-.1],lh:[.12,.05,.24],aim:0}],
@@ -137,7 +144,7 @@ const sig=(id,src,n,q,o)=>{const s=MOVES[src];MOVES[id]={...s,n,sp:1,kd:1,st:0,s
 sig('haymaker','overhand','Haymaker',1.45,{lunge:.5,rng:1.2,push:.8});sig('liver','bodyhook','Liver Crusher',1.6,{lunge:.44,rng:1.06,push:.35});sig('money','hook','Money MoveMeant',1.7,{lunge:.46,rng:1.08,push:.7});sig('cyclone','revround','Cyclone Kick',1.08,{lunge:.36,rng:1.32,push:.9});
 sig('typhoon','head','Taipei Typhoon',1.35,{lunge:.42,rng:1.34,push:.9});sig('bigd','overhand','The Big D Drop',1.3,{lunge:.55,rng:1.22,push:.9});sig('fifth','flyknee','Fifth Gear',.86,{lunge:.95,rng:1.5,rc:.46,push:.9});sig('rotation','upper','Heavy Rotation',1.4,{lunge:.5,rng:1.1,push:.6});sig('eazy','backfist','Eazy Does It',1.05,{lunge:.42,rng:1.25,push:.9});sig('bankroll','cross','Bankroll Breaker',1.55,{lunge:.6,rng:1.3,push:.9});sig('letter','elbow','Letter of the Law',1.45,{lunge:.62,rng:1.15,push:.8});sig('locamotion','front','Loca Motion',1.3,{lunge:.5,rng:1.36,push:1});sig('ransom','bodyhook','King\'s Ransom',1.5,{lunge:.56,rng:1.14,push:.5});
 sig('cashout','superman','Cash Out',1.2,{lunge:.85,rng:1.5,push:.9});sig('doublex','spin','Double X',1.12,{lunge:.5,rng:1.4,push:1});sig('brushfire','knee','Brushfire',1.35,{lunge:.72,rng:1.2,push:.8});sig('sweep','low','Savoy Sweep',1.5,{lunge:.5,rng:1.3,push:.35});sig('flow','body','Flow State',1.3,{lunge:.5,rng:1.36,push:.8});
-export const SIGS=['flyknee','spin','blackout','haymaker','liver','money','cyclone','typhoon','bigd','fifth','rotation','eazy','bankroll','letter','locamotion','ransom','cashout','doublex','brushfire','sweep','flow','roo','taper','deuces','menace','superman'];
+export const SIGS=['flyknee','spin','blackout','haymaker','liver','money','cyclone','typhoon','bigd','fifth','rotation','eazy','bankroll','letter','locamotion','ransom','cashout','doublex','brushfire','sweep','flow','roo','taper','deuces','menace','destroyer','superman'];
 for(const k in MOVES){const v=MOVES[k];v.id=k;v.dur=v.su+v.ac+v.rc;v.K=v.k.map(([t,e,o])=>[t,e,{...o,_:mk(o)},mask(o)])}
 const EASE=[t=>t*t*(3-2*t),t=>t*t*(.35+.65*t),t=>1-(1-t)*(1-t)];
 // Motion curves. Every joint follows one smooth curve through its key poses, so speed carries across them instead of stopping at each one.
