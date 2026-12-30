@@ -1,3 +1,4 @@
+import {SONGS} from './songs.js';
 let C,M,mus,sfx,nz,rev,crowd,an;
 const mtof=n=>440*2**((n-69)/12);
 export function unlock(){if(C){C.resume?.();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A();M=C.createDynamicsCompressor();M.threshold.value=-10;M.ratio.value=5;M.connect(C.destination);mus=C.createGain();mus.gain.value=vol.m;an=C.createAnalyser();an.fftSize=64;mus.connect(an);mus.connect(M);sfx=C.createGain();sfx.gain.value=vol.s;sfx.connect(M);
@@ -33,15 +34,15 @@ const scale=[0,3,7,10];
 function voice(t,T0,type,n,d,p){const f=mtof(n),g=C.createGain();g.gain.value=1;g.connect(mus);const w=C.createGain();w.gain.value=.5;g.connect(w);w.connect(rev);
  if(type=='bell'){tone(t,'sine',f,0,.7,p,g);tone(t,'sine',f*3.01,0,.22,p*.35,g)}else if(type=='pluck'){tone(t,'triangle',f,0,.32,p*1.2,g);tone(t,'square',f,0,.06,p*.2,g)}else if(type=='keys'){const o=tone(t,'sine',f,0,.9,p,g,.006);tone(t,'triangle',f*2,0,.3,p*.25,g);o.detune.value=Math.random()*14-7}else if(type=='cow'){tone(t,'square',f*1.5,0,.16,p*.38,g);tone(t,'square',f*2.24,0,.12,p*.26,g)}
  else{const fl=C.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(type=='reed'?2600:type=='str'?1500:2400,t);fl.frequency.exponentialRampToValueAtTime(type=='reed'?1300:600,t+d);fl.Q.value=type=='reed'?5:2;fl.connect(g);for(const dt of type=='reed'?[0]:[-9,8]){const o=tone(t,'sawtooth',type=='reed'?f*.97:f,type=='reed'?f:0,d,p*.42,fl,type=='str'?.03:.01,.05);o.detune.value=dt}}}
-class Radio{constructor(){this.tracks=TR.map((t,i)=>({...t,kind:'syn'}));this.i=0;this.on=false;this.el=new Audio();this.el.loop=false;this.el.volume=.55;this.el.onended=()=>this.next();this.step=0;this.cb=()=>{}}
+class Radio{constructor(){this.el=new Audio();this.tracks=[...(/claude/.test(location.hostname)?[]:SONGS.map(([f,n,g])=>({n,g,kind:'file',own:1,url:'music/'+f+'.m4a'}))),...TR.map(t=>({...t,kind:'syn'}))];this.el.preload='none';this.i=0;this.on=false;this.el.loop=false;this.el.volume=.55;this.el.onended=()=>this.next();this.step=0;this.cb=()=>{}}
  get cur(){return this.tracks[this.i]}
- play(){unlock();if(!C)return;this.on=true;const t=this.cur;if(t.kind=='file'){clearInterval(this.iv);if(this.src!=t.url){this.src=t.url;this.el.src=t.url}this.el.volume=vol.m;this.el.play().catch(()=>{this.on=false;this.cb()})}else{this.el.pause();this.nt=C.currentTime+.08;clearInterval(this.iv);this.iv=setInterval(()=>this.sched(),30)}this.cb()}
+ play(){unlock();if(!C)return;this.on=true;const t=this.cur;if(t.kind=='file'){clearInterval(this.iv);if(this.src!=t.url){this.src=t.url;this.el.src=t.url}this.el.volume=vol.m;this.el.play().catch(e=>{if(e.name=='AbortError'||this.src!=t.url)return;this.on=false;this.cb(e)})}else{this.el.pause();this.nt=C.currentTime+.08;clearInterval(this.iv);this.iv=setInterval(()=>this.sched(),30)}this.cb()}
  pause(){this.on=false;clearInterval(this.iv);this.el.pause();this.cb()}
  toggle(){this.on?this.pause():this.play()}
  go(d){const w=this.on;this.pause();this.i=(this.i+d+this.tracks.length)%this.tracks.length;this.step=0;this.src=null;w?this.play():this.cb()}
  next(){this.go(1)}prev(){this.go(-1)}sel(i){this.go(i-this.i);if(!this.on)this.play()}
  add(name,blob){this.tracks.push({n:name.replace(/\.[^.]+$/,'').slice(0,40),a:'Your music',g:'My songs',kind:'file',url:URL.createObjectURL(blob),key:name});this.cb()}
- remove(i){const t=this.tracks[i];if(t?.kind!='file')return;if(i==this.i)this.go(-1);else if(i<this.i)this.i--;this.tracks.splice(i,1);URL.revokeObjectURL(t.url);this.cb();return t.key}
+ remove(i){const t=this.tracks[i];if(t?.kind!='file'||t.own)return;if(i==this.i)this.go(-1);else if(i<this.i)this.i--;this.tracks.splice(i,1);URL.revokeObjectURL(t.url);this.cb();return t.key}
  sched(){if(C.state!='running'){this.nt=C.currentTime+.1;return}while(this.nt<C.currentTime+.16){this.tick(this.nt);const q=60/this.cur.bpm/4;const sw=this.cur.g=='Lo-fi'?(this.step%2?.82:1.18):1;this.nt+=q*sw;this.step++;if(this.step>=16*64){this.next();return}}}
  tick(t){const T0=this.cur,s=this.step%16,bar=this.step/16|0,ph=bar%16,q=60/T0.bpm/4,ch=T0.ch[bar%4],r=T0.root+ch;const intro=bar<4,brk=ph>=12&&ph<14&&bar>8,full=!intro&&!brk;
   if(T0.k[s]=='x'&&!brk&&!(intro&&bar<2)){tone(t,'sine',T0.dr?170:150,T0.dr?62:44,T0.dr?.28:.24,.85,mus);noise(t,.012,.2,'highpass',2500,1,mus)}
