@@ -129,7 +129,7 @@ const slope=(h0,d0,h1,d1)=>{if(d0*d1<=0)return 0;const a=2*h1+h0,b=h1+2*h0;retur
 const KT=new Float32Array(16),KV=new Float32Array(16),KE=new Uint8Array(16);
 export function movePose(mv,t,base,out){const K=mv.K,n=K.length,D=mv.dur,L=mv.limb||'--',env=Math.min(1,t/.09)*Math.min(1,Math.max(0,(D-t)/.12)),k=mv.sp?1.15:1,hand=L[1]=='h'||L[1]=='e',lo=L=='--'?99:hand?(L[0]=='r'?18:12):(L[0]=='r'?32:24),hi=lo+(hand?6:8),ha=L=='--'?99:(L[0]=='r'?41:40);
  for(let i=0;i<N;i++){let c=1;KT[0]=0;KV[0]=base[i];KE[0]=0;for(let j=0;j<n;j++){const q=K[j];if(mv.fl){if(!q[3][i])continue;KV[c]=q[2]._[i]}else KV[c]=q[3][i]?q[2]._[i]:base[i];KT[c]=q[0];KE[c++]=q[1]}
-  KT[c]=D;KV[c]=base[i]-(mv.wrap&&(i==3||i==28||(mv.wrap>1&&i==36))?6.2832:0);KE[c++]=0;
+  KT[c]=D;KV[c]=(mv.to||base)[i]-(mv.wrap&&(i==3||i==28||(mv.wrap>1&&i==36))?6.2832:0);KE[c++]=0;
   const on=(i>=lo&&i<hi)||i==ha||i==44,tt=Math.max(0,Math.min(D,t+(on?0:LEAD[i]*env*k)));let a=0;while(a<c-2&&tt>KT[a+1])a++;const h=KT[a+1]-KT[a];if(h<1e-5){out[i]=KV[a+1];continue}
   const d=(KV[a+1]-KV[a])/h;let m0=0,m1=0;if(a>0){const hp=KT[a]-KT[a-1];m0=slope(hp,(KV[a]-KV[a-1])/hp,h,d)}if(a<c-2){const hn=KT[a+2]-KT[a+1];m1=slope(h,d,hn,(KV[a+2]-KV[a+1])/hn);/* a strike is still speeding up when it lands */if(KE[a+1]==1&&on)m1=Math.abs(m1)>Math.abs(d*1.5)?m1:d*1.5}
   const u=(tt-KT[a])/h,u2=u*u,u3=u2*u;out[i]=KV[a]*(2*u3-3*u2+1)+h*m0*(u3-2*u2+u)+KV[a+1]*(3*u2-2*u3)+h*m1*(u3-u2)}
@@ -140,6 +140,14 @@ export const EV={
  lean:{dur:.46,K:[[.12,2,{hip:[-.02,-.08,-.17],ch:[-.1,-.4,.1],hd:[0,.3,0],rk:[-.6,0,1]}],[.29,0,{hip:[-.02,-.08,-.18],ch:[-.1,-.42,.12],hd:[0,.3,0]}]]},
  step:{dur:.36,K:[[.1,2,{hip:[0,-.13,0],ch:[-.1,.26,.16]}],[.24,0,{hip:[0,-.11,0],ch:[-.1,.24,.08]}]]}};
 for(const k in EV)EV[k].K=EV[k].K.map(([t,e,o])=>[t,e,{...o,_:mk(o)},mask(o)]);
+// getting up: roll onto one side, sit, plant the rear palm behind you, push through it and the front foot, stand into the guard
+const GK=[[.17,0,{hip:[-.03,-.8,-.3],hr:[-.2,-.62,.1],ch:[-.12,.3,.1],hd:[.05,.3,0],lh:[.2,-.18,.3],rh:[-.34,-.3,-.1],le:[.8,-.6,-.2],re:[-.7,.1,-.8],lf:[.17,0,.42],rf:[-.17,0,.3],lr:[0,.1],rr:[0,-.25],lk:[.2,1,.6],rk:[-.25,1,.6],la:.3,ra:.3,lt:.3,rt:.3}],
+ [.36,0,{hip:[-.02,-.76,-.2],hr:[-.3,-.22,.06],ch:[-.1,.36,.06],hd:[0,.12,0],lh:[.17,-.36,.36],rh:[-.32,-.42,-.12],le:[.9,-.2,-.3],re:[-.6,.15,-1],lf:[.15,0,.38],rf:[-.16,0,.22],la:0,ra:0}],
+ [.55,0,{hip:[.03,-.44,.02],hr:[-.42,.3,.02],ch:[-.06,.42,.02],hd:[0,-.1,0],lh:[.17,-.4,.3],rh:[-.26,-.42,-.02],le:[.9,-.3,-.3],re:[-.7,.0,-.9],lf:[.13,0,.26],rf:[-.17,0,-.04],rr:[.45,-.5],lk:[.25,.4,1],rk:[-.4,.3,1]}],
+ [.74,0,{hip:[.01,-.17,.01],hr:[-.52,.17,0],ch:[-.08,.3,0],hd:[0,-.02,0],lh:[.12,-.1,.28],rh:[-.14,-.14,.2],le:[.6,-1,0],re:[-.6,-1,-.1],lf:[.11,0,.19],rf:[-.15,0,-.2],lt:.1,rt:.1}]].map(([t,e,o])=>[t,e,{...o,_:mk(o)},mask(o)]),GU={};
+export const getUp=(st)=>GU[st]??={dur:.95,fl:1,K:GK,to:STY[st]};
+// how much weight is on the planted hand at each moment
+export const plantW=t=>EASE[0](Math.max(0,Math.min(1,(t-.06)/.14)))*(1-EASE[0](Math.max(0,Math.min(1,(t-.5)/.16))));
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),M4=new T.Matrix4();
 const basis=(d,h,q)=>{const c=V().crossVectors(d,h).normalize(),h2=V().crossVectors(c,d);return q.setFromRotationMatrix(M4.makeBasis(d,h2,c))};
 const eul=(a,o)=>Q().setFromEuler(new T.Euler(a[o+1],a[o],a[o+2],'YXZ'));
@@ -188,6 +196,7 @@ export class Rig{
    let tg=V(c[o],c[o+1]+(live?Math.sin(this.t*3.1+i*1.7)*.006:0),c[o+2]).multiplyScalar(s).applyQuaternion(gq).add(W[4]);const pole=V(c[o+3],c[o+4],c[o+5]).applyQuaternion(gq).normalize();
    if(gd){const D=q=>Math.hypot(c[o]-q[o],c[o+1]-q[o+1],c[o+2]-q[o+2]),a=D(gd.idle),b=D(gd.block),q=Math.min(a,b),x=Math.max(0,Math.min(1,(q-.05)/.13)),w=1-x*x*(3-2*x);if(w>0){const u=a/(a+b+1e-5),g=gd.at,e=g[i?1:0],f=g[2],mixv=k=>e[k]*(1-u)+f[k]*u,sd=i?-1:1;tg.lerp(V(sd*mixv(0),mixv(1),mixv(2)+(i?-.012:.012)*u).multiplyScalar(s).applyQuaternion(yq).add(hc),w);pole.lerp(V(sd*(.5-.1*u),-1,.12).normalize().applyQuaternion(yq),w).normalize()}}
    if(aim&&aim.limb==key+'h'&&aimW>0){const t=aim.p.clone(),n=t.clone().sub(W[4]).normalize();tg.lerp(t.addScaledVector(n,-(this.b.cfg.hands=='gloves'?.2:.13)*s),aimW)}
+   if(opt.plant&&i==1&&opt.plant>0){/* palm on the floor behind the hip; the elbow points back and out, never in */const w=opt.plant,fl=toW(V(-.3,0,-.46));fl.y=(this.b.cfg.hands=='gloves'?.1:.075)*s;tg.lerp(fl,w);pole.lerp(V(-.75,.25,-.65).normalize().applyQuaternion(yq),w).normalize()}
    ch(cl,3);const sh0=V().copy(J[A.o]).sub(J[cl]).applyQuaternion(chq).add(W[cl]);const cd=tg.clone().sub(sh0).normalize().applyQuaternion(Q().copy(chq).invert());
    R[cl].copy(chq).multiply(Q().slerp(Q().setFromUnitVectors(A.d0,cd),.2));ch(A.o,cl);const Sh=W[A.o];(this.sh0??=[V(),V()])[i].copy(Sh);
    // hands stay outside the body: big hips and bellies push them out
@@ -201,7 +210,7 @@ export class Rig{
    const q2=basis(u1,h,Q()).multiply(A.u0),sw=Q().copy(R[cl]).multiply(Q().setFromUnitVectors(A.d0,u1.clone().applyQuaternion(Q().copy(R[cl]).invert())));
    R[A.o].copy(sw).slerp(q2,.5);R[A.o+1].copy(q2);W[A.o+1].copy(J[A.o+1]).sub(J[A.o]).applyQuaternion(q2).add(Sh);
    const q3=basis(f1,h,Q()).multiply(A.v0),tw=(c[i?43:42]+.35)*(i?-1:1),wr=aim&&aim.limb==key+'h'&&aimW>.3;R[A.o+2].copy(q3);W[A.o+2].copy(E);R[A.o+3].copy(Q().setFromAxisAngle(f1,tw*.5)).multiply(q3);W[A.o+3].copy(J[A.o+3]).sub(J[A.o+2]).applyQuaternion(q3).add(E);
-   R[A.o+4].copy(Q().setFromAxisAngle(f1,tw)).multiply(q3);if(wr){const n=aim.p.clone().sub(Wr).normalize();R[A.o+4].premultiply(Q().slerp(Q().setFromUnitVectors(f1,n),Math.min(.55,aimW*.55)))}W[A.o+4].copy(Wr)}
+   R[A.o+4].copy(Q().setFromAxisAngle(f1,tw)).multiply(q3);if(wr){const n=aim.p.clone().sub(Wr).normalize();R[A.o+4].premultiply(Q().slerp(Q().setFromUnitVectors(f1,n),Math.min(.55,aimW*.55)))}if(opt.plant>0&&i==1&&this.b.cfg.hands!='gloves'){const o=V(-.55,-.12,-.8).normalize().applyQuaternion(yq);R[A.o+4].premultiply(Q().slerp(Q().setFromUnitVectors(f1,o),opt.plant*.85))}W[A.o+4].copy(Wr)}
   // --- legs
   const kb=this.yaw+c[3]+.5;
   for(let i=0;i<2;i++){const L=this.leg[i],o=i?32:24,f=foot[i],key=i?'r':'l',fr=f.air>.5?hq:yq;ch(L.o,0);const Hp=W[L.o];(this.hp0??=[V(),V()])[i].copy(Hp);let tg=f.p;
