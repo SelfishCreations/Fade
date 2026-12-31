@@ -9,10 +9,20 @@ varying float vFin;uniform vec3 jE,jW,jK,jKn,jA,jT,jS,jH;uniform float hS,uHT;un
 ${NOISE}
 float band(float t,float n,float w){float f=fract(t*n);return sst(0.,.12,f)*sst(w+.12,w,f);}
 float tat(vec3 p,float t,float a,float k){ // t along limb, a angle
- float v=0.;if(k<1.5){v=max(band(t,7.,.35)*step(.3,fract(a*3.+floor(t*7.)*.5)),band(t+.03,3.5,.12));v=max(v,sst(.09,.05,abs(abs(fract(a*4.)-.5)-abs(fract(t*9.)-.5)))*.95);}
+ if(k>3.5)return 0.;float v=0.;if(k<1.5){v=max(band(t,7.,.35)*step(.3,fract(a*3.+floor(t*7.)*.5)),band(t+.03,3.5,.12));v=max(v,sst(.09,.05,abs(abs(fract(a*4.)-.5)-abs(fract(t*9.)-.5)))*.95);}
  else if(k<2.5){vec2 q=vec2(a*6.,t*12.);vec2 f=abs(fract(q)-.5);v=sst(.07,.03,abs(f.x+f.y-.34));v=max(v,sst(.1,.06,length(f)));v=max(v,sst(.03,.015,abs(f.x-f.y)));}
  else{float n=fbm(p*17.);v=sst(.045,.015,abs(n-.47))+sst(.6,.64,n)*.8;}
  return clamp(v,0.,1.);}
+// full coverage: the skin is divided into uneven patches and every patch holds its own piece (rose, skull, star, web, feathers, script), with soft smoke filling in between. q in metres
+float full(vec2 q){q+=vn(vec3(q*16.,3.))*.018;vec2 g=q/.096,ci=floor(g),bi=vec2(0.),bd=vec2(0.);float a1=9.,a2=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=ci+vec2(float(x),float(y)),c=o+.22+.56*vec2(h31(vec3(o,1.)),h31(vec3(o,5.))),d=g-c;float l=dot(d,d);if(l<a1){a2=a1;a1=l;bi=o;bd=d;}else if(l<a2)a2=l;}
+ float edge=sqrt(a2)-sqrt(a1),h=h31(vec3(bi,9.)),ro=(h31(vec3(bi,11.))-.5)*1.4;vec2 d=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*bd;float r=length(d),a=atan(d.y,d.x),v=0.,L=.05;
+ if(h<.24){float pt=r*7.5+a/6.283-.22*sin(a*5.+floor(r*7.5+a/6.283)*1.9);v=sst(.17,.06,abs(fract(pt)-.5))*step(r,.56)+.55*sst(.5,1.,fract(pt))*step(r,.56);v=max(v,.8*step(.52,r)*sst(.12,.02,abs(abs(sin(a*2.5))-.75))*step(r,.74));}
+ else if(h<.42){vec2 e=d*vec2(1.,.92)-vec2(0.,.1);float sk=length(e*vec2(1.,1.))-.36,jw=max(abs(d.x)-.2,abs(d.y+.3)-.16),b=min(sk,jw);v=sst(L,L*.3,abs(b));vec2 ey=vec2(abs(d.x)-.15,d.y-.04);v=max(v,sst(.12,.085,length(ey*vec2(1.,1.15))));v=max(v,step(abs(d.x),(.02-d.y-.1)*.6)*step(-.2,d.y));v=max(v,sst(.03,.012,abs(fract(d.x*11.)-.5)*.09)*step(abs(d.y+.36),.09)*step(jw,0.));v=max(v,.45*step(b,0.)*sst(-.02,.35,abs(d.x)));}
+ else if(h<.56){float w=abs(fract(a/6.283*8.)-.5)*r,sp=r*(1.25+.9*pow(abs(cos(a*4.)),6.)*-.75);v=sst(.02,.0,abs(sp-.3))+step(sp,.3)*step(.5,fract(a/6.283*8.));v=max(v,sst(.028,.01,abs(r-.5)));v=max(v,sst(.028,.01,abs(r-.57)));}
+ else if(h<.68){float k=a/6.283*10.,f=abs(fract(k)-.5)*2.;v=sst(.035,.012,(1.-f)*r*.31);v=max(v,sst(.10,.03,abs(fract(r*6.+.32*f*f)-.5)));v*=step(r,.72);}
+ else if(h<.86){vec2 u=vec2(d.x*6.,d.y*7.);u.x+=.5*mod(floor(u.y),2.);vec2 f=fract(u)-vec2(.5,0.);float c=length(f*vec2(1.,.85));v=sst(.11,.04,abs(c-.48))+.65*sst(.15,.5,c)*step(c,.48)*step(.2,f.y+f.x*.2);v*=step(r,.75);}
+ else{float ln=d.y*6.5,i=floor(ln),f=fract(ln)-.5,x=d.x*21.+i*7.;v=sst(.14,.05,abs(f-.26*sin(x+.9*sin(x*.53+i))*(.6+.5*sin(x*.31+i*2.))))*step(abs(d.y),.4)*step(abs(d.x),.62);}
+ float bg=.8*sst(.38,.66,fbm(vec3(q*26.,7.)));v=max(v*sst(.03,.09,edge),bg*sst(.02,.12,edge)*(1.-.5*step(r,.5)));return clamp(v,0.,1.);}
 void main(){vec3 p=vP,ap=vec3(abs(p.x),p.yz);float dv=abs(vU.y-.4833),u=vU.x;float face=step(.62,vU.x)*step(.13,vU.y)*step(vU.y,.86);
  float s=hS;vec3 n=normalize(vN);float micro=fbm(p*vec3(420.)),mid=fbm(p*38.),big=fbm(p*9.);
  vec3 col=uSkin;float h=0.,ro=.52;float lum=dot(uSkin,vec3(.3,.6,.1));
@@ -91,7 +101,12 @@ void main(){vec3 p=vP,ap=vec3(abs(p.x),p.yz);float dv=abs(vU.y-.4833),u=vU.x;flo
  if(uTatL>.5)ink=max(ink,tat(p,tl*.6,atan(p.z,ap.x-jKn.x)/6.283,uTatL)*onLeg*sst(.12,.16,tl)*sst(.72,.68,tl)*step(p.x,0.));
  if(uTatC>.5){vec2 c=vec2(p.x,p.y-(jS.y-.075*s))/s;float reg=step(.1,n.z)*step(length(c*vec2(.62,1.25)),.085)*(1.-onArm)*(1.-face);ink=max(ink,tat(p,c.y*6.+.5,c.x*5.,uTatC)*reg);}
  if(uTatB>.5){vec2 c=vec2(p.x,p.y-(jS.y-.16*s))/s;float reg=step(n.z,-.1)*step(abs(c.x)*1.1+abs(c.y)*.8,.15)*(1.-onArm)*(1.-face);ink=max(ink,tat(p,c.y*5.+.5,c.x*4.,uTatB)*reg);}
- col=mix(col,vec3(.018,.024,.03)+col*.12,ink*.82);
+ {float sd=floor(h31(vec3(hS*371.,4.,2.))*40.)*.62,sg=step(0.,p.x)*3.1,bdy=1.-step(.35,vHead);vec3 ax=normalize(tu<1.?ua:fa),rv=ap-(tu<1.?jS:jE);rv-=ax*dot(rv,ax);vec3 e1=normalize(cross(ax,vec3(0.,0.,1.))),e2=cross(ax,e1);float ra=atan(dot(rv,e2),dot(rv,e1));
+  if(uTatA>3.5)ink=max(ink,full(vec2(ra*.052+sg+sd,(tu<1.?tu*.29:.29+tf*.26)))*onArm*sst(.02,.07,tu)*sst(.93,.90,tf));
+  if(uTatC>3.5){float a=atan(p.x,p.z-jS.z);ink=max(ink,full(vec2(a*.155+sd+7.,p.y))*(1.-onArm)*(1.-onLeg)*bdy*step(abs(a),1.62)*sst(jKn.y+.40*s,jKn.y+.46*s,p.y)*sst(.0,.012,length(vec2(ap.x-.095*s,p.y-(jS.y-.105*s)))-.022*s));}
+  if(uTatB>3.5){float a=atan(p.x,-(p.z-jS.z));ink=max(ink,full(vec2(a*.155+sd+13.,p.y))*(1.-onArm)*(1.-onLeg)*bdy*step(abs(a),1.53));}
+  if(uTatL>3.5)ink=max(ink,full(vec2(atan(p.z-jKn.z,ap.x-jKn.x)*.066+sg+sd+19.,p.y))*onLeg*sst(.68,.64,tl));}
+ col=mix(col,vec3(.018,.024,.03)+col*.12,min(1.,ink*1.25)*.92);
  // ---- wraps: hands, ankles, knee sleeves
  vec3 wc;float wm=0.;
  if(uHand>.5&&isH>.5){float e=sst(.70,.715,tf);float fing=sst(.13,.09,vFin);if(uHand>1.5)fing=sst(.4,.35,vFin);wm=e*fing;vec3 fd=normalize(fa),rv=ap-jE-fd*dot(ap-jE,fd),fu=normalize(cross(fd,vec3(0.,0.,1.)));float t=tf*13.+atan(dot(rv,cross(fd,fu)),dot(rv,fu))/6.283*(th>.45?0.:1.);float b=fract(t);float ridge=sst(0.,.16,b)*sst(1.,.9,b);wc=uHandC*(.62+.38*ridge)*(.86+.2*vn(p*1400.));if(tf>.7&&tf<.735)wc=uHandC2;col=mix(col,wc,wm);h=mix(h,ridge*2.2+vn(p*1500.)*.7,wm);ro=mix(ro,.86,wm);}

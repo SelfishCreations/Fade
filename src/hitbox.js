@@ -8,7 +8,7 @@ const d0=V(),d1=V();
 const sd=(p,c)=>{d0.subVectors(c.b,c.a);d1.subVectors(p,c.a);const t=Math.max(0,Math.min(1,d1.dot(d0)/(d0.lengthSq()||1)));return d1.addScaledVector(d0,-t).length()-c.r};
 // steps along the ray by the distance to the nearest capsule, so it stops exactly at the first surface
 function ray(o,e,B,pad){const d=V().subVectors(e,o),L=d.length();if(L<1e-5)return null;d.divideScalar(L);const p=o.clone();let t=0;for(let i=0;i<20;i++){let m=9,h=null;for(const c of B){const k=sd(p,c)-pad;if(k<m){m=k;h=c}}if(m<.004)return{c:h,p,t};t+=m;if(t>L)return null;p.copy(o).addScaledVector(d,t)}return null}
-const ROOT={lh:9,rh:15,le:7,re:13,lk:18,rk:23,lf:20,rf:25},PAD={h:.05,e:.05,k:.07,f:.055};
+const ROOT={lh:9,rh:15,le:7,re:13,lk:18,rk:23,lf:20,rf:25,rb:1},PAD={b:.1,h:.05,e:.05,k:.07,f:.055};
 const OKR={head:'head guard',chin:'head guard chest',body:'chest belly guard',leg:'thigh shin'};
 export function cast(a,b,m,guard,extra=0){const L=m.limb,R=a.rig,tip=R.point(L),from=R.wp[ROOT[L]],B=boxes(b,guard),pad=(PAD[L[1]]+extra)*R.s;const pv=a.tip&&a.tipM==m&&a.tip.distanceTo(tip)<.9?a.tip:null;let h=ray(from,tip,B,pad)||(pv&&ray(pv,tip,B,pad));a.tip=tip;a.tipM=m;const o={hit:!!h,from:from.clone(),to:tip.clone()};if(h){const c=h.c;d0.subVectors(c.b,c.a);d1.subVectors(h.p,c.a);const t=Math.max(0,Math.min(1,d1.dot(d0)/(d0.lengthSq()||1))),x=c.a.clone().addScaledVector(d0,t),n=h.p.clone().sub(x);if(n.lengthSq()<1e-6)n.copy(a.pos).sub(b.pos).setY(0);o.p=x.addScaledVector(n.normalize(),c.r);o.region=c.n;o.clean=OKR[m.at].includes(c.n)}return o}
 // optional view for training: capsules in green, guard in blue, the last ray in red with a mark where it landed

@@ -6,7 +6,7 @@ const RND=[[1,'1 round'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7']],TM=[30
 export function installArcade(X){
  const {SC,A,go,start,quit,save,store,ROSTER,npc,ARENAS,onStage,btn,top,esc,toast,S,STN,short,allF,cfgOf,recOf,IC,SK,match,scr,unlock}=X;
  let net=null,room=null,msg='',cd=0;const R={get net(){return net},get room(){return room},get host(){return net?.role=='host'}};
- const st=()=>{const q=save.arc??={f:1,ar:'coliseum',r:3,tm:75,ko:'team',l:4,a:save.pick,b:'og',c:'dre',d:'mika'};for(const [k,v] of [['a','kai'],['b','og'],['c','dre'],['d','mika']])if(!cfgOf(q[k]))q[k]=ROSTER[v]?v:'kai';if(!ARENAS[q.ar])q.ar='coliseum';return q};
+ const st=()=>{const q=save.arc??={f:1,ar:'coliseum',r:3,tm:75,ko:'team',l:4,a:save.pick,b:'og',c:'neek',d:'sheldon'};for(const [k,v] of [['a','kt5'],['b','og'],['c','neek'],['d','sheldon']])if(!cfgOf(q[k]))q[k]=v;if(!ARENAS[q.ar])q.ar='coliseum';return q};
  const nm=c=>c.nick||short(c),lab=(t,h)=>`<div class="f"><div class="lb"><span>${t}</span></div>${h}</div>`,opts=(k,L,v)=>`<div class="opts">${L.map(([a,n])=>`<button class="${a==v?'on':''}" data-a="ar:${k}:${a}">${n}</button>`).join('')}</div>`;
  const stepr=(k,b,s,bio)=>`<div class="pk stp"><button data-a="ar:${k}:-1" aria-label="Previous">${IC.bk}</button>${bio?`<button class="nmb" data-a="bio:${bio}">`:'<div>'}<b>${b}</b><span>${s}</span>${bio?'</button>':'</div>'}<button data-a="ar:${k}:1" aria-label="Next">${IC.nx}</button></div>`;
  const who=(k,t)=>{const id=st()[k],c=cfgOf(id);return lab(t,stepr(k,esc(short(c)),`${STN[c.style]}, ${recOf(id)}`,id))};

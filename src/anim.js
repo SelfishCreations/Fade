@@ -144,15 +144,95 @@ export const MOVES={
   [.57,0,{hr:[.12,.02,.02],ch:[.04,.4,.0],hip:[.05,-.06,.1],lr:[.3,.35],rf:[.0,.72,.78],ra:1,rk:[0,.6,1],aim:0}],
   [.72,0,{hr:[-.1,.08,0],ch:[-.02,.3,0],hip:[.04,-.12,.08],lr:[.1,.15],rf:[-.08,.12,.34],ra:.8,rk:[-.3,.4,1],rh:[-.18,-.1,.14],re:[-.8,-.9,-.1]}],
   [.88,0,{hr:[-.4,.05,0],ch:[-.05,.18,0],hip:[.01,-.09,.0],rf:[-.16,.03,-.12],ra:.35}]]}),
+ // hip check: a full turn that stops for a moment with the back to you. Pop, pop, and round again
+ freak:m({n:'Big Booty Freak',limb:'rb',at:'body',sp:1,rev:1,fl:1,wrap:1,su:.44,ac:.1,rc:.62,dmg:26,rng:1.0,lunge:.5,st:0,stun:.8,push:1.3,kd:1,k:[
+  [.1,0,{hr:[-1.0,.1,.03],ch:[-.12,.18,.04],hip:[.05,-.12,.05],lf:[.04,0,.24],lr:[.4,-.7],rf:[-.13,0,-.18],ra:0,rr:[.6,-1.2],rh:[-.14,-.1,.18],lh:[.14,-.04,.2],aim:0}],
+  [.22,0,{hr:[-2.3,.16,0],ch:[-.2,.24,0],hip:[.04,-.14,.02],lr:[.6,-2.0],rf:[-.02,.08,.0],ra:.8,rr:[.4,-2.6],rh:[-.24,-.2,.2],re:[-.9,-.5,-.4],lh:[.22,-.18,.18],le:[.9,-.5,-.4]}],
+  [.33,0,{hr:[-3.3,.3,.06],ch:[-.12,.36,0],hd:[-.6,-.1,0],hip:[.05,-.2,-.04],lr:[.3,-3.2],rf:[-.12,0,.12],ra:0,rr:[.2,-3.5],rh:[-.26,-.36,.26],lh:[.26,-.36,.26]}],
+  [.44,1,{hr:[-3.55,.52,-.08],ch:[-.1,.18,0],hd:[-.75,-.2,.05],hip:[-.02,-.1,.34],lr:[.2,-3.4],rr:[.2,-3.6],rh:[-.3,-.3,.24],lh:[.3,-.3,.24]}],
+  [.55,0,{hr:[-3.6,.34,.06],ch:[-.1,.3,0],hip:[.04,-.17,.16]}],
+  [.65,0,{hr:[-3.75,.5,-.06],ch:[-.1,.14,0],hd:[-.7,-.25,.05],hip:[-.03,-.09,.24]}],
+  [.83,0,{hr:[-5.2,.14,0],ch:[-.2,.14,0],hd:[-.2,0,0],hip:[.02,-.1,.08],lr:[.3,-5.0],rf:[-.08,.08,.04],ra:.8,rr:[.3,-5.2],rh:[-.18,-.1,.2],lh:[.16,-.04,.24]}],
+  [1.0,0,{hr:[-6.5,.06,0],ch:[-.12,.15,0],hd:[0,0,0],hip:[0,-.08,0],rf:[-.14,.02,-.18],ra:.2,rr:[.3,-6.9]}]]}),
+ // both elbows, crossing in the middle: left to open the guard, right to finish the X
+ xspot:m({n:'X Marks the Spot',limb:'re',at:'head',arc:1,sp:1,fl:1,su:.4,ac:.08,rc:.52,dmg:26,rng:1.0,lunge:.62,st:0,stun:.8,push:.6,kd:1,k:[
+  [.08,0,{hip:[.03,-.14,.03],hr:[-.45,.08,0],ch:[.2,.16,.04],lh:[.24,.06,.1],le:[1,.25,-.2],rh:[-.08,.02,.18],aim:0}],
+  [.19,0,{hip:[.04,-.08,.14],hr:[-.95,.06,0],ch:[-.5,.14,-.05],lh:[-.04,.05,.13],le:[.4,.5,1],rh:[-.2,.06,.06],re:[-1,.1,-.3],lf:[.11,0,.26]}],
+  [.28,0,{hip:[-.02,-.16,.1],hr:[-1.0,.08,0],ch:[-.42,.2,-.08],lh:[.1,.0,.2],le:[.6,-1,.1],rh:[-.22,.12,.05],re:[-1,.25,-.25]}],
+  [.4,1,{hip:[0,-.05,.2],hr:[.3,.05,0],ch:[.6,.16,0],rh:[.05,.06,.12],re:[-.4,.6,1],lh:[.12,.02,.18],rr:[.7,-.2],lf:[.11,0,.3],aim:1}],
+  [.5,0,{hip:[0,-.08,.18],hr:[.42,.07,0],ch:[.72,.22,0],rh:[.17,.0,.13],re:[.4,.3,1],aim:.4}],
+  [.7,0,{hip:[0,-.13,.08],hr:[-.2,.06,0],ch:[.1,.18,0],rh:[-.08,-.02,.22],re:[-.7,-.9,-.1],lh:[.1,.02,.24],rr:[.4,-.4],aim:0}]]}),
+ // up on both feet, both fists overhead, and down
+ cobbler:m({n:'Peach Cobbler',limb:'rh',at:'head',sp:1,fl:1,su:.46,ac:.09,rc:.56,dmg:27,rng:1.2,lunge:.5,st:0,stun:.8,push:.45,kd:1,k:[
+  [.16,0,{hip:[0,-.27,0],hr:[-.4,.1,0],ch:[0,.4,0],lh:[.07,-.22,.24],rh:[-.07,-.22,.24],le:[1,-.3,-.2],re:[-1,-.3,-.2],la:0,ra:0,lf:[.12,0,.14],rf:[-.14,0,-.16],aim:0}],
+  [.32,0,{hip:[0,.2,.08],hr:[-.1,-.12,0],ch:[0,-.22,0],hd:[0,.1,0],lh:[.06,.46,.0],rh:[-.06,.46,.0],le:[1,.3,.2],re:[-1,.3,.2],lf:[.12,.34,-.12],rf:[-.12,.4,-.16],la:1,ra:1,lk:[.2,.3,1],rk:[-.2,.3,1]}],
+  [.46,1,{hip:[0,.06,.16],hr:[-.1,.16,0],ch:[0,.32,0],hd:[0,0,0],lh:[.06,.06,.5],rh:[-.05,.06,.52],lf:[.12,.1,.12],rf:[-.13,.1,-.1],aim:1,rt:.4,lt:.4}],
+  [.57,0,{hip:[0,-.2,.12],ch:[0,.52,0],lh:[.08,-.3,.38],rh:[-.08,-.3,.38],lf:[.12,0,.18],rf:[-.14,0,-.16],la:0,ra:0,aim:.1}],
+  [.78,0,{hip:[0,-.16,.04],hr:[-.4,.06,0],ch:[-.05,.24,0],lh:[.1,-.02,.25],rh:[-.09,-.02,.2],aim:0}]]}),
+ // bolo punch: the right hand goes all the way round the clock before it comes up the middle
+ sirens:m({n:'Lights and Sirens',limb:'rh',at:'chin',arc:1,sp:1,fl:1,su:.48,ac:.08,rc:.52,dmg:27,rng:1.08,lunge:.5,st:0,stun:.8,push:.6,kd:1,k:[
+  [.1,0,{hr:[-.8,.08,0],ch:[-.35,.14,.05],hip:[-.04,-.12,.02],rh:[-.34,-.3,-.16],re:[-1,-.2,-.5],lh:[.1,.04,.24],aim:0}],
+  [.19,0,{rh:[-.42,.14,-.2],re:[-1,.2,-.2],ch:[-.48,.02,0]}],
+  [.27,0,{rh:[-.34,.36,.12],re:[-1,.2,0],ch:[-.2,.04,0],hip:[-.02,-.08,.04]}],
+  [.36,0,{rh:[-.26,-.42,.0],re:[-.6,-.4,-1],hr:[-1.0,.14,0],ch:[-.5,.38,-.3],hip:[-.08,-.31,.06]}],
+  [.48,1,{rh:[0,.2,.36],re:[-.3,-1,.1],hr:[.4,-.12,0],ch:[.5,-.1,0],hip:[0,.08,.16],rr:[1,-.1],lr:[.4,0],lh:[.12,.02,.2],aim:1,rt:-1.3}],
+  [.58,0,{rh:[.03,.5,.17],re:[-.3,-.8,.5],hr:[.5,-.18,0],ch:[.55,-.2,0],hip:[0,.09,.12],aim:.2,rt:-1.3}],
+  [.8,0,{rh:[-.1,-.02,.22],re:[-.7,-.9,-.1],hr:[-.35,.04,0],ch:[0,.16,0],hip:[0,-.11,.04],rr:[.4,-.4],aim:0,rt:.2}]]}),
+ // bows his head under the punch, comes back up behind a straight right
+ ring:m({n:'Kiss the Ring',limb:'rh',at:'head',sp:1,fl:1,su:.44,ac:.08,rc:.5,dmg:27,rng:1.26,lunge:.5,st:0,stun:.8,push:.85,kd:1,k:[
+  [.14,0,{hip:[.1,-.28,.04],hr:[-.7,.14,0],ch:[.08,.52,-.2],hd:[0,.25,0],lh:[.12,-.02,.22],rh:[-.1,-.04,.18],aim:0}],
+  [.29,0,{hip:[-.08,-.3,.1],hr:[-1.0,.14,0],ch:[-.5,.42,.2],hd:[0,.1,0],rh:[-.24,-.12,.02],re:[-1,-.2,-.6]}],
+  [.44,1,{hip:[.02,-.04,.2],hr:[.25,.04,0],ch:[.5,.1,-.06],hd:[0,0,0],rh:[0,.08,.64],re:[-.75,-.3,-.1],lh:[.1,.04,.17],lf:[.11,0,.32],rf:[-.13,.02,-.1],rr:[1,-.1],aim:1,rt:1.4}],
+  [.54,0,{hip:[.03,-.06,.19],hr:[.32,.06,0],ch:[.56,.14,-.05],rh:[.05,.04,.56],aim:.4,rt:1.3}],
+  [.74,0,{hip:[.02,-.12,.08],hr:[-.25,.06,0],ch:[.1,.16,0],rh:[-.1,-.02,.22],re:[-.7,-.9,-.1],rr:[.4,-.4],aim:0,rt:.3}]]}),
+ // both hands on the back of the neck, pull, and the knee comes up to meet you
+ boss:m({n:'Boss Down',limb:'rk',at:'chin',sp:1,fl:1,su:.44,ac:.1,rc:.52,dmg:27,rng:1.12,lunge:.72,st:0,stun:.8,push:.55,kd:1,k:[
+  [.12,0,{lh:[.12,.12,.5],rh:[-.12,.12,.5],le:[.8,-.5,0],re:[-.8,-.5,0],hip:[0,-.08,.08],hr:[-.5,.05,0],ch:[-.05,.15,0],lf:[.11,0,.24],aim:0}],
+  [.27,0,{lh:[.1,-.02,.34],rh:[-.1,-.02,.34],hip:[0,-.2,.04],ch:[0,.42,0],hr:[-.6,.1,0],rf:[-.16,.04,-.34],ra:.6,rr:[.6,-.5]}],
+  [.44,1,{hip:[.02,.16,.24],hr:[.15,-.45,0],ch:[0,.24,0],rf:[-.06,.72,.05],ra:1,rk:[-.05,.8,1],lf:[.1,.1,.1],la:.9,lr:[.3,-.1],lh:[.1,-.2,.26],rh:[-.12,-.2,.24],aim:1,rt:.6}],
+  [.54,0,{hip:[.02,.08,.2],hr:[.12,-.34,0],ch:[0,.2,0],rf:[-.08,.6,.06],aim:.6}],
+  [.74,0,{hip:[0,-.18,.1],hr:[-.4,.08,0],ch:[-.05,.22,0],rf:[-.15,.02,-.16],ra:.2,rk:[-.4,.2,1],lf:[.11,0,.2],la:0,lh:[.1,.02,.25],rh:[-.09,0,.2],aim:0}]]}),
+ // drives the lead shoulder in, then throws the right hand over the top of it
+ bruise:m({n:'Bruise Control',limb:'rh',at:'head',arc:1,sp:1,fl:1,su:.48,ac:.08,rc:.54,dmg:28,rng:1.24,lunge:.7,st:0,stun:.8,push:.95,kd:1,k:[
+  [.14,0,{hip:[.02,-.28,.0],hr:[-1.1,.16,0],ch:[-.3,.34,.1],lh:[.02,-.1,.18],le:[.9,-.6,.2],rh:[-.2,-.1,.06],re:[-1,-.2,-.5],aim:0}],
+  [.26,0,{hip:[0,-.2,.26],hr:[-1.25,.2,0],ch:[-.38,.3,.05],lf:[.1,0,.38],lh:[.0,-.12,.16]}],
+  [.36,0,{hip:[0,-.17,.16],hr:[-1.1,.08,0],ch:[-.5,.16,.14],rh:[-.34,.16,-.04],re:[-1,.3,-.4],lh:[.1,.02,.2]}],
+  [.48,1,{hip:[.05,-.11,.25],hr:[.35,.14,0],ch:[.6,.32,.2],rh:[.02,.06,.57],re:[-1,.35,0],rr:[.9,-.2],lf:[.11,0,.4],aim:1,rt:1.5}],
+  [.58,0,{hip:[.06,-.16,.22],hr:[.45,.18,0],ch:[.66,.44,.24],rh:[.14,-.16,.42],re:[-1,.2,0],aim:.2,rt:1.5}],
+  [.8,0,{hip:[.02,-.13,.08],hr:[-.25,.08,0],ch:[.1,.2,0],rh:[-.1,-.02,.22],re:[-.7,-.9,-.1],rr:[.4,-.4],lf:[.11,0,.22],aim:0,rt:.3}]]}),
+ // pulls all the way back out of range, then the whole body comes back behind a long left
+ breeze:m({n:'Cool Breeze',limb:'lh',at:'head',sp:1,fl:1,su:.44,ac:.08,rc:.5,dmg:26,rng:1.3,lunge:.52,st:0,stun:.8,push:.8,kd:1,k:[
+  [.17,0,{hip:[-.02,-.1,-.16],hr:[-.3,-.1,0],ch:[.14,-.44,.1],hd:[0,.24,0],lh:[.2,-.3,.12],le:[.9,-.3,-.5],rh:[-.09,.0,.17],lf:[.11,0,.18],rk:[-.6,0,1],aim:0}],
+  [.3,0,{hip:[.03,-.2,.02],hr:[-.2,.1,0],ch:[.3,.16,.14],hd:[0,0,0],lh:[.2,-.16,.06],le:[1,-.3,-.5],rh:[-.07,.02,.18],rr:[.6,-.5]}],
+  [.44,1,{hip:[.03,-.06,.2],hr:[-1.05,.06,0],ch:[-.5,.14,-.04],lh:[.0,.07,.64],le:[.7,-.4,0],rh:[-.07,.03,.17],lf:[.1,0,.34],lr:[.4,-.7],rf:[-.14,.02,-.14],aim:1,lt:1.3}],
+  [.54,0,{hip:[.03,-.08,.19],hr:[-1.1,.07,0],ch:[-.54,.16,-.03],lh:[-.02,.05,.58],aim:.4,lt:1.2}],
+  [.74,0,{hip:[.02,-.12,.08],hr:[-.75,.06,0],ch:[-.12,.16,0],lh:[.1,.02,.25],le:[.6,-1,0],lr:[.1,-.3],aim:0,lt:.2}]]}),
+ // shows you the hand, takes it all the way back, and brings it round the long way
+ mamma:m({n:'Mamma Said So',limb:'rh',at:'head',arc:1,hk:1,sp:1,fl:1,su:.5,ac:.08,rc:.54,dmg:28,rng:1.12,lunge:.6,st:0,stun:.8,push:.9,kd:1,k:[
+  [.13,0,{hip:[0,-.05,.0],hr:[-.4,-.02,0],ch:[-.05,-.04,0],hd:[0,-.05,0],rh:[-.24,.24,.22],re:[-1,-.1,-.1],lh:[.26,-.36,.02],le:[1,-.1,-.5],aim:0}],
+  [.3,0,{hip:[-.06,-.18,-.02],hr:[-1.25,.06,0],ch:[-.62,.1,.06],rh:[-.52,.06,-.24],re:[-.8,-.1,-.6],lh:[.14,.0,.28],le:[.7,-.8,-.1],rr:[.3,-.8]}],
+  [.4,0,{hip:[-.02,-.16,.12],hr:[-.6,.08,0],ch:[-.3,.12,.02],rh:[-.52,.04,.14],re:[-.8,.05,-.6],lf:[.11,0,.3]}],
+  [.5,1,{hip:[.04,-.1,.22],hr:[.35,.06,0],ch:[.34,.14,-.04],rh:[-.3,.07,.38],re:[-.7,.1,-.7],lh:[.1,.0,.2],rr:[1,-.1],lf:[.11,0,.36],aim:1,rt:.5}],
+  [.6,0,{hip:[.06,-.13,.2],hr:[.62,.08,0],ch:[.66,.2,-.04],rh:[.12,.02,.36],re:[-.7,-.1,.1],aim:.2,rt:.6}],
+  [.82,0,{hip:[.02,-.13,.08],hr:[-.25,.06,0],ch:[.1,.16,0],rh:[-.1,-.02,.22],re:[-.7,-.9,-.1],rr:[.4,-.4],lf:[.11,0,.22],aim:0,rt:.2}]]}),
 };
 // spinning elbow: the backfist's footwork, but folded tight and thrown from closer
 MOVES.deuces={...MOVES.backfist,n:'Double Deuce',limb:'re',sp:1,kd:1,rng:.98,lunge:.62,st:0,stun:.8,dmg:26,push:.7,rc:.5,k:MOVES.backfist.k.map(([t,e,p])=>[t,e,{...p,...(t==.3?{rh:[-.1,-.02,.12],re:[-1,.1,-.3]}:t==.4?{rh:[-.06,.04,.12],re:[-1,.3,-.3],hip:[-.01,-.08,.2]}:t==.49?{rh:[-.02,.02,.14],re:[-1,.2,.1]}:t==.62?{rh:[-.12,-.04,.14]}:{})}])};
+// question-mark kick: comes up the middle like a front kick, then the hip turns over and it lands high
+{const h=MOVES.head,sh=(i,d)=>{const [t,e,p]=h.k[i];return [+(t+d).toFixed(3),e,p]};MOVES.eclipse={...h,n:'Total Eclipse',sp:1,kd:1,st:0,stun:.8,dmg:26,su:.5,ac:.09,rc:.56,rng:1.32,lunge:.42,push:.8,k:[sh(0,.02),
+ [.26,0,{hr:[.05,-.22,.06],ch:[-.12,.2,-.02],hip:[.07,-.01,.06],lr:[.4,.35],rf:[-.08,.78,.36],ra:1,rk:[-.05,1,.55],rh:[-.2,-.12,.12],lh:[.1,.04,.24]}],
+ [.4,0,{hr:[.6,-.42,.5],ch:[-.38,.08,-.2],hip:[.12,.01,.02],lr:[.62,1.2],rf:[-.4,1.12,.18],rk:[.5,.85,.35],rh:[-.3,-.26,.04],aim:.05,rt:.85}],
+ sh(3,.14),sh(4,.14),sh(5,.15),sh(6,.16),sh(7,.17)]}}
+// the same leg twice: a quick one low to drop the guard, folds back without landing, and goes upstairs
+{const h=MOVES.head,l=MOVES.low,at=(m,i,t,e=0,x={})=>[t,e,{...m.k[i][2],...x}];MOVES.bakbak={...h,n:'BAK to BAK',sp:1,kd:1,st:0,stun:.8,dmg:26,su:.62,ac:.09,rc:.56,rng:1.34,lunge:.44,push:.8,k:[at(l,0,.07),at(l,1,.15),at(l,2,.23,0,{aim:0}),
+ [.36,0,{hr:[.3,-.12,.2],ch:[-.24,.14,-.06],hip:[.09,-.05,.05],lr:[.45,.9],rf:[-.38,.52,-.1],ra:1,rk:[-.15,.5,.9],rh:[-.2,-.1,.14],re:[-.7,-1,-.15],lh:[.1,.06,.24],aim:0,rt:.6}],
+ at(h,2,.5),at(h,3,.62,1),at(h,4,.7),at(h,5,.82),at(h,6,.95),at(h,7,1.08)]}}
 // signature versions: longer wind-up, bigger step in, knockdown power
 const sig=(id,src,n,q,o)=>{const s=MOVES[src];MOVES[id]={...s,n,sp:1,kd:1,st:0,stun:.8,dmg:25,su:s.su*q,rc:s.rc*1.25,ac:s.ac+.02,k:s.k.map(([t,e,p])=>[t*q,e,p]),...o}};
 sig('haymaker','overhand','Haymaker',1.45,{lunge:.5,rng:1.2,push:.8});sig('liver','bodyhook','Liver Crusher',1.6,{lunge:.44,rng:1.06,push:.35});sig('money','hook','Money MoveMeant',1.7,{lunge:.46,rng:1.08,push:.7});sig('cyclone','revround','Cyclone Kick',1.08,{lunge:.36,rng:1.32,push:.9});
 sig('typhoon','head','Taipei Typhoon',1.35,{lunge:.42,rng:1.34,push:.9});sig('bigd','overhand','The Big D Drop',1.3,{lunge:.55,rng:1.22,push:.9});sig('fifth','flyknee','Fifth Gear',.86,{lunge:.95,rng:1.5,rc:.46,push:.9});sig('rotation','upper','Heavy Rotation',1.4,{lunge:.5,rng:1.1,push:.6});sig('eazy','backfist','Eazy Does It',1.05,{lunge:.42,rng:1.25,push:.9});sig('bankroll','cross','Bankroll Breaker',1.55,{lunge:.6,rng:1.3,push:.9});sig('letter','elbow','Letter of the Law',1.45,{lunge:.62,rng:1.15,push:.8});sig('locamotion','front','Loca Motion',1.3,{lunge:.5,rng:1.36,push:1});sig('ransom','bodyhook','King\'s Ransom',1.5,{lunge:.56,rng:1.14,push:.5});
 sig('cashout','superman','Cash Out',1.2,{lunge:.85,rng:1.5,push:.9});sig('doublex','spin','Double X',1.12,{lunge:.5,rng:1.4,push:1});sig('brushfire','knee','Brushfire',1.35,{lunge:.72,rng:1.2,push:.8});sig('sweep','low','Savoy Sweep',1.5,{lunge:.5,rng:1.3,push:.35});sig('flow','body','Flow State',1.3,{lunge:.5,rng:1.36,push:.8});
-export const SIGS=['flyknee','spin','blackout','haymaker','liver','money','cyclone','typhoon','bigd','fifth','rotation','eazy','bankroll','letter','locamotion','ransom','cashout','doublex','brushfire','sweep','flow','roo','taper','deuces','menace','destroyer','twopiece','superman'];
+export const SIGS=['flyknee','spin','blackout','haymaker','liver','money','cyclone','typhoon','bigd','fifth','rotation','eazy','bankroll','letter','locamotion','ransom','cashout','doublex','brushfire','sweep','flow','roo','taper','deuces','menace','destroyer','twopiece','eclipse','xspot','cobbler','sirens','freak','ring','boss','bruise','breeze','mamma','bakbak','superman'];
 for(const k in MOVES){const v=MOVES[k];v.id=k;v.dur=v.su+v.ac+v.rc;v.K=v.k.map(([t,e,o])=>[t,e,{...o,_:mk(o)},mask(o)]);
  // a round kick that lands stops on the target, wrapped round the far side, and comes back the way it went in. Only a miss swings on through
  if(v.sh){const c=v.k.findIndex(q=>q[0]>=v.su-.005),K=v.k,hit=K[c][2],R=v.dur-v.su,back=(j,q,o)=>[v.su+R*q,0,{...K[j][2],aim:0,...o}],kk=[...K.slice(0,c+1),[v.su+Math.min(.1,R*.24),0,{...hit}],back(c-1,.46,{hip:K[c][2].hip,ra:1}),...(c>2?[back(c-2,.68,{ra:1})]:[]),[v.su+R*.86,0,{...K[K.length-1][2]}]];
@@ -284,6 +364,6 @@ export class Rig{
   this.init=true;this.b.track(W[0]);const one=V(1,1,1);for(let i=0;i<28;i++)this.b.bones[i].matrixWorld.compose(W[i],R[i],one);
   // secondary motion for hair, cords and shorts
   const hv=W[5].clone().sub(this.hp||W[5]).divideScalar(Math.max(dt,.001));this.hp=W[5].clone();if(hv.length()>15)hv.set(0,0,0);this.sw.lerp(hv.multiplyScalar(-.012),1-Math.exp(-9*dt));this.b.u.uSway.value.copy(this.sw);this.b.legCaps?.(W);this.b.beltTick?.(this);this.b.sleeve?.update(dt,W,R)}
- point(n){const W=this.wp,R=this.wq,J=this.b.J,s=this.s;switch(n){case'head':return V(0,.075,.075).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'chin':return V(0,-.005,.085).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'body':return V(0,-.01,.12).multiplyScalar(s).applyQuaternion(R[2]).add(W[2]);case'leg':return W[18].clone().lerp(W[20],.8);case'lh':return J[28].clone().sub(J[11]).applyQuaternion(R[11]).add(W[11]);case'rh':return J[32].clone().sub(J[17]).applyQuaternion(R[17]).add(W[17]);case'lf':return W[22].clone();case'rf':return W[27].clone().lerp(W[26],.4);case're':return W[15].clone();case'le':return W[9].clone();case'rk':return W[25].clone();case'lk':return W[20].clone()}return W[3].clone()}
+ point(n){const W=this.wp,R=this.wq,J=this.b.J,s=this.s;switch(n){case'head':return V(0,.075,.075).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'chin':return V(0,-.005,.085).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'body':return V(0,-.01,.12).multiplyScalar(s).applyQuaternion(R[2]).add(W[2]);case'leg':return W[18].clone().lerp(W[20],.8);case'lh':return J[28].clone().sub(J[11]).applyQuaternion(R[11]).add(W[11]);case'rh':return J[32].clone().sub(J[17]).applyQuaternion(R[17]).add(W[17]);case'lf':return W[22].clone();case'rf':return W[27].clone().lerp(W[26],.4);case're':return W[15].clone();case'le':return W[9].clone();case'rk':return W[25].clone();case'lk':return W[20].clone();case'rb':return V(0,-.07,-.15).multiplyScalar(s).applyQuaternion(R[0]).add(W[0])}return W[3].clone()}
 }
 export {mk,N};

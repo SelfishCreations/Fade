@@ -27,7 +27,7 @@ export const CAST={
  canary:mkF({id:'canary',name:'Canary',nick:'CANARY',role:'Talks too much',g:'f',tone:.24,race:{af:0,as:.2,ca:.8},ht:1.7,mus:.75,wt:-.3,def:.5,style:'kick',top:'bra',topC:'#f2c321',topC2:'#15171a',hands:'mma',handC:'#f2c321',handC2:'#15171a',shC:'#f2c321',shC2:'#15171a',wbC:'#15171a',ankC:'#15171a',hair:{style:'ponytail',color:'#e0c48a',len:.6},eye:'#4c6b45',face:{smile:.6,cheek:.2}}),
  nightshift:mkF({id:'nightshift',name:'Night Shift',nick:'NIGHT SHIFT',role:'Soi regular',tone:.48,race:{af:0,as:1,ca:0},ht:1.75,mus:.8,wt:-.2,def:.6,style:'muay',handC:'#c4442f',handC2:'#f1ede3',shM:'foil',shC:'#7a1f1a',shC2:'#f1ede3',wbC:'#f1ede3',pattern:'bolts',hair:{style:'mohawk',color:'#c4442f',len:.4},tatB:'tribal',tatL:'tribal',armband:1,abC:'#c4442f',abC2:'#f1ede3',face:{cheek:.3}}),
  twophones:mkF({id:'twophones',name:'Two Phones',nick:'2 PHONES',role:'Collects for the Landlord',sp:'cyclone',tone:.1,race:{af:0,as:0,ca:1},ht:1.88,mus:.9,wt:.2,def:.5,style:'kick',hands:'gloves',glM:'chrome',handC:'#9aa1aa',handC2:'#15171a',shorts:'box',shC:'#15171a',shC2:'#9aa1aa',wbC:'#9aa1aa',ankles:'shins',ankC:'#15171a',ankC2:'#9aa1aa',hair:{style:'buzz',color:'#4b2a18',fade:.6},beard:'stubble',shades:1,chain:'silver',scar:2,face:{jaw:.6,square:.5}}),
- niran:ROSTER.niran,mika:ROSTER.mika,kai:ROSTER.kai,
+ taiwan:ROSTER.taiwan,savoy:ROSTER.savoy,
 };
 export const SAY={landlord:'The Landlord'};
 export const GYMS={
@@ -84,11 +84,11 @@ export const EPISODES=[
   {s:'gym',w:'lek',l:[['','Bangkok. Your body says midnight. The rooster says otherwise.'],['lek','The Captain sent you? I do not know any captain.'],['me','She said you owe her a boat.'],['lek','...Come in. Take off your shoes. Do not tell the others about the boat.']]},
   {t:'stm',by:'lek',l:[['lek','Run first. Then we find out who you are when you are tired. That person does all the fighting.']]},
   {gym:'lek'},
-  {s:'gym',w:'niran',l:[['niran','New one. You sleep in the bunk by the fan. The fan does not work.'],['me','Thanks for the warning.'],['niran','It is not a warning. It used to be my bunk.']]}]},
+  {s:'gym',w:'taiwan',l:[['taiwan','New one. You sleep in the bunk by the fan. The fan does not work.'],['me','Thanks for the warning.'],['taiwan','It is not a warning. It used to be my bunk.']]}]},
  {n:'Friendly, Again',steps:[
-  {s:'gym',w:'niran',l:[['lek','Light sparring. Smile at each other.'],['niran','I am smiling.'],['','He is not smiling.']]},
-  {f:'niran',a:'gym',l:6,p:0,friendly:1,win:[['niran','Your left hand lies. I like it. Teach me and I will tell you which noodle cart will not kill you.'],['lek','Now you are both smiling. Terrible. Run.']],lose:[['niran','You drop your hand when you think. Think less. Come, I will show you which noodle cart will not kill you.']]},
-  {q:'After dark, Niran shows you a phone video. A fighter in black with a covered face, ending people in under a minute.',o:[['"Who is that?"',{set:'asked'},['niran','They call it the Tenant. Fights when the Landlord wants a gym to close.']],['"I can beat that."',{rep:1,set:'bold'},['niran','The last three people said that. One of them runs the noodle cart now.']]]}]},
+  {s:'gym',w:'taiwan',l:[['lek','Light sparring. Smile at each other.'],['taiwan','I am smiling.'],['','He is not smiling.']]},
+  {f:'taiwan',a:'gym',l:6,p:0,friendly:1,win:[['taiwan','Your left hand lies. I like it. Teach me and I will tell you which noodle cart will not kill you.'],['lek','Now you are both smiling. Terrible. Run.']],lose:[['taiwan','You drop your hand when you think. Think less. Come, I will show you which noodle cart will not kill you.']]},
+  {q:'After dark, John Taiwan shows you a phone video. A fighter in black with a covered face, ending people in under a minute.',o:[['"Who is that?"',{set:'asked'},['taiwan','They call it the Tenant. Fights when the Landlord wants a gym to close.']],['"I can beat that."',{rep:1,set:'bold'},['taiwan','The last three people said that. One of them runs the noodle cart now.']]]}]},
  {n:'The Soi Pays Cash',steps:[
   {s:'soi',w:'vee',l:[['vee','Three fights on this street tonight and all of them pay. I got you the good one.'],['me','Which one is the good one?'],['vee','The one where he is late because of his actual job.']]},
   {f:'nightshift',a:'soi',l:7,p:900,win:[['nightshift','I have to be at the hotel desk in twenty minutes. Do I look okay?'],['vee','He looks terrible. Pay the fighter.']],lose:[['nightshift','Sorry. I was in a hurry.'],['vee','You will get him on the rematch. He always does rematches. He needs the money too.']]},
@@ -107,8 +107,8 @@ export const EPISODES=[
   {t:'pow',by:'akane',l:[['akane','Power is not effort. Power is effort with nothing left over. Show me.']]},
   {gym:'akane'}]},
  {n:'Quiet Eight',steps:[
-  {s:'rooftop',w:'mika',l:[['mika','Quarter-final. I bow, you bow, then I try to take your head off. After, there is a very good curry place.'],['me','Winner pays?'],['mika','Loser picks.']]},
-  {f:'mika',a:'rooftop',l:8,p:1200,must:1,win:[['mika','Ugh. Okay. I pick. Extra spicy. For you, not for me.']],lose:[['akane','You admired your own jab. Four times. Do not admire it. Follow it.']]},
+  {s:'rooftop',w:'savoy',l:[['savoy','Quarter-final. I bow, you bow, then I try to take your head off. After, there is a very good curry place.'],['me','Winner pays?'],['savoy','Loser picks.']]},
+  {f:'savoy',a:'rooftop',l:8,p:1200,must:1,win:[['savoy','Ugh. Okay. I pick. Extra spicy. For you, not for me.']],lose:[['akane','You admired your own jab. Four times. Do not admire it. Follow it.']]},
   {s:'rooftop',w:'akane',l:[['akane','I will tell you one number. Fourteen. That is how many gyms he owns. He started with one, and he did not buy it.'],['me','Then how did he get it?'],['akane','Somebody signed it over. Ask your coach.']]}]},
  {n:'The Golden Boy',steps:[
   {s:'rooftop',w:'deuce',l:[['deuce','Semi-final. Look at us. Two kids from under a laundromat.'],['me','You could walk away from him.'],['deuce','I tried. It turns out I signed something.'],['deuce','So beat me properly. If I lose this one, I am worth nothing to him. That is the nicest thing anyone could do for me.']]},
