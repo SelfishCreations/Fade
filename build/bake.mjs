@@ -1,6 +1,6 @@
 // Bakes the CC0 MakeHuman base mesh into one compact morphable, skinned body file (public/body.bin)
 import fs from 'fs';import path from 'path';import zlib from 'zlib';import {MeshoptSimplifier as MS} from 'meshoptimizer';
-const REF='a8bc2d54ff0ac92e78ff71431b1023eda42bf482',LOCAL='./makehuman-data/',
+const REF='a8bc2d54ff0ac92e78ff71431b1023eda42bf482',LOCAL='/home/claude/mh/a/makehuman/data/',
  URL_=`https://raw.githubusercontent.com/makehumancommunity/makehuman/${REF}/makehuman/data/`;
 async function get(p){if(fs.existsSync(LOCAL+p))return fs.readFileSync(LOCAL+p,'utf8');
  for(let i=0;i<4;i++){try{const r=await fetch(URL_+p);if(r.ok)return await r.text()}catch(e){}await new Promise(r=>setTimeout(r,800*(i+1)))}throw new Error('fetch '+p)}
@@ -61,15 +61,24 @@ await pair('waist',await tgt('torso/torso-vshape-decr'),await tgt('torso/torso-v
  const sub=(a,b)=>a.map((v,i)=>v-b[i]),nrm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const rot=(p,c,x,t)=>{const v=sub(p,c),C=Math.cos(t),s=Math.sin(t),k=cr(x,v),d=dot(x,v);return v.map((e,i)=>c[i]+e*C+k[i]*s+x[i]*d*(1-C))};
  for(const s of 'LR'){const sg=s=='L'?1:-1,wr=P('wrist.'+s),mid=P('finger3-1.'+s),idx=P('finger2-1.'+s),pk=P('finger5-1.'+s),dir=nrm(sub(mid,wr)),across=nrm(sub(idx,pk));
-  const acc=new Map();
-  // solve the thumb so its tip lies across the curled index and middle fingers
-  const pn=(()=>{const c=nrm(cr(dir,across));const tp=mean(A,jtail('finger1-3.'+s));return dot(sub(tp,wr),c)>0?c:c.map(v=>-v)})(),goal=idx.map((v,i)=>v+(mid[i]-idx[i])*.75+pn[i]*.42-dir[i]*.12),t1=P('finger1-1.'+s),t2=P('finger1-2.'+s),t3=P('finger1-3.'+s),tt=mean(A,jtail('finger1-3.'+s));
-  let bst=[9e9];const D2=Math.PI/180;for(let a=-100;a<=100;a+=8)for(let e=-60;e<=60;e+=8)for(let c=-60;c<=60;c+=10){const ax=pn;const g=p=>rot(rot(p,t1,across,a*D2),t1,ax,e*D2);const fl=nrm(cr(sub(t2,t1),pn));const q=g(rot(tt,t2,fl,c*D2)),m2=g(t3);const er=Math.hypot(...sub(q,goal))+.35*Math.max(0,.25-dot(sub(m2,idx),pn))+.0004*(Math.abs(a)+Math.abs(e)+Math.abs(c));if(er<bst[0])bst=[er,a,e,c,fl]}
-  if(process.argv[2]=='-v')console.log('thumb',s,bst.slice(0,4));
-  for(let f=1;f<=5;f++){const chain=[];for(let k=1;k<=3;k++){const b=`finger${f}-${k}.${s}`;let ax,t;
-    if(f>1){ax=nrm(across);t=[82,98,62][k-1]*Math.PI/180*-sg}else{ax=nrm(k==1?dir.map((v,i)=>v*.75+across[i]*.35):cr(dir,across));t=[42,-38,-48][k-1]*Math.PI/180*(k==1?-sg:sg)}
-    chain.push([P(b),ax,t]);
-    for(const [v,w] of wts[b]||[]){let p=[A[v*3],A[v*3+1],A[v*3+2]];if(f==1){if(k>1)p=rot(p,t2,bst[4],bst[3]*D2);p=rot(rot(p,t1,across,bst[1]*D2),t1,pn,bst[2]*D2)}else for(let q=k-1;q>=0;q--)p=rot(p,...chain[q]);const e=acc.get(v)||[0,0,0];for(let i=0;i<3;i++)e[i]+=w*(p[i]-A[v*3+i]);acc.set(v,e)}}}
+  const acc=new Map(),D2=Math.PI/180,pal=(()=>{const c=nrm(cr(dir,across));const tp=mean(A,jtail('finger1-3.'+s));return dot(sub(tp,wr),c)>0?c:c.map(v=>-v)})();
+  const hinge=nrm(cr(dir,pal)),bend=(p,c,t)=>rot(p,c,hinge,t); // a positive angle closes the hand
+  const jt=(f,k)=>k<4?P(`finger${f}-${k}.${s}`):mean(A,jtail(`finger${f}-3.${s}`));
+  // fingers: take the natural spread out first so they lie side by side, then roll each one shut round its own knuckles
+  const FG={};for(let f=2;f<=5;f++){const b=jt(f,1),v=sub(jt(f,4),b),sp=Math.atan2(dot(v,across),dot(v,dir)),lean=[0,0,-3,0,3,5][f]*D2,un=p=>{const q=rot(p,b,pal,sp-lean),r=rot(p,b,pal,-(sp-lean)),g=x=>Math.abs(Math.atan2(dot(sub(x,b),across),dot(sub(x,b),dir))-lean);return[q,r,g]};
+   const [q0,r0,g0]=un(jt(f,4)),dirn=g0(q0)<g0(r0)?1:-1,S1=p=>rot(p,b,pal,dirn*(sp-lean)),b2=S1(jt(f,2)),b3=S1(jt(f,3)),ang=[[78,98,66],[82,100,64],[85,104,64],[87,107,66]][f-2].map(x=>x*D2);
+   // allow for how far each joint is already bent at rest
+   const d1=nrm(sub(b2,b)),d2=nrm(sub(b3,b2)),d3=nrm(sub(S1(jt(f,4)),b3)),fl=d=>Math.atan2(dot(d,pal),dot(d,dir)),t1=ang[0]-fl(d1),t2=ang[1]-(fl(d2)-fl(d1)),t3=ang[2]-(fl(d3)-fl(d2));
+   const K1=p=>bend(S1(p),b,t1),K2=p=>bend(bend(S1(p),b2,t2),b,t1),K3=p=>bend(bend(bend(S1(p),b3,t3),b2,t2),b,t1);FG[f]={K:[K1,K2,K3],pip:K2(jt(f,2)),dip:K3(jt(f,3)),tip:K3(jt(f,4))}}
+  // thumb: lies across the middle bones of the index and middle fingers, pad down
+  const T1=jt(1,1),T2=jt(1,2),T3=jt(1,3),T4=jt(1,4),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),off=(p,x)=>p.map((v,i)=>v+pal[i]*x);
+  const gT=off(mix(FG[3].pip,FG[3].dip,.55),.165),gJ=off(mix(FG[2].pip,FG[2].dip,.6),.185),td=nrm(sub(T4,T1)),tf=nrm(cr(td,pal));
+  const TH=q=>{const [a,e,w,c2,c3]=q.map(x=>x*D2),R=p=>rot(rot(rot(p,T1,td,w),T1,hinge,a),T1,pal,e);return[p=>R(p),p=>R(rot(p,T2,tf,c2)),p=>R(rot(rot(p,T3,tf,c3),T2,tf,c2))]};
+  const cost=q=>{const K=TH(q),a=K[2](T4),b=K[2](T3),c=K[1](T2);let r=3*Math.hypot(...sub(a,gT))+2*Math.hypot(...sub(b,gJ));for(const t of [0,.5,1]){const m=mix(b,a,t),h=Math.min(...[2,3].map(f=>dot(sub(m,mix(FG[f].pip,FG[f].dip,.5)),pal)));r+=2*Math.max(0,.14-h)}r+=1.5*Math.max(0,.02-dot(sub(c,FG[2].dip),pal));return r+.0012*(Math.abs(q[0])+Math.abs(q[1])+Math.abs(q[2]))+.0004*(Math.abs(q[3])+Math.abs(q[4]))};
+  const LIM=[70,70,60,60,75];let best=[0,0,0,0,0],bc=1e9;for(const a of [-40,0,40])for(const e of [-40,0,40])for(const c of [-35,0,35]){let q=[a,e,0,c,c],k=cost(q);for(let st=16;st>.4;st*=.6)for(let n=0;n<12;n++){let mv=0;for(let i=0;i<5;i++)for(const d of [st,-st]){const z=[...q];z[i]=Math.max(-LIM[i],Math.min(LIM[i],z[i]+d));const kk=cost(z);if(kk<k){k=kk;q=z;mv=1}}if(!mv)break}if(k<bc){bc=k;best=q}}
+  if(process.argv[2]=='-v'){const K=TH(best);console.log('thumb',s,bc.toFixed(3),best.map(x=>+x.toFixed(1)).join(' '),'tip off',Math.hypot(...sub(K[2](T4),gT)).toFixed(3),'joint off',Math.hypot(...sub(K[2](T3),gJ)).toFixed(3))}
+  const TK=TH(best);
+  for(let f=1;f<=5;f++)for(let k=1;k<=3;k++)for(const [v,w] of wts[`finger${f}-${k}.${s}`]||[]){const p0=[A[v*3],A[v*3+1],A[v*3+2]],p=(f==1?TK:FG[f].K)[k-1](p0),e=acc.get(v)||[0,0,0];for(let i=0;i<3;i++)e[i]+=w*(p[i]-p0[i]);acc.set(v,e)}
   for(const [v,e] of acc)for(let i=0;i<3;i++)o[v*3+i]=e[i]}
  face.fist=o}
 // ---------- weights merged onto the compact skeleton

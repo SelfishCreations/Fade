@@ -36,7 +36,7 @@ function shape(c){
  addD(o,g+'Base',1);addD(o,g+'Af',r.af/t);addD(o,g+'As',r.as/t);addD(o,g+'Ca',r.ca/t);
  addD(o,g+'Mus',c.mus);addD(o,g+'Heavy',Math.max(0,c.wt));addD(o,g+'Lean',Math.max(0,-c.wt));
  for(const f of FACE){const v=c.face?.[f]||0;v>0?addS(o,f+'+',v):v<0&&addS(o,f+'-',-v)}
- addS(o,'waist-',.25);fingers();addS(o,'fist',(c.hands=='bare'?.5:.92)*handLen(o)/HL0());
+ addS(o,'waist-',.25);fingers();addS(o,'fist',handLen(o)/HL0());
  let mn=9;for(let i=0;i<13380;i++)mn=Math.min(mn,o[i*3+1]);
  {const hj=[0,1,2].map(q=>o[(NV+5)*3+q]);for(let i=0;i<NV+NJ;i++){let w=i==NV+NJ-1?1:0;if(i<NV)for(let k=0;k<4;k++)if(B.sj[i*4+k]==5)w+=B.sw[i*4+k]/255;if(w)for(let q=0;q<3;q++)o[i*3+q]+=(o[i*3+q]-hj[q])*.06*w}}
  const top=o[(NV+NJ-1)*3+1],s=c.ht/(top-mn);
