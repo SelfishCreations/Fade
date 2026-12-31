@@ -109,3 +109,7 @@ input[type=text]{background:var(--slab);border:1px solid var(--line);padding:9px
 @media (max-height:430px){.menu{padding:0}.menu button{font-size:clamp(17px,5.9vh,25px);line-height:1.02}}
 .fps{position:fixed;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;font:500 13px 'Barlow Condensed',sans-serif;color:#cfd3da;background:rgba(8,9,12,.6);padding:1px 8px;pointer-events:none;letter-spacing:.02em;white-space:nowrap}
 .bench{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;background:rgba(9,13,18,.92);padding:14px 20px;width:min(430px,90vw);max-height:94vh;overflow:auto;color:var(--cream);font-size:19px;line-height:1.15}.bench>b{font-weight:900;font-size:28px;display:block;margin-bottom:6px}.bench p{display:grid;grid-template-columns:1fr 78px 78px;margin:0;padding:3px 0;border-bottom:1px solid var(--line)}.bench i{font-style:normal;font-weight:700;color:var(--gold);text-align:right}.bench em{font-style:normal;text-align:right;color:var(--dim)}.bench small{display:block;margin:10px 0;font-size:15px;color:var(--dim)}
+.cmb{top:calc(152px + var(--st))}
+@media (max-width:720px) and (orientation:portrait){.cmb{top:calc(158px + var(--st))}.cb .tr{top:calc(222px + var(--st))}}
+@media (max-height:430px){.cmb{top:auto;bottom:calc(10px + var(--sb))}}
+.fctl{gap:20px}

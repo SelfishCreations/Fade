@@ -22,8 +22,14 @@ export async function loadBody(url='body2.bin'){
  const vi=B['body.vi'],ix=B['body.ix'];ADJ=Array.from({length:NV},()=>new Set());
  for(const t of ['body','tights']){const v=B[t+'.vi'],x=B[t+'.ix'];for(let i=0;i<x.length;i+=3)for(let k=0;k<3;k++){const a=v[x[i+k]],b=v[x[i+(k+1)%3]];ADJ[a].add(b);ADJ[b].add(a)}}
  ADJ=ADJ.map(s=>Uint16Array.from(s));
+ easeBack();
  MASK=new Float32Array(NV);for(let i=0;i<13380;i++){let m=0;for(let k=0;k<4;k++){const b=B.sj[i*4+k],w=B.sw[i*4+k]/255;if(![5,11,17,21,22,26,27].includes(b))m+=w*(b==4?.5:1)}MASK[i]=m}
 }
+// The hold the shoulders have on the skin of the back fades out gradually. Where it stopped short, the shoulder blade and the edge of the back broke into a hard corner every time the guard came up.
+function easeBack(N=46){const nb=28,far=b=>b==5||(b>8&&b<12)||(b>14&&b<18)||b>17||b==0,ok=[],at=new Int32Array(NV).fill(-1);for(let i=0;i<NV;i++){let f=0,t=0;for(let k=0;k<4;k++){const b=B.sj[i*4+k],w=B.sw[i*4+k];if(!w)continue;if(far(b))f+=w;else t+=w}if(f<40&&t>60&&ADJ[i].length){at[i]=ok.length;ok.push(i)}}
+ const full=i=>{const o=new Float32Array(nb);for(let k=0;k<4;k++)if(B.sj[i*4+k]<nb)o[B.sj[i*4+k]]+=B.sw[i*4+k]/255;return o},edge=new Map();let a=ok.map(full),b=a.map(x=>new Float32Array(x));const at0=j=>at[j]>=0?a[at[j]]:edge.get(j)||(edge.set(j,full(j)),edge.get(j));
+ for(let q=0;q<N;q++){for(let i=0;i<ok.length;i++){const e=ADJ[ok[i]],o=b[i],m=a[i];o.fill(0);for(const j of e){const w=at0(j);for(let k=0;k<nb;k++)o[k]+=w[k]}const l=.5/e.length;for(let k=0;k<nb;k++)o[k]=m[k]*.5+o[k]*l}[a,b]=[b,a]}
+ for(let i=0;i<ok.length;i++){const v=ok[i],w=[...a[i]].map((x,k)=>[k,x]).sort((x,y)=>y[1]-x[1]).slice(0,4),t=w.reduce((s,x)=>s+x[1],0);let r=255;w.forEach((x,k)=>{const n=Math.round(x[1]/t*255);B.sj[v*4+k]=x[0];B.sw[v*4+k]=n;r-=n});B.sw[v*4]+=r}}
 const addD=(o,n,w)=>{if(!w)return;const a=B['d:'+n],s=D.bufs['d:'+n].s*w;for(let i=0;i<o.length;i++)o[i]+=a[i]*s};
 const addS=(o,n,w)=>{if(!w)return;const id=B['i:'+n],a=B['s:'+n],s=D.bufs['s:'+n].s*w;for(let i=0;i<id.length;i++)for(let k=0;k<3;k++)o[id[i]*3+k]+=a[i*3+k]*s};
 function smooth(P,n,lo,hi,l=.5){let a=P,b=new Float32Array(P);for(let t=0;t<n;t++){for(let i=lo;i<hi;i++){const e=ADJ[i];if(!e.length)continue;let x=0,y=0,z=0;for(const j of e){x+=a[j*3];y+=a[j*3+1];z+=a[j*3+2]}const q=l/e.length;b[i*3]=a[i*3]*(1-l)+x*q;b[i*3+1]=a[i*3+1]*(1-l)+y*q;b[i*3+2]=a[i*3+2]*(1-l)+z*q}a=a==P?new Float32Array(b):(a.set(b),a)}return b}
@@ -43,7 +49,10 @@ function shape(c){
  {const hj=[0,1,2].map(q=>o[(NV+5)*3+q]);for(let i=0;i<NV+NJ;i++){let w=i==NV+NJ-1?1:0;if(i<NV)for(let k=0;k<4;k++)if(B.sj[i*4+k]==5)w+=B.sw[i*4+k]/255;if(w)for(let q=0;q<3;q++)o[i*3+q]+=(o[i*3+q]-hj[q])*.06*w}}
  const top=o[(NV+NJ-1)*3+1],s=c.ht/(top-mn);
  for(let i=0;i<o.length;i+=3){o[i]*=s;o[i+1]=(o[i+1]-mn)*s;o[i+2]*=s}
- const k=(c.def??.6)*1.5,lo=smooth(o,5,0,13380);for(let i=0;i<13380;i++)if(MASK[i])for(let q=0;q<3;q++)o[i*3+q]+=(o[i*3+q]-lo[i*3+q])*k*MASK[i];
+ // the outer edge of the back muscle, just under the armpit: with the arms forward this ridge is the outline of the back, so it is rounded instead of coming to a point
+ const h=c.ht,RD=new Float32Array(NV),rl=[];for(let i=0;i<13380;i++){let arm=0;for(let k=0;k<4;k++){const b=B.sj[i*4+k];if((b>6&&b<12)||(b>12&&b<18))arm+=B.sw[i*4+k]/255}const x=Math.abs(o[i*3])/h,y=o[i*3+1]/h,z=o[i*3+2]/h,d=Math.hypot((x-.108)/.055,(y-.712)/.075,(z+.036)/.055);const w=Math.max(0,Math.min(1,(1.25-d)*1.6))*Math.max(0,Math.min(1,(.62-arm)*3));if(w>0){RD[i]=w;rl.push(i)}}
+ for(let t=0;t<30;t++){const n=rl.map(i=>{const e=ADJ[i];let X=0,Y=0,Z=0;for(const j of e){X+=o[j*3];Y+=o[j*3+1];Z+=o[j*3+2]}return[X/e.length,Y/e.length,Z/e.length]});rl.forEach((i,q)=>{const l=.6*RD[i];for(let k=0;k<3;k++)o[i*3+k]+=(n[q][k]-o[i*3+k])*l})}
+ const k=(c.def??.6)*1.5,lo=smooth(o,5,0,13380);for(let i=0;i<13380;i++)if(MASK[i])for(let q=0;q<3;q++)o[i*3+q]+=(o[i*3+q]-lo[i*3+q])*k*MASK[i]*(1-.9*RD[i]);
  return o}
 function normals(P,vi,ix){const N=new Float32Array(NV*3);for(let i=0;i<ix.length;i+=3){const a=vi[ix[i]]*3,b=vi[ix[i+1]]*3,c=vi[ix[i+2]]*3,
  ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;

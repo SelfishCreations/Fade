@@ -12,7 +12,7 @@ const KITS={muay:{sp:'flyknee'},kick:{sp:'spin'},box:{sp:'blackout'}};
 // button + direction (f forward, b back, d down) -> technique, per style
 export function pick(style,b,d,sp){const bx=style=='box';switch(b){
  case BTN.P:return d=='d'?'bodyjab':d=='b'?'backfist':'jab';case BTN.H:return d=='f'?'hook':d=='d'?'upper':d=='b'?'bodyhook':'cross';
- case BTN.K:return bx?(d=='d'?'bodyjab':'bodyhook'):d=='f'?'teep':d=='b'?'front':'low';case BTN.R:return bx?(d=='d'?'upper':'overhand'):d=='f'?'head':d=='b'?'revround':d=='d'?'low':'body';
+ case BTN.K:return bx?(d=='d'||d=='b'?'bodyhook':'hook'):d=='f'?'teep':d=='b'?'front':'low';case BTN.R:return bx?(d=='d'?'upper':'overhand'):d=='f'?'head':d=='b'?'revround':d=='d'?'low':'body';
  case BTN.E:return bx?(d=='f'?'hook':'upper'):style=='kick'?'knee':d=='f'||d=='d'?'knee':'elbow';case BTN.S:return d=='f'?'superman':(sp&&MOVES[sp]?sp:KITS[style].sp)}}
 // evades: length, untouchable time, travel speed, stamina, and whether low strikes still catch you
 const EVD={fade:[.34,.3,4.2,10],weave:[.56,.44,1.1,6,1],lean:[.46,.32,-1.3,5,1],step:[.36,.27,4.4,7]},EVK=Object.keys(EVD);
@@ -75,7 +75,7 @@ class AI{constructor(f,lvl){this.f=f;this.l=lvl+f.el;this.t=.6;this.q=[];this.in
   if(o.st=='down'||o.st=='up'||o.st=='ko'){if((o.st!='up')&&gap>1.3&&f.st=='idle'&&rnd()<dt*.55)i.press=BTN.G;i.mx=gap<1.7?-.8:0;i.sx=0;i.block=false;this.q.length=0;return i}
   if(o.st=='atk'&&o.t<.05+dt&&!this.seen){this.seen=1;const r=rnd();const br=.12+L*.068,fr=.01+L*.022;if(gap<1.7){if(r<fr&&o.mv.su>.18)this.re=['f',o.mv.su*.45];else if(r<fr+br)this.re=['b',Math.max(.02,.13-L*.011)]}}if(o.st!='atk')this.seen=0;
   if(this.re&&(this.re[1]-=dt)<=0){if(this.re[0]=='f'){i.press=BTN.F;const lo=o.mv&&o.mv.at!='head'&&o.mv.at!='chin',r=rnd(),bx=f.style=='box';i.dir=lo?(r<.5?'u':''):r<(bx?.4:.2)?'d':r<(bx?.72:.45)?'b':r<(bx?.92:.62)?'u':'';if(i.dir=='u')i.sx=rnd()<.5?1:-1;if(L>4)this.q=[[.32,BTN.H,'']]}else{this.bt=.34+rnd()*.25;if(L>5&&rnd()<.5)this.q=[[.36,BTN.P,''],[.2,BTN.H,'']]}this.re=null;return i}
-  i.block=this.bt>0;if(this.q.length&&!i.block){const q=this.q[0];if((q[0]-=dt)<=0){this.q.shift();i.press=q[1];i.dir=q[2]}i.mx=gap>1.05?1:0;return i}
+  i.block=this.bt>0;if(this.q.length&&!i.block){const q=this.q[0];if((q[0]-=dt)<=0){this.q.shift();i.press=q[1];i.dir=q[1]==BTN.K&&!q[2]&&f.style=='box'?'d':q[2]}i.mx=gap>1.05?1:0;return i}
   if(this.t<=0){const bx=f.style=='box',rng=bx?1.12:1.38;if(gap<1.9&&f.stam>55&&f.fcd<=0&&rnd()<(bx?.16:.05)){i.press=BTN.F;i.dir=rnd()<.65?'d':'u';i.sx=rnd()<.5?1:-1;i.mx=0;this.t=.45;return i}this.t=(.95-L*.062)*(.5+rnd()*.9);const tired=f.stam<28;if(tired&&rnd()<.7){i.mx=-1;i.sx=rnd()<.5?1:-1;return i}
    if(gap<rng+.12){const C=[[[0,BTN.P,'']],[[0,BTN.P,''],[.2,BTN.H,'']],[[0,BTN.K,'']],[[0,BTN.R,'']],[[0,BTN.K,'f']],[[0,BTN.P,''],[.18,BTN.H,''],[.26,BTN.K,'']],[[0,BTN.H,'f'],[.3,BTN.H,'']],[[0,BTN.E,''],[.28,BTN.E,'f']],[[0,BTN.P,''],[.18,BTN.H,''],[.27,BTN.H,'f'],[.33,BTN.R,'']],[[0,BTN.H,'b'],[.32,BTN.H,'f']],[[0,BTN.K,''],[.36,BTN.R,'f']],[[0,BTN.K,'b']],[[0,BTN.P,''],[.2,BTN.P,'b']],[[0,BTN.K,''],[.36,BTN.R,'b']],[[0,BTN.P,'d'],[.22,BTN.H,'d'],[.34,BTN.H,'f']]];
      const n=Math.min(C.length,3+Math.round(L*1.5));if(f.meter>=100&&rnd()<.25+L*.05)this.q=[[0,BTN.S,rnd()<.5?'f':'']];else if(rnd()<.5+L*.05)this.q=C[rnd()*n|0].map(a=>[...a]);i.mx=rnd()<.3?-.6:0;i.sx=rnd()<.4?(rnd()<.5?1:-1)*.7:0}
