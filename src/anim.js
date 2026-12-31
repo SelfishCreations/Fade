@@ -283,7 +283,7 @@ export class Rig{
    const aq=Q().copy(q3).multiply(Q().setFromAxisAngle(X,c[i?43:42]));R[L.o+3].copy(f.q).slerp(aq,f.air);W[L.o+4].copy(J[L.o+4]).sub(J[L.o+3]).applyQuaternion(R[L.o+3]).add(An);R[L.o+4].copy(f.tq).slerp(aq,f.air)}
   this.init=true;this.b.track(W[0]);const one=V(1,1,1);for(let i=0;i<28;i++)this.b.bones[i].matrixWorld.compose(W[i],R[i],one);
   // secondary motion for hair, cords and shorts
-  const hv=W[5].clone().sub(this.hp||W[5]).divideScalar(Math.max(dt,.001));this.hp=W[5].clone();if(hv.length()>15)hv.set(0,0,0);this.sw.lerp(hv.multiplyScalar(-.012),1-Math.exp(-9*dt));this.b.u.uSway.value.copy(this.sw);this.b.sleeve?.update(dt,W,R)}
+  const hv=W[5].clone().sub(this.hp||W[5]).divideScalar(Math.max(dt,.001));this.hp=W[5].clone();if(hv.length()>15)hv.set(0,0,0);this.sw.lerp(hv.multiplyScalar(-.012),1-Math.exp(-9*dt));this.b.u.uSway.value.copy(this.sw);this.b.legCaps?.(W);this.b.sleeve?.update(dt,W,R)}
  point(n){const W=this.wp,R=this.wq,J=this.b.J,s=this.s;switch(n){case'head':return V(0,.075,.075).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'chin':return V(0,-.005,.085).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'body':return V(0,-.01,.12).multiplyScalar(s).applyQuaternion(R[2]).add(W[2]);case'leg':return W[18].clone().lerp(W[20],.8);case'lh':return J[28].clone().sub(J[11]).applyQuaternion(R[11]).add(W[11]);case'rh':return J[32].clone().sub(J[17]).applyQuaternion(R[17]).add(W[17]);case'lf':return W[22].clone();case'rf':return W[27].clone().lerp(W[26],.4);case're':return W[15].clone();case'le':return W[9].clone();case'rk':return W[25].clone();case'lk':return W[20].clone()}return W[3].clone()}
 }
 export {mk,N};
