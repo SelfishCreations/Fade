@@ -38,5 +38,5 @@ export class Try{
    if(f.c.throw!=f.nth){if(f.nth!=null&&me&&f.mv)this.name(f.mv.n);f.nth=f.c.throw}});
   if(this.fs[1]){const[a,b]=this.fs,d=V().subVectors(b.pos,a.pos).setY(0),l=d.length()||.01;if(l<.62)(this.i?b:a).pos.addScaledVector(d,(this.i?1:-1)*(.62-l)/l)}
   this.fs.forEach(f=>{this.gp.copy(f.gh.pos).setY(1.4);f.pose(dt)});this.inp=null}
- end(){this.fs.forEach(f=>{unspin(f.rig);f.rig.reset();f.body.u.uFlash.value.setRGB(0,0,0);f.body.group.visible=true})}
+ end(){this.fs.forEach(f=>{unspin(f.rig);f.rig.reset();f.body.u.uFlash.value.setRGB(0,0,0);f.body.group.visible=true;f.body.wear(true)})}
 }

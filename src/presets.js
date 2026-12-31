@@ -41,4 +41,45 @@ export const ROSTER={
  derrian:f({id:'derrian',elite:2.6,shM:'satin',name:'Derrian the Destroyer',nick:'DESTROYER',tone:.33,race:{af:.4,as:.1,ca:.5},ht:1.8,mus:.84,wt:.12,def:.55,style:'muay',sp:'destroyer',hands:'mma',handC:'#15171a',handC2:'#e8622a',shC:'#15171a',shC2:'#e8622a',wbC:'#e8622a',ankC:'#15171a',ankC2:'#e8622a',pattern:'bolts',armband:1,abC:'#e8622a',abC2:'#15171a',hair:{style:'bigcurls',color:'#0f0c0b',len:.6,fade:1},beard:'jawline',browT:1.5,eye:'#2a1a10',face:{noseW:.6,noseL:.1,cheek:.45,jaw:.05,headW:.35,lips:.3,mouthW:.55,smile:1,brow:.25,chin:.1}}),
  tata:f({id:'tata',elite:2.6,shM:'satin',glM:'patent',name:'EBE Lil Ta Ta',nick:'LIL TA TA',tone:.76,race:{af:1,as:0,ca:0},ht:1.8,mus:.8,wt:.55,def:.32,style:'box',sp:'twopiece',hands:'gloves',handC:'#234a9e',handC2:'#eef0f4',shorts:'box',shC:'#234a9e',shC2:'#eef0f4',wbC:'#eef0f4',pattern:'stripes',ankC:'#eef0f4',ankC2:'#234a9e',hair:{style:'shortlocs',color:'#0c0908',len:.45,fade:1},beard:'chin',browT:1.1,eye:'#2a1a10',chain:'gold',face:{headW:.35,cheek:.35,jaw:.3,noseW:.55,lips:.5,mouthW:.15,chin:.1,brow:.1}}),
 };
+// what everybody wears now: a look from the outfit rack in the fighter's own colours. [look, main, trim, waistband, extras]
+const BT=(a,b)=>({ankles:'boots',ankC:a,ankC2:b}),VS=(a,b)=>({topM:'marble',top:'vest',topC:a,topC2:b}),RB=(a,b,m='satin')=>({robe:m,robeC:a,robeC2:b,shTrim:'fringe'});
+const WEAR={
+ kai:['elephant','#1f5a35','#f2c321','#f2c321'],
+ dre:['onyx','#1a1719','#e0502f','#e0502f',VS('#1a1719','#e0502f')],
+ niran:['giant','#a51f2b','#f2d08a','#f4f0e6'],
+ rico:['champ','#14181f','#c9a23a','#c9a23a',{...RB('#14181f','#c9a23a'),...BT('#14181f','#c9a23a')}],
+ mika:['bows','#2b62b8','#e8e4da','#e8e4da'],
+ zuri:['warrior','#15171a','#f2a51d','#f2a51d'],
+ anton:['elephant','#2b3a55','#8fb8e0','#e8e4da'],
+ marcus:['onyx','#5b2a86','#ffc94d','#ffc94d',{...VS('#5b2a86','#ffc94d'),...BT('#5b2a86','#ffc94d')}],
+ sol:['star','#0c3a44','#ff7a3d','#ff7a3d'],
+ phantom:['star','#0c0d10','#f4f0e6','#f4f0e6'],
+ og:['champ','#131215','#f2c321','#f2c321',{shM:'marble',...RB('#131215','#f2c321','marble'),...BT('#0f1013','#f2c321')}],
+ tempo:['bows','#f1ede3','#a51f4b','#a51f4b',BT('#f1ede3','#a51f4b')],
+ freight:['star','#16233c','#d9c7a0','#d9c7a0',BT('#e8e4da','#24406b')],
+ riptide:['elephant','#0e5f63','#2ec4c9','#f1ede3'],
+ metronome:['marble','#17171b','#e06a1b','#e06a1b'],
+ canopy:['warrior','#163a2a','#f2c321','#2f9b62'],
+ taiwan:['warrior','#1d3a78','#e0483a','#f1ede3'],
+ bigd:['champ','#15171a','#c4442f','#c4442f',{...RB('#15171a','#c4442f'),...BT('#15171a','#c4442f')}],
+ kt5:['warrior','#2f1756','#2ec4c9','#2ec4c9'],
+ roddy:['champ','#0f4a31','#f2c321','#f2c321',{shM:'marble',...RB('#0f4a31','#f2c321','marble'),...BT('#1f5a35','#f2c321')}],
+ eazye:['elephant','#4a4f57','#ff7a3d','#ff7a3d'],
+ tookie:['emerald','#1f5a35','#f1ede3','#c4442f',{...VS('#1f5a35','#f1ede3'),...BT('#1f5a35','#f1ede3')}],
+ law:['faith','#15171a','#9aa1aa','#f1ede3'],
+ ree:['panel','#1b161b','#e04a9c','#e04a9c'],
+ bigking:['champ','#5b2a86','#f2c321','#f2c321',{shM:'velvet',...RB('#5b2a86','#f2c321'),...BT('#5b2a86','#f2c321')}],
+ profit:['faith','#1b2c56','#8fb0e8','#f1ede3',BT('#f1ede3','#1b2c56')],
+ janky:['warrior','#15171a','#9ad13c','#9ad13c'],
+ veeb:['elephant','#d4512a','#f1ede3','#f1ede3'],
+ savoy:['onyx','#7a1a34','#d9b45b','#d9b45b',{...VS('#7a1a34','#d9b45b'),hood:0}],
+ aaliyah:['ivory','#dbe6ec','#2f7fae','#2f7fae',{...VS('#dbe6ec','#2f7fae'),hood:0}],
+ riley:['bows','#1d3a3a','#e08a2c','#e08a2c'],
+ eli:['ivory','#dcd2c0','#1f5a35','#1f5a35',{...VS('#dcd2c0','#1f5a35'),...BT('#efe6d4','#1f5a35')}],
+ deuceb:['giant','#8a8f7c','#c23a2e','#15171a'],
+ mia:['panel','#8f1420','#15171a','#15171a'],
+ derrian:['giant','#e8622a','#5a6072','#15171a'],
+ tata:['champ','#234a9e','#eef0f4','#eef0f4',{...RB('#234a9e','#eef0f4'),...BT('#eef0f4','#234a9e')}]};
+const LOOK={elephant:{shorts:'muay',print:'elephant'},warrior:{shorts:'muay',print:'mask'},giant:{shorts:'muay',print:'giant'},faith:{shorts:'box',print:'faith'},star:{shorts:'long',print:'star'},onyx:{shorts:'panel',shM:'marble'},emerald:{shorts:'panel',shM:'marble'},ivory:{shorts:'panel',shM:'marble'},panel:{shorts:'panel',shM:'marble'},marble:{shorts:'muay',shM:'marble'},bows:{shorts:'box',shTrim:'bows'},champ:{shorts:'box'}};
+for(const id in WEAR){const [k,a,b,w,x]=WEAR[id];Object.assign(ROSTER[id],{pattern:'none',shM:'satin'},LOOK[k],{shC:a,shC2:b,wbC:w},x)}
 export const blank=()=>f({id:'me',name:'New Fighter',nick:'ROOKIE',mus:.7,wt:0,def:.55,face:{},hair:{style:'twists',color:'#0d0a09',len:.4,fade:1}});

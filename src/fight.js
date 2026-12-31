@@ -148,7 +148,7 @@ export class Match{
  emote(s,k){const f=this.f[s];if(f?.st!='win'||!EMO[k])return;f.em=k;f.e0=f.t;f.lt=f.t;unspin(f.rig);if(this.net=='host')this.evq.push(['emo',{s,k}])}
  roundEnd(w,why){this.phase='end';this.pt=0;if(w>=0)this.rwin(w,this.f[w].c.rw+1);this.ev('round',{w,why,r:this.round})}
  update(dt){dt=Math.min(dt,.05);this.time+=dt;let k=1;const sp=this.spd;if(this.slowT>0){this.slowT-=dt*sp;k=this.slow}else this.slow=1;if(this.net=='guest')k=this.slow||1;let sd=dt*k*sp;if(this.stop>0){this.stop-=dt*sp;sd=0}
-  this.pt+=dt*sp;let [a,b]=this.f;
+  this.pt+=dt*sp;let [a,b]=this.f;if(this.phase!='intro')for(const f of this.teams.flat())f.body.wear(false);
   if(this.net=='guest'){this.play();[a,b]=this.f;
    // prediction: my inputs act on my own screen at once
    const pr=this.pr,I=this.inputs[this.my];this.f.forEach((f,i)=>{if(i==pr&&this.phase=='fight'&&OWN.includes(f.st)&&sd>0){const p=this.pp;this.pp=null;let q=sd,first=1;while(q>1e-5){const h=Math.min(q,1/60);q-=h;f.step(h,{...I,press:first&&p?p[0]:0,dir:p?p[1]:''});first=0}const o=this.f[1-i],d=V().subVectors(f.pos,o.pos).setY(0),l=d.length()||.01;if(l<.58&&o.st!='tag')f.pos.addScaledVector(d,(.58-l)/l)}else{f.t+=sd;if(f.st=='atk'&&f.mv)f.t=Math.min(f.t,f.mv.dur)}});
