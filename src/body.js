@@ -157,7 +157,7 @@ export class Body{
   this.skin=patch(VIEW.q>1?new T.MeshPhysicalMaterial({map:this.rts[0].texture,bumpMap:this.rts[1].texture,bumpScale:2.6,roughness:1,envMapIntensity:.75,clearcoat:.35,clearcoatRoughness:.32}):new T.MeshStandardMaterial({map:this.rts[0].texture,bumpMap:this.rts[1].texture,bumpScale:2.6,roughness:1,envMapIntensity:.75}),u,{coat:'material.clearcoat*=uSweat*smoothstep(.25,.7,fbm(vRest*vec3(22.,9.,22.)));',
    fh:'uniform float uBruise,uSweat,uHideH,uSk,uBoot;uniform vec4 uHem,uTop;uniform vec3 jW,jWd;\n'+TOPE,
    color:`{vec3 a=vec3(abs(vRest.x),vRest.yz);if(vRest.y<uBoot)discard;if(uHideH>.5&&dot(a-jW,jWd)>-.03*uTop.w&&a.x>uTop.z&&vRest.y>uHem.z)discard;
-    if(vRest.y>uHem.x+uSk*uTop.w+.05*uTop.w*exp(-vRest.z*vRest.z/(.0025*uTop.w*uTop.w))&&vRest.y<uHem.y-.012*uTop.w&&a.x<uTop.z*1.55&&a.x<.33*uTop.w)discard;
+    /* the inner thighs press against the cloth, so there the skin stops just above the hem */float inr=smoothstep(.060,.095,a.x/uTop.w);if(vRest.y>uHem.x+mix(min(uSk,.022),uSk,inr)*uTop.w+.05*inr*uTop.w*exp(-vRest.z*vRest.z/(.0025*uTop.w*uTop.w))&&vRest.y<uHem.y-.012*uTop.w&&a.x<uTop.z*1.55&&a.x<.33*uTop.w)discard;
     if(uTop.x>.5){float s=uTop.w;vec3 b=a/s;float sy=uTop.y/s,sx=uTop.z/s;float e=topE(b,vArm,vRest.z,uTop.x,sy,sx,uHem.y/s-.045,jW/s,jWd);
      if(e>(uTop.x==2.||(uTop.x>3.5&&uTop.x<4.5)?.005:.02)&&vRest.y<uTop.y+.13*s&&(a.x<sx*s*1.02||uTop.x==2.||(uTop.x>3.5&&uTop.x<4.5)))discard;}
     vec4 tx=texture2D(map,vMapUv);diffuseColor.rgb=pow(tx.rgb,vec3(2.2));diffuseColor.rgb*=1.-.36*smoothstep(.2,.55,dot(diffuseColor.rgb,vec3(.3,.59,.11)));
