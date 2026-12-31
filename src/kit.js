@@ -1,7 +1,7 @@
 // Scene kit: boolean cuts, rock strata, rooms behind windows, crowd detail levels, draw-call merging and the cached floor shadow.
 import * as T from 'three';
 import {Brush,Evaluator,SUBTRACTION} from 'three-bvh-csg';
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {NOISE} from './glsl.js';
 import {BBODY,LAMPS,WPOS,lampU} from './light.js';
 const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(991);
@@ -56,6 +56,8 @@ const flat=g=>{const o=g.index?g:g.clone();return o};
 export function cut(base,...tools){let a=new Brush(flat(base));a.updateMatrixWorld();for(const [g,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1] of tools){const b=new Brush(flat(g));b.position.set(x,y,z);b.rotation.set(rx,ry,rz);b.scale.set(sx,sy,sz);b.updateMatrixWorld();a=EV.evaluate(a,b,SUBTRACTION);a.updateMatrixWorld()}const o=new T.BufferGeometry(),q=a.geometry,n=q.drawRange.count<1e9?q.drawRange.count:(q.index?q.index.count:q.attributes.position.count);for(const k of ['position','normal','uv'])o.setAttribute(k,q.attributes[k].clone());if(q.index)o.setIndex([...q.index.array.slice(0,n)]);return o.index?o.toNonIndexed():o}
 export const chunk=(r=1)=>{const g=new T.IcosahedronGeometry(r,1),P=g.attributes.position,m=new Map();for(let i=0;i<P.count;i++){const k=[0,1,2].map(q=>P.array[i*3+q].toFixed(3)).join();if(!m.has(k))m.set(k,.75+R()*.45);const s=m.get(k);P.setXYZ(i,P.getX(i)*s,P.getY(i)*s,P.getZ(i)*s)}g.computeVertexNormals();return g};
 // an arched opening: a box with a half round on top
+const hs=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)},n3=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),f=x-i,g=y-j,h=z-k,s=t=>t*t*(3-2*t),L=(a,b,t)=>a+(b-a)*t,u=s(f),v=s(g),w=s(h);return L(L(L(hs(i,j,k),hs(i+1,j,k),u),L(hs(i,j+1,k),hs(i+1,j+1,k),u),v),L(L(hs(i,j,k+1),hs(i+1,j,k+1),u),L(hs(i,j+1,k+1),hs(i+1,j+1,k+1),u),v),w)};
+export function boulder(seed=1,d=9){const g=new T.IcosahedronGeometry(1,d),P=g.attributes.position,F=[];for(let i=0;i<7;i++){const v=new T.Vector3(hs(seed,i,1)-.5,hs(seed,i,2)-.5,hs(seed,i,3)-.5).normalize();F.push([v,.62+.26*hs(seed,i,4)])}const p=new T.Vector3();for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i).normalize();for(const [v,h] of F){const q=p.dot(v)-h;if(q>0)p.addScaledVector(v,-q*.9)}const o=seed*7.3,a=n3(p.x*1.6+o,p.y*1.6,p.z*1.6),b=n3(p.x*4+o,p.y*5.5,p.z*4),c=Math.abs(2*n3(p.x*2.7+o,p.y*3.6+9,p.z*2.7)-1),e=n3(p.x*10+o,p.y*13,p.z*10);p.multiplyScalar(.80+.34*a+.15*b-.16*Math.pow(1-c,5)+.045*e);P.setXYZ(i,p.x,p.y,p.z)}g.deleteAttribute('uv');g.deleteAttribute('normal');const m=mergeVertices(g,1e-3);m.computeVertexNormals();return m}
 export const archTool=(w,h,d)=>{const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-w/2);s.absarc(0,h-w/2,w/2,0,Math.PI,false);s.lineTo(-w/2,0);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:12});g.translate(0,0,-d/2);return g};
 // ---------------------------------------------------------------- merging: hundreds of small props become a handful of draw calls, split by sector so culling still works
 export function merge(g,keep){

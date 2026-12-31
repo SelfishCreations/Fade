@@ -3,24 +3,32 @@ import * as T from 'three';
 // ---------------------------------------------------------------- scans: colour is stored as a ratio to its own average, so any scan can take any tint
 export const S={concrete:0,slab:1,grit:2,moss:3,sandstone:4,brick:5,planks:6,metal:7,plaster:8,earth:9,cloth:10,blocks:11};
 const N=12,arr=(d,s,n,srgb)=>{const t=new T.DataArrayTexture(d,s,s,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
-export const txU={uTxC:{value:arr(new Uint8Array([170,170,170,255]),1,1,1)},uTxN:{value:arr(new Uint8Array([128,128,190,255]),1,1)}};
+export const txU={uTxC:{value:arr(new Uint8Array([170,170,170,255]),1,1,1)},uTxN:{value:arr(new Uint8Array([128,128,190,255]),1,1)},uQd:{value:1}};
 const strip=async(u,s)=>{const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d',{willReadFrequently:true}),o=new Uint8Array(s*s*4*N),h=i.naturalHeight/N;for(let k=0;k<N;k++){x.drawImage(i,0,k*h,i.naturalWidth,h,0,0,s,s);o.set(x.getImageData(0,0,s,s).data,k*s*s*4)}return o};
 let sz=0;
 // loads behind the game; until then every surface uses its plain colour
-export async function loadSurf(q){const s=q>0?512:256;if(s<=sz)return;sz=s;try{const [a,b]=await Promise.all([strip('surf.webp',s),strip('surfn.webp',s)]);for(const [k,d,c] of [['uTxC',a,1],['uTxN',b,0]]){const o=txU[k].value;txU[k].value=arr(d,s,N,c);o.dispose()}return true}catch(e){sz=0;console.warn('surf',e)}}
+export async function loadSurf(q){txU.uQd.value=q>1?1:q>0?.7:0;const s=q>0?512:256;if(s<=sz)return;sz=s;try{const [a,b]=await Promise.all([strip('surf.webp',s),strip('surfn.webp',s)]);for(const [k,d,c] of [['uTxC',a,1],['uTxN',b,0]]){const o=txU[k].value;txU[k].value=arr(d,s,N,c);o.dispose()}return true}catch(e){sz=0;console.warn('surf',e)}}
 export const TXG=`
-uniform highp sampler2DArray uTxC,uTxN;
+uniform highp sampler2DArray uTxC,uTxN;uniform float uQd;
 vec3 txC(float l,vec2 u){return texture(uTxC,vec3(u,l)).rgb*2.5;}
 vec3 txN(float l,vec2 u){vec3 n=texture(uTxN,vec3(u,l)).rgb;return vec3(n.xy*2.-1.,n.z);}
 // one scan laid down twice at odd angles and mixed by noise, so the repeat never shows
-void scan(float l,vec2 p,float s,out vec3 c,out vec3 n){vec2 u=p/s,v=mat2(.8,-.6,.6,.8)*p/(s*1.37)+.37;float k=smoothstep(.35,.65,vn(vec3(p*.55/s,l*3.1)));c=mix(txC(l,u),txC(l,v),k);vec3 b=txN(l,v);b.xy=mat2(.8,.6,-.6,.8)*b.xy;n=mix(txN(l,u),b,k);}
+void scan(float l,vec2 p,float s,out vec3 c,out vec3 n){vec2 u=p/s,v=mat2(.8,-.6,.6,.8)*p/(s*1.37)+.37;float k=smoothstep(.35,.65,vn(vec3(p*.55/s,l*3.1)));c=mix(txC(l,u),txC(l,v),k);vec3 b=txN(l,v);b.xy=mat2(.8,.6,-.6,.8)*b.xy;n=mix(txN(l,u),b,k);
+ // up close the same scan is read again five times finer, so grain keeps resolving instead of going soft
+ if(uQd>.5){float fw=max(length(fwidth(p)),1e-5)/s,fk=smoothstep(.006,.0012,fw);vec2 gx=dFdx(v)*5.3,gy=dFdy(v)*5.3;if(fk>.02){vec3 dc=textureGrad(uTxC,vec3(v*5.3+.21,l),gx,gy).rgb*2.5;c*=mix(vec3(1.),.35+.65*dc,fk*.75);if(uQd>.9){vec3 dn=textureGrad(uTxN,vec3(v*5.3+.21,l),gx,gy).rgb;dn.xy=dn.xy*2.-1.;n.xy+=dn.xy*.6*fk;}}}
+ // hollows hold shade and dirt, high spots are rubbed pale
+ float h=dot(c,vec3(.133));c*=.80+.34*smoothstep(.12,.46,h);}
 // splatting: the taller of two surfaces wins, so grit sits in the low spots instead of cross-fading
 float splat(float a,float b,float t){float x=a+1.-t*2.,y=b+t*2.-1.,m=max(x,y)-.22;x=max(x-m,0.);y=max(y-m,0.);return y/(x+y+1e-4);}
 float hgt(vec3 c){return dot(c,vec3(.133));}
+// three surfaces at once: weights in t, tallest wins with a narrow blend, w comes back as how much of each
+vec3 splat3(vec3 h,vec3 t){vec3 x=h*1.1+t*1.6;float m=max(x.x,max(x.y,x.z))-.2;x=max(x-m,0.)*step(.002,t);return x/(x.x+x.y+x.z+1e-4);}
 void tri(float l,vec3 p,vec3 N,float s,out vec3 c,out vec3 g,out float r){vec3 w=pow(abs(N),vec3(5.));w/=w.x+w.y+w.z;p/=s;c=vec3(0.);g=vec3(0.);r=0.;vec3 n;
  if(w.x>.04){c+=w.x*txC(l,p.zy);n=txN(l,p.zy);g+=w.x*vec3(0.,n.y,n.x);r+=w.x*n.z;}
  if(w.y>.04){c+=w.y*txC(l,p.xz);n=txN(l,p.xz);g+=w.y*vec3(n.x,0.,-n.y);r+=w.y*n.z;}
- if(w.z>.04){c+=w.z*txC(l,p.xy);n=txN(l,p.xy);g+=w.z*vec3(n.x,n.y,0.);r+=w.z*n.z;}}
+ if(w.z>.04){c+=w.z*txC(l,p.xy);n=txN(l,p.xy);g+=w.z*vec3(n.x,n.y,0.);r+=w.z*n.z;}
+ if(uQd>.5){vec2 q=w.y>.5?p.xz:w.x>.5?p.zy:p.xy;float fk=smoothstep(.006,.0012,max(length(fwidth(p)),1e-5));vec2 gx=dFdx(q)*5.3,gy=dFdy(q)*5.3;if(fk>.02){vec3 dc=textureGrad(uTxC,vec3(q*5.3+.21,l),gx,gy).rgb*2.5,dn=uQd>.9?txN(l,q*5.3+.21):vec3(0.);c*=mix(vec3(1.),.35+.65*dc,fk*.75);g+=(w.y>.5?vec3(dn.x,0.,-dn.y):w.x>.5?vec3(0.,dn.y,dn.x):vec3(dn.x,dn.y,0.))*.6*fk;}}
+ float h=dot(c,vec3(.133));c*=.80+.34*smoothstep(.12,.46,h);}
 `;
 export const NW='normal=normalize(normal+(viewMatrix*vec4(gN,0.)).xyz);';
 // ---------------------------------------------------------------- wetness map: sweat, rain and footprints land here and dry out
@@ -60,7 +68,17 @@ gl_FragColor.rgb=gl_FragColor.rgb*ext+(fogColor*(.72+.5*ray)+uAtC.rgb*min(mie,3.
  const u={uAtD:{value:air.dir},uAtC:{value:air.col}};Object.assign(T.UniformsLib.fog,u);for(const k in T.ShaderLib)if(T.ShaderLib[k].uniforms.fogColor)Object.assign(T.ShaderLib[k].uniforms,{uAtD:{value:air.dir},uAtC:{value:air.col}})}
 // real sky light: one scattering event through a thin shell of air and haze
 export const SCAT=`
-vec3 scat(vec3 d,vec3 s){float mu=dot(d,s),y=max(d.y,0.)+.012,sy=max(s.y,.012);float am=1./(y+.15*pow(93.885-degrees(acos(min(y,1.))),-1.253)),as=1./(sy+.15*pow(93.885-degrees(acos(sy)),-1.253));
+vec2 airDen(float h){return exp(-max(h,0.)/vec2(8.,1.25));}
+// how much air lies between a point at height h and space, toward a direction with height c (Chapman fit)
+float airM(float h,float c,float H){float x=(6371.+h)/H,k=sqrt(1.5708*x);return c>=0.?k/((k-1.)*c+1.):2.*k*exp(min(x-x*sqrt(max(0.,1.-c*c)),30.))-k/(1.-(k-1.)*c);}
+vec3 scat(vec3 d,vec3 s){d.y=max(d.y,.004);d=normalize(d);vec3 bR=vec3(5.8e-3,13.5e-3,33.1e-3),bO=vec3(.65e-3,1.88e-3,.085e-3);float bM=5.5e-3;float mu=dot(d,s);
+ float L=min(110./d.y,420.);vec3 o=vec3(0.),ms=vec3(0.);vec2 od=vec2(0.);float t0=0.;for(int i=0;i<9;i++){float u=(float(i)+1.)/9.,t1=L*u*u,t=mix(t0,t1,.5),dt=t1-t0;t0=t1;float r=sqrt(6371.*6371.+t*t+2.*6371.*t*d.y),h=r-6371.;vec2 D=airDen(h);od+=D*dt*.5;float cs=(6371.*s.y+t*mu)/r;
+  vec2 m=vec2(airM(h,cs,8.)*8.*D.x,airM(h,cs,1.25)*1.25*D.y);vec3 T=exp(-min((bR+bO)*(m.x+od.x)+bM*1.1*(m.y+od.y),vec3(40.)));vec3 sR=bR*D.x*dt;float sM=bM*D.y*dt;
+  float g=.78,pm=.1194*(1.-g*g)*(1.+mu*mu)/((2.+g*g)*pow(max(1.+g*g-2.*g*mu,1e-3),1.5));o+=T*(sR*.0597*(1.+mu*mu)+sM*pm);
+  // light that has already bounced once fills the shadow side with soft blue
+  ms+=exp(-(bR*od.x+bM*od.y))*(sR+sM*.9)*.0796*exp(-(bR+bO)*airM(h,max(cs,.02),8.)*8.*D.x*.35)*.32;od+=D*dt*.5;}
+ return (o+ms)*19.;}
+vec3 scatOld(vec3 d,vec3 s){float mu=dot(d,s),y=max(d.y,0.)+.012,sy=max(s.y,.012);float am=1./(y+.15*pow(93.885-degrees(acos(min(y,1.))),-1.253)),as=1./(sy+.15*pow(93.885-degrees(acos(sy)),-1.253));
  vec3 bR=vec3(.058,.135,.331),bM=vec3(.05,.046,.042);vec3 tau=(bR+bM)*am;vec3 Ts=exp(-(bR+bM)*as*.42);float mie=.0597*pow(max(1.6084-1.56*mu,.012),-1.5)*1.2;
  return Ts*(bR*am*.0597*(1.+mu*mu)+bM*am*mie)*(1.-exp(-tau))/tau*22.;}
 `;
