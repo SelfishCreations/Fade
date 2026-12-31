@@ -59,10 +59,10 @@ function geo(P,N,t,ix,L=[]){const g=new T.BufferGeometry(),vi=B[t+'.vi'];g.setAt
 
 
 const col=c=>new T.Color(c),quad=[];
-export const ACC={hair:['bald','buzz','twists','locs','afro','cornrows','mohawk','curls','ponytail','wild','long','bushy','freeform','bantu','taper','bigcurls'],beard:['none','stubble','goatee','full','jawline'],tat:['none','tribal','geometric','smoke'],top:['none','tank','rash','bra','tee'],hands:['wraps','gloves','mma','bare'],ankles:['none','wraps','shins'],style:['muay','kick','box']};
+export const ACC={hair:['bald','buzz','twists','locs','afro','cornrows','mohawk','curls','ponytail','wild','long','bushy','freeform','bantu','taper','bigcurls','shortlocs'],beard:['none','stubble','goatee','full','jawline','chin'],tat:['none','tribal','geometric','smoke'],top:['none','tank','rash','bra','tee'],hands:['wraps','gloves','mma','bare'],ankles:['none','wraps','shins'],style:['muay','kick','box']};
 function bake(rd,g,c,J,j,size){
  const fem=c.g=='f'?1:0,H=c.hair||{},st=H.style||'twists';
- const hs={bald:[0,.001,0],buzz:[0,.14,.85],twists:[.05,.34,1],locs:[0,.12,1],afro:[0,.2,1],cornrows:[0,.1,.75],mohawk:[.12,.4,.6],curls:[.04,.32,1],ponytail:[0,.03,1],wild:[0,.16,1],long:[0,.12,1],bushy:[0,.2,1],freeform:[0,.13,1],bantu:[0,.05,1],taper:[0,.07,1],bigcurls:[0,.05,1]}[st];
+ const hs={bald:[0,.001,0],buzz:[0,.14,.85],twists:[.05,.34,1],locs:[0,.12,1],afro:[0,.2,1],cornrows:[0,.1,.75],mohawk:[.12,.4,.6],curls:[.04,.32,1],ponytail:[0,.03,1],wild:[0,.16,1],long:[0,.12,1],bushy:[0,.2,1],freeform:[0,.13,1],bantu:[0,.05,1],taper:[0,.07,1],bigcurls:[0,.05,1],shortlocs:[0,.05,1]}[st];
  const fade=H.fade??1;const v=n=>({value:n}),ab=i=>{const a=j(i).clone();a.x=Math.abs(a.x);return a};
  const u={uMode:v(0),uTone:v(c.tone),uSkin:v(toneColor(c.tone)),uHair:v(col(H.root||H.color||'#0d0a09')),uBrow:v(c.browT??1),uBeard:v(ACC.beard.indexOf(c.beard||'none')),uHairLo:v(hs[0]*fade),uHairHi:v(hs[1]*fade+.002),uHairDen:v(hs[2]),uFem:v(fem),uScar:v(c.scar||0),uSlit:v(c.slit?1:0),
  uAnk:v(c.ankles=='none'||!c.ankles?0:1),uAnkC:v(col(c.ankC||'#e8e4da')),uAnkC2:v(col(c.ankC2||c.ankC||'#e8e4da')),uHand:v(c.hands=='wraps'?1:c.hands=='mma'?2:0),uHandC:v(col(c.handC||'#f0c02a')),uHandC2:v(col(c.handC2||c.handC||'#f0c02a')),uKnee:v(c.knee?1:0),uKneeC:v(col(c.kneeC||'#15171b')),
@@ -245,6 +245,13 @@ export class Body{
     for(let i=0;i<=seg;i++){const t=i/seg;x.crossVectors(v,Math.abs(v.y)>.9?V(1,0,0):V(0,1,0)).normalize();y.crossVectors(v,x);const c=cr*Math.min(1,t*4);pts.push(p.clone().addScaledVector(x,Math.cos(ph+t*tn)*c).addScaledVector(y,Math.sin(ph+t*tn)*c));
      v.y-=grav*(.35+t*(bang?1.5:1));v.normalize();p.addScaledVector(v,len/seg);const d=p.clone().sub(cen);d.z*=.86;d.y*=.9;const mr=HT*(bang?.53:.56)+cr;if(d.length()<mr&&t>.1)p.addScaledVector(p.clone().sub(cen).normalize(),mr-d.length())}
     G.tube(pts,t=>r*(t>.93?.5:1),3,hc,hairM,5,.02,(t,k)=>.36+.7*t+.26*Math.sin(t*tn+k*6.28))}}
+  // short locs: thick and even, parted off centre, hanging to about the jaw. The ears peek out and a few fall over the forehead
+  if(st=='shortlocs'){const cen=V(hj.x,hj.y+HT*.5,hj.z-HT*.02),px=.1;for(const e of spaced(320,.0074*s,e=>e.h>-.01)){const q=e.p.clone().sub(cen).divideScalar(HT),front=q.z>.3&&Math.abs(q.x)<.34,sd=q.x>px?1:-1,fall=front&&R()<.42;if(front&&!fall&&e.h<.05)continue;
+    const n=e.p.clone().sub(cen).normalize(),v=n.clone().multiplyScalar(.55);const pt=ss(-.3,.15,q.z);v.x+=sd*(.75*(1-Math.min(1,Math.abs(q.x)*2))+.12)*(fall?.45:1)*pt+(R()-.5)*.5;v.z+=fall?.45:q.z>0?-.55:-.1;v.y+=.28*Math.max(0,q.y);v.normalize();
+    const drop=.45+Math.max(-.3,q.y),len=(fall?.075+.035*R():(.075+.11*L)+.13*drop*(.7+.3*L))*(fall?1:.8+.36*R())*s,seg=11,r=(.0056+.0016*R())*s,ph=R()*6.3,p=e.p.clone().addScaledVector(e.n,-.003*s),pts=[];
+    for(let i=0;i<=seg;i++){const t=i/seg;pts.push(p.clone().add(V(Math.sin(ph+t*9)*.006*s*t,0,Math.cos(ph*1.7+t*8)*.006*s*t)));v.y-=.34;v.x=v.x*.9-(q.z<0&&t>.45?(p.x-hj.x)/s*.9:0);v.z*=.9;v.normalize();p.addScaledVector(v,len/seg);const d=p.clone().sub(cen);d.x*=1.12;d.z*=.86;d.y*=.86;const mr=HT*(.53+.05*Math.min(1,t*2)*(.4+.6*((ph*7)%1)))+r;if(d.length()<mr&&t>.05)p.addScaledVector(p.clone().sub(cen).normalize(),mr-d.length());
+     /* under the ear they hang beside the neck, never across the cheek */if(!fall&&p.y<cen.y-HT*.1&&p.z>cen.z+HT*.06)p.z+=(cen.z+HT*.06-p.z)*.35}
+    G.tube(pts,t=>r*(t>.92?.55:1)*(.9+.1*Math.sin(t*30+ph)+.06*Math.sin(t*53+ph*2)),5,hc,[.86,0,1],5,.045,(t,k)=>.55+.5*t+.28*Math.sin(t*36+k*6.28+ph))}}
   if(st=='curls')for(const e of spaced(300,.0078*s,e=>e.h>.0&&e.y>.3+.33*(H.fade??1)))strand(e,(.03+.03*L)*s,.0042*s,16,.1,1.1,7,4,.006);
   if(st=='wild')for(const e of spaced(330,.0076*s,e=>e.h>.01))strand(e,(.06+.13*L)*(.55+R()*.9)*s,.0036*s,5,.13,1.5,8,4,.03);
   if(st=='mohawk')for(const e of spaced(130,.0075*s,e=>Math.abs(e.p.x-hj.x)<.02*s&&e.h>.05))strand(e,(.035+.05*L)*(.85+R()*.3)*s,.005*s,5,-.02,.3,5,5,.01);

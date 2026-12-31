@@ -120,6 +120,14 @@ export const MOVES={
   [.36,1,{hip:[.03,-.09,.18],hr:[-.95,.05,0],ch:[-.28,.12,-.1],lh:[.37,.07,.31],le:[.48,.16,-.99],rh:[-.07,.04,.17],lf:[.1,0,.3],lr:[.5,-1.0],la:0,rf:[-.15,.02,-.2],ra:.2,aim:1,lt:.7}],
   [.45,0,{hip:[.02,-.1,.17],hr:[-1.06,.06,.02],ch:[-.36,.14,-.08],lh:[.24,.05,.35],le:[.45,.1,-.96],lr:[.55,-1.1],ra:0,rf:[-.15,0,-.18],aim:.3}],
   [.62,0,{hip:[.02,-.16,.08],hr:[-.82,.08,0],ch:[-.2,.2,0],lh:[.2,-.02,.24],le:[.6,-.7,-.5],lr:[.15,-.5],aim:0}]]}),
+ // ta-TA: a quick left just to say hello, then the right hand comes all the way round behind it
+ twopiece:m({n:'Eastwood Eliminator',limb:'rh',at:'head',sp:1,fl:1,su:.4,ac:.08,rc:.52,dmg:26,rng:1.24,lunge:.26,st:0,stun:.8,push:.75,kd:1,k:[
+  [.07,0,{hip:[.02,-.12,.02],hr:[-.66,.06,0],ch:[-.1,.16,.02],lh:[.1,.02,.24],rh:[-.09,.02,.17],aim:0}],
+  [.15,0,{hip:[.04,-.1,.1],hr:[-.86,.04,0],ch:[-.42,.12,-.03],lh:[.01,.07,.6],le:[.6,-.5,-.1],rh:[-.1,.03,.13],re:[-.8,-.9,-.2],lf:[.11,0,.26],lt:1.1}],
+  [.25,0,{hip:[-.05,-.2,.06],hr:[-1.0,.1,0],ch:[-.5,.24,-.14],lh:[.12,.02,.26],le:[.6,-1,.1],rh:[-.3,-.06,-.04],re:[-1,-.15,-.55],lt:.2,rt:.2,rr:[.4,-.5]}],
+  [.4,1,{hip:[.02,-.1,.12],hr:[.12,.06,0],ch:[.46,.16,-.08],hd:[0,.04,0],lh:[.11,.04,.17],rh:[.0,.08,.62],re:[-.75,-.25,-.1],lf:[.11,0,.3],rf:[-.13,.02,-.12],rr:[1,-.1],aim:1,rt:1.4}],
+  [.5,0,{hip:[.04,-.13,.12],hr:[.24,.1,0],ch:[.56,.22,-.05],rh:[.1,-.02,.5],re:[-.75,-.4,-.05],aim:.4,rt:1.3}],
+  [.68,0,{hip:[.02,-.15,.08],hr:[-.25,.06,0],ch:[.1,.18,0],rh:[-.1,-.04,.24],re:[-.7,-.9,-.1],rr:[.4,-.4],aim:0,rt:.3}]]}),
  // a leaping elbow that comes straight down: sink, spring off both feet with the arm cocked overhead, drop the point of the elbow, land heavy
  destroyer:m({n:'The Destroyer',limb:'re',at:'head',sp:1,fl:1,su:.44,ac:.09,rc:.56,dmg:27,rng:1.12,lunge:.34,st:0,stun:.8,push:.4,kd:1,k:[
   [.15,0,{hip:[0,-.27,.0],hr:[-.62,.16,0],ch:[-.22,.36,.04],hd:[0,-.16,0],lh:[.15,-.1,.24],le:[.7,-.9,-.2],rh:[-.22,-.3,.02],re:[-.8,-.3,-.8],lf:[.11,0,.16],rf:[-.15,0,-.2],la:0,ra:0,rr:[.6,-.6],aim:0}],
@@ -144,7 +152,7 @@ const sig=(id,src,n,q,o)=>{const s=MOVES[src];MOVES[id]={...s,n,sp:1,kd:1,st:0,s
 sig('haymaker','overhand','Haymaker',1.45,{lunge:.5,rng:1.2,push:.8});sig('liver','bodyhook','Liver Crusher',1.6,{lunge:.44,rng:1.06,push:.35});sig('money','hook','Money MoveMeant',1.7,{lunge:.46,rng:1.08,push:.7});sig('cyclone','revround','Cyclone Kick',1.08,{lunge:.36,rng:1.32,push:.9});
 sig('typhoon','head','Taipei Typhoon',1.35,{lunge:.42,rng:1.34,push:.9});sig('bigd','overhand','The Big D Drop',1.3,{lunge:.55,rng:1.22,push:.9});sig('fifth','flyknee','Fifth Gear',.86,{lunge:.95,rng:1.5,rc:.46,push:.9});sig('rotation','upper','Heavy Rotation',1.4,{lunge:.5,rng:1.1,push:.6});sig('eazy','backfist','Eazy Does It',1.05,{lunge:.42,rng:1.25,push:.9});sig('bankroll','cross','Bankroll Breaker',1.55,{lunge:.6,rng:1.3,push:.9});sig('letter','elbow','Letter of the Law',1.45,{lunge:.62,rng:1.15,push:.8});sig('locamotion','front','Loca Motion',1.3,{lunge:.5,rng:1.36,push:1});sig('ransom','bodyhook','King\'s Ransom',1.5,{lunge:.56,rng:1.14,push:.5});
 sig('cashout','superman','Cash Out',1.2,{lunge:.85,rng:1.5,push:.9});sig('doublex','spin','Double X',1.12,{lunge:.5,rng:1.4,push:1});sig('brushfire','knee','Brushfire',1.35,{lunge:.72,rng:1.2,push:.8});sig('sweep','low','Savoy Sweep',1.5,{lunge:.5,rng:1.3,push:.35});sig('flow','body','Flow State',1.3,{lunge:.5,rng:1.36,push:.8});
-export const SIGS=['flyknee','spin','blackout','haymaker','liver','money','cyclone','typhoon','bigd','fifth','rotation','eazy','bankroll','letter','locamotion','ransom','cashout','doublex','brushfire','sweep','flow','roo','taper','deuces','menace','destroyer','superman'];
+export const SIGS=['flyknee','spin','blackout','haymaker','liver','money','cyclone','typhoon','bigd','fifth','rotation','eazy','bankroll','letter','locamotion','ransom','cashout','doublex','brushfire','sweep','flow','roo','taper','deuces','menace','destroyer','twopiece','superman'];
 for(const k in MOVES){const v=MOVES[k];v.id=k;v.dur=v.su+v.ac+v.rc;v.K=v.k.map(([t,e,o])=>[t,e,{...o,_:mk(o)},mask(o)]);
  // a round kick that lands stops on the target, wrapped round the far side, and comes back the way it went in. Only a miss swings on through
  if(v.sh){const c=v.k.findIndex(q=>q[0]>=v.su-.005),K=v.k,hit=K[c][2],R=v.dur-v.su,back=(j,q,o)=>[v.su+R*q,0,{...K[j][2],aim:0,...o}],kk=[...K.slice(0,c+1),[v.su+Math.min(.1,R*.24),0,{...hit}],back(c-1,.46,{hip:K[c][2].hip,ra:1}),...(c>2?[back(c-2,.68,{ra:1})]:[]),[v.su+R*.86,0,{...K[K.length-1][2]}]];
