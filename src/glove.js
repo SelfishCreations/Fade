@@ -4,10 +4,11 @@ const len=Math.hypot,smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return
 const ell=(x,y,z,cx,cy,cz,a,b,c)=>{const X=x-cx,Y=y-cy,Z=z-cz,k0=len(X/a,Y/b,Z/c),k1=len(X/a/a,Y/b/b,Z/c/c);return k0*(k0-1)/(k1||1e-9)};
 const cap=(x,y,z,a,b,r0,r1)=>{const p0=x-a[0],p1=y-a[1],p2=z-a[2],q0=b[0]-a[0],q1=b[1]-a[1],q2=b[2]-a[2],h=Math.max(0,Math.min(1,(p0*q0+p1*q1+p2*q2)/(q0*q0+q1*q1+q2*q2)));return len(p0-q0*h,p1-q1*h,p2-q2*h)-(r0+(r1-r0)*h)};
 // the three padded parts
-const back=(x,y,z)=>smin(ell(x,y,z,0,.076,-.013,.0585,.090,.036),ell(x,y,z,-.001,.018,-.002,.0475,.052,.036),.03);
-const roll=(x,y,z)=>{let d=smin(ell(x,y,z,-.001,.120,.016,.0565,.043,.046),ell(x,y,z,-.003,.094,.047,.0525,.034,.031),.03);
+// the back runs into a full, round front: a wide ball of padding over the knuckles, never a point
+const back=(x,y,z)=>smin(smin(ell(x,y,z,0,.066,-.012,.0575,.078,.036),ell(x,y,z,0,.099,-.003,.0625,.0575,.0455),.035),ell(x,y,z,-.001,.018,-.002,.0475,.052,.036),.03);
+const roll=(x,y,z)=>{let d=smin(ell(x,y,z,0,.106,.018,.0605,.0505,.049),ell(x,y,z,-.002,.090,.045,.0545,.036,.033),.03);
  // gathers: folds that fan out from the opening at each end of the roll and along the lip
- const a=Math.atan2(y-.088,z-.012),e=ss(.024,.050,Math.abs(x));d+=(.0021*e+.0007*ss(.05,.07,z)*(1-e))*Math.cos(a*23+x*60)*ss(-1.1,-.4,a)*ss(2.6,1.9,a);return d};
+ const a=Math.atan2(y-.088,z-.012),e=ss(.024,.050,Math.abs(x));d+=(.0021*e+.0007*ss(.05,.07,z)*(1-e))*Math.cos(a*23+x*60)*ss(-1.1,-.4,a)*ss(1.75,1.0,a);return d};
 const thumb=(x,y,z)=>smin(cap(x,y,z,[.040,.004,.010],[.0575,.052,.026],.0195,.0225),cap(x,y,z,[.0575,.052,.026],[.0475,.099,.046],.0225,.0185),.016);
 const CR=y=>[.0455+.05*Math.max(0,-.06-y)-.0015*ss(-.03,-.008,y),.0395+.045*Math.max(0,-.06-y)];
 const Y0=-.104,Y1=-.010,S0=-.088,S1=-.021;
@@ -16,14 +17,14 @@ const cuff=(x,y,z)=>{const [a,b]=CR(y),k=len(x/a,z/b),r=(k-1)*Math.min(a,b),q=Ma
  const an=Math.atan2(z,x),gap=velcro(an),sr=r-.0042,sq=Math.max(S0-y,y-S1,0);let s=len(Math.max(sr,0),sq)-.0024;s=Math.max(s,(gap-.5)*.006);d=smin(d,s,.0022);
  const ir=r+.0045,iy=y+.026;return Math.max(d,-(len(Math.max(ir,0),Math.max(iy,0))+Math.min(Math.max(ir,iy),0)))};
 const velcro=a=>ss(2.36,2.42,a)*ss(2.86,2.80,a);
-export function sdf(x,y,z){let d=back(x,y,z);d=smin(d,roll(x,y,z),.009);d=smin(d,thumb(x,y,z),.006);
+export function sdf(x,y,z){let d=back(x,y,z);d=smin(d,roll(x,y,z),.009+.034*ss(.098,.132,y));d=smin(d,thumb(x,y,z),.006);
  // vent slit in the heel of the palm
  if(z>0&&y<.06){const v=len(Math.max(Math.abs(x+.002)-.0012,0),Math.max(y-.034,-.004-y,0));d+=.0026*ss(.006,.001,v)}
  // pinched waist where hand meets cuff
  d=smin(d,cuff(x,y,z),.005);d+=.0022*ss(.006,.001,Math.abs(y+.0085));return d}
 const zone=(x,y,z)=>y<-.0085&&y>S0-.001&&y<S1+.001&&velcro(Math.atan2(z,x))>.5?2:0;
 // how far a point is inside the second colour (positive) or outside it (negative), so the shader can draw the seam as a clean line
-function panel(x,y,z){const f=[z-seamZ(y),Math.min(.090-y,.050-z),Math.min(z-.031,.042-x)],d=[back(x,y,z),roll(x,y,z),thumb(x,y,z)];let F=-9;for(let p=0;p<3;p++)F=Math.max(F,Math.min(f[p],(Math.min(d[(p+1)%3],d[(p+2)%3])-d[p])*.7+.0007));return Math.max(F,(-.0085-y)*1.5)}
+function panel(x,y,z){const f=[Math.min(z-seamZ(y),.086-y),Math.min(.090-y,.050-z),Math.min(z-.031,.042-x)],d=[back(x,y,z),roll(x,y,z),thumb(x,y,z)];let F=-9;for(let p=0;p<3;p++)F=Math.max(F,Math.min(f[p],(Math.min(d[(p+1)%3],d[(p+2)%3])-d[p])*.7+.0007));return Math.max(F,(-.0085-y)*1.5)}
 const seamZ=y=>.008+.05*Math.max(0,.02-y);
 const memo={};
 export function gloveMesh(h){if(memo[h])return memo[h];const lo=[-.078,-.116,-.062],hi=[.094,.176,.092],n=lo.map((l,i)=>Math.ceil((hi[i]-l)/h)+1),id=(i,j,k)=>i+n[0]*(j+n[1]*k),val=new Float32Array(n[0]*n[1]*n[2]),K=4,far=h*K*1.35+.004;
