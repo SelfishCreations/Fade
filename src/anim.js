@@ -54,24 +54,24 @@ export const MOVES={
   [.52,0,{hr:[-.2,.02,0],ch:[-.05,.14,0],hip:[.03,-.06,0],lr:[.12,.15],rf:[-.24,.13,-.12],ra:.85,rk:[-.4,.2,1],rr:[.3,-.7],rt:.1}]]}),
  body:m({n:'Body Kick',limb:'rf',at:'body',arc:1,sh:[.2,.1],fl:1,su:.29,ac:.07,rc:.4,dmg:12,rng:1.22,lunge:.1,st:11,stun:.42,push:.4,k:[
   [.07,0,{hr:[-.76,.05,-.03],ch:[-.02,.16,.03],hip:[.04,-.1,.05],lr:[.1,.25],rf:[-.17,.0,-.26],ra:0,rr:[.9,-.55],rk:[-.6,.1,1],rh:[-0.1,0.04,0.2],re:[-.7,-1,-.1],lh:[.1,.08,.27],aim:0}],
-  [.145,0,{hr:[-.15,-.06,.14],ch:[-.22,.13,-.03],hip:[.08,-.03,.05],lr:[.38,.65],rf:[-.42,.42,-.16],ra:1,rk:[-.25,.4,.9],rh:[-0.2,-0.1,0.13]}],
-  [.22,0,{hr:[.5,-.2,.3],ch:[-.36,.1,-.14],hip:[.1,-.01,.04],lr:[.52,1.05],rf:[-.5,.7,.14],rk:[.4,.7,.55],rh:[-0.3,-0.26,0.04],re:[-.75,-1,-.25],lh:[.06,.09,.2],aim:.05,rt:.85}],
-  [.29,1,{hr:[1.08,-.37,.46],ch:[-.02,.08,-.25],hip:[.11,.0,.03],lr:[.58,1.42],rf:[.02,1.02,.78],rk:[.95,.3,.05],rh:[-0.3,-0.3,0.04],re:[-.75,-1,-.25],aim:1,rt:.95}],
-  [.365,0,{hr:[1.36,-.3,.4],ch:[.1,.1,-.2],hip:[.1,.0,.03],lr:[.56,1.62],rf:[.36,.94,.58],ra:1,rk:[.85,.35,.3],rh:[-0.3,-0.3,0.04],aim:0,rt:.9}],
-  [.46,0,{hr:[.95,-.18,.22],ch:[.06,.12,-.08],hip:[.09,-.02,.02],lr:[.45,1.2],rf:[.1,.72,.44],rk:[.5,.5,.7],rh:[-0.28,-0.18,0]}],
+  [.145,0,{hr:[-.1,.02,-.1],ch:[-.22,.14,-.03],hip:[.08,-.03,.05],lr:[.38,.65],rf:[-.42,.42,-.16],ra:1,rk:[-.25,.4,.9],rh:[-0.2,-0.1,0.13]}],
+  [.22,0,{hr:[.55,.0,-.28],ch:[-.32,.12,-.08],hip:[.1,-.01,.04],lr:[.52,1.05],rf:[-.5,.7,.14],rk:[.4,.7,.55],rh:[-0.3,-0.26,0.04],re:[-.75,-1,-.25],lh:[.06,.09,.2],aim:.05,rt:.85}],
+  [.29,1,{hr:[1.12,.03,-.5],ch:[-.06,.1,-.12],hip:[.11,.0,.03],lr:[.58,1.42],rf:[.02,1.02,.78],rk:[.95,.3,.05],rh:[-.36,-.56,-.02],re:[-.4,-.4,-1],aim:1,rt:.95}],
+  [.365,0,{hr:[1.36,.04,-.46],ch:[.06,.1,-.1],hip:[.1,.0,.03],lr:[.56,1.62],rf:[.36,.94,.58],ra:1,rk:[.85,.35,.3],rh:[-.36,-.56,-.02],aim:0,rt:.9}],
+  [.46,0,{hr:[.92,.03,-.24],ch:[.04,.12,-.05],hip:[.09,-.02,.02],lr:[.45,1.2],rf:[.1,.72,.44],rk:[.5,.5,.7],rh:[-0.28,-0.18,0]}],
   [.57,0,{hr:[.22,-.05,.06],ch:[.0,.13,.0],hip:[.06,-.04,.02],lr:[.26,.62],rf:[-.18,.44,.16],ra:1,rk:[-.05,.5,1],rh:[-0.13,-0.02,0.14],re:[-.8,-.9,-.1],rt:.4}],
   [.67,0,{hr:[-.3,.03,.0],ch:[-.06,.13,.0],hip:[.03,-.07,.0],lr:[.08,.08],rf:[-.21,.1,-.16],ra:.8,rk:[-.65,.2,1],rr:[.5,-.7],rt:.15}]]}),
  head:m({n:'Head Kick',limb:'rf',at:'head',arc:1,sh:[.17,.12],fl:1,su:.36,ac:.07,rc:.47,dmg:17,rng:1.18,lunge:.14,st:15,stun:.52,push:.42,k:[
   // sink and load onto the front leg, back heel lifts
   [.09,0,{hr:[-.78,.06,-.04],ch:[-.02,.18,.04],hip:[.05,-.11,.05],lr:[.12,.25],rf:[-.17,.0,-.26],ra:0,rr:[.95,-.55],rk:[-.6,.1,1],rh:[-0.1,0.05,0.2],re:[-.7,-1,-.1],lh:[.1,.08,.27],aim:0}],
   // knee drives up and out with the heel tucked behind it
-  [.18,0,{hr:[-.2,-.1,.2],ch:[-.24,.14,-.04],hip:[.09,-.03,.05],lr:[.42,.7],rf:[-.4,.5,-.2],ra:1,rk:[-.25,.5,.85],rh:[-0.2,-0.08,0.14]}],
+  [.18,0,{hr:[-.1,.02,-.16],ch:[-.24,.16,-.04],hip:[.09,-.03,.05],lr:[.42,.7],rf:[-.4,.5,-.2],ra:1,rk:[-.25,.5,.85],rh:[-0.2,-0.08,0.14]}],
   // hips turn over before the shin comes round
-  [.27,0,{hr:[.52,-.36,.5],ch:[-.42,.08,-.2],hip:[.12,.01,.02],lr:[.62,1.2],rf:[-.52,.96,.12],rk:[.5,.85,.35],rh:[-0.3,-0.26,0.04],re:[-.75,-1,-.25],lh:[.05,.1,.2],aim:.05,rt:.85}],
-  [.36,1,{hr:[1.2,-.72,.8],ch:[-.1,.02,-.36],hip:[.13,.035,-.02],lr:[.7,1.65],rf:[.02,1.55,.7],rk:[.95,.15,-.15],rh:[-0.3,-0.3,0.04],re:[-.75,-1,-.25],aim:1,rt:.95}],
-  [.44,0,{hr:[1.52,-.62,.7],ch:[.08,.06,-.3],hip:[.12,.02,-.02],lr:[.68,1.9],rf:[.4,1.4,.46],ra:1,rk:[.9,.2,.15],rh:[-0.3,-0.3,0.04],aim:0,rt:.9}],
+  [.27,0,{hr:[.62,.0,-.46],ch:[-.34,.12,-.1],hip:[.12,.01,.02],lr:[.62,1.2],rf:[-.52,.96,.12],rk:[.5,.85,.35],rh:[-.36,-.46,.02],re:[-.5,-.6,-1],lh:[.05,.1,.2],aim:.05,rt:.85}],
+  [.36,1,{hr:[1.22,.04,-.8],ch:[-.12,.1,-.16],hip:[.13,.035,-.02],lr:[.7,1.65],rf:[.02,1.55,.7],rk:[.95,.15,-.15],rh:[-.38,-.6,-.02],re:[-.4,-.4,-1],aim:1,rt:.95}],
+  [.44,0,{hr:[1.5,.06,-.74],ch:[.04,.1,-.14],hip:[.12,.02,-.02],lr:[.68,1.9],rf:[.4,1.4,.46],ra:1,rk:[.9,.2,.15],rh:[-.38,-.6,-.02],aim:0,rt:.9}],
   // shin folds back in and the leg unwinds the way it came
-  [.55,0,{hr:[1.12,-.34,.42],ch:[.06,.12,-.12],hip:[.1,.0,.0],lr:[.55,1.5],rf:[.16,.98,.42],rk:[.65,.5,.55],rh:[-0.3,-0.2,0]}],
+  [.55,0,{hr:[1.08,.04,-.42],ch:[.04,.12,-.08],hip:[.1,.0,.0],lr:[.55,1.5],rf:[.16,.98,.42],rk:[.65,.5,.55],rh:[-.33,-.36,.02]}],
   [.67,0,{hr:[.34,-.1,.12],ch:[.0,.14,.0],hip:[.07,-.03,.02],lr:[.34,.8],rf:[-.16,.6,.2],ra:1,rk:[-.05,.6,.95],rh:[-0.14,-0.02,0.14],re:[-.8,-.9,-.1],rt:.4}],
   [.79,0,{hr:[-.26,.03,.0],ch:[-.06,.14,.02],hip:[.03,-.07,.0],lr:[.1,.12],rf:[-.22,.12,-.16],ra:.85,rk:[-.65,.2,1],rr:[.55,-.7],rt:.15}]]}),
  teep:m({n:'Teep',limb:'lf',at:'body',su:.2,ac:.08,rc:.28,dmg:6,rng:1.32,lunge:.1,st:6,stun:.3,push:.75,heel:1,k:[[.1,2,{lf:[.06,.75,.28],la:1,lk:[.1,1,.6],hr:[-.45,-.12,0],ch:[-.05,.15,0],hip:[-.04,.0,-.05]}],[.2,1,{lf:[.02,.98,.95],la:1,lk:[.1,1,.3],hr:[-.5,-.42,0],ch:[-.05,.1,0],hip:[-.04,.01,.08],rr:[.3,-1],rh:[-.09,.04,.18],lh:[.14,-.12,.2],aim:1,lt:-.35}],[.28,0,{lf:[.02,.98,.95],la:1,lk:[.1,1,.3],hr:[-.5,-.42,0],ch:[-.05,.1,0],hip:[-.04,.01,.1],rr:[.3,-1],rh:[-.09,.04,.18],lh:[.14,-.12,.2],aim:1,lt:-.35}]]}),
@@ -221,11 +221,11 @@ MOVES.deuces={...MOVES.backfist,n:'Double Deuce',limb:'re',sp:1,kd:1,rng:.98,lun
 // question-mark kick: comes up the middle like a front kick, then the hip turns over and it lands high
 {const h=MOVES.head,sh=(i,d)=>{const [t,e,p]=h.k[i];return [+(t+d).toFixed(3),e,p]};MOVES.eclipse={...h,n:'Total Eclipse',sp:1,kd:1,st:0,stun:.8,dmg:26,su:.5,ac:.09,rc:.56,rng:1.32,lunge:.42,push:.8,k:[sh(0,.02),
  [.26,0,{hr:[.05,-.22,.06],ch:[-.12,.2,-.02],hip:[.07,-.01,.06],lr:[.4,.35],rf:[-.08,.78,.36],ra:1,rk:[-.05,1,.55],rh:[-.2,-.12,.12],lh:[.1,.04,.24]}],
- [.4,0,{hr:[.6,-.42,.5],ch:[-.38,.08,-.2],hip:[.12,.01,.02],lr:[.62,1.2],rf:[-.4,1.12,.18],rk:[.5,.85,.35],rh:[-.3,-.26,.04],aim:.05,rt:.85}],
+ [.4,0,{hr:[.66,.0,-.46],ch:[-.32,.12,-.1],hip:[.12,.01,.02],lr:[.62,1.2],rf:[-.4,1.12,.18],rk:[.5,.85,.35],rh:[-.3,-.26,.04],aim:.05,rt:.85}],
  sh(3,.14),sh(4,.14),sh(5,.15),sh(6,.16),sh(7,.17)]}}
 // the same leg twice: a quick one low to drop the guard, folds back without landing, and goes upstairs
 {const h=MOVES.head,l=MOVES.low,at=(m,i,t,e=0,x={})=>[t,e,{...m.k[i][2],...x}];MOVES.bakbak={...h,n:'BAK to BAK',sp:1,kd:1,st:0,stun:.8,dmg:26,su:.62,ac:.09,rc:.56,rng:1.34,lunge:.44,push:.8,k:[at(l,0,.07),at(l,1,.15),at(l,2,.23,0,{aim:0}),
- [.36,0,{hr:[.3,-.12,.2],ch:[-.24,.14,-.06],hip:[.09,-.05,.05],lr:[.45,.9],rf:[-.38,.52,-.1],ra:1,rk:[-.15,.5,.9],rh:[-.2,-.1,.14],re:[-.7,-1,-.15],lh:[.1,.06,.24],aim:0,rt:.6}],
+ [.36,0,{hr:[.3,.02,-.2],ch:[-.24,.14,-.05],hip:[.09,-.05,.05],lr:[.45,.9],rf:[-.38,.52,-.1],ra:1,rk:[-.15,.5,.9],rh:[-.2,-.1,.14],re:[-.7,-1,-.15],lh:[.1,.06,.24],aim:0,rt:.6}],
  at(h,2,.5),at(h,3,.62,1),at(h,4,.7),at(h,5,.82),at(h,6,.95),at(h,7,1.08)]}}
 // signature versions: longer wind-up, bigger step in, knockdown power
 const sig=(id,src,n,q,o)=>{const s=MOVES[src];MOVES[id]={...s,n,sp:1,kd:1,st:0,stun:.8,dmg:25,su:s.su*q,rc:s.rc*1.25,ac:s.ac+.02,k:s.k.map(([t,e,p])=>[t*q,e,p]),...o}};
@@ -364,6 +364,6 @@ export class Rig{
   this.init=true;this.b.track(W[0]);const one=V(1,1,1);for(let i=0;i<28;i++)this.b.bones[i].matrixWorld.compose(W[i],R[i],one);
   // secondary motion for hair, cords and shorts
   const hv=W[5].clone().sub(this.hp||W[5]).divideScalar(Math.max(dt,.001));this.hp=W[5].clone();if(hv.length()>15)hv.set(0,0,0);this.sw.lerp(hv.multiplyScalar(-.012),1-Math.exp(-9*dt));this.b.u.uSway.value.copy(this.sw);this.b.legCaps?.(W);this.b.beltTick?.(this);this.b.sleeve?.update(dt,W,R)}
- point(n){const W=this.wp,R=this.wq,J=this.b.J,s=this.s;switch(n){case'skull':return V(0,.115,.0).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'shl':case'shr':{const a=n=='shl'?8:14;return W[a].clone().add(V(0,.11*s,0))}case'head':return V(0,.075,.075).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'chin':return V(0,-.005,.085).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'body':return V(0,-.01,.12).multiplyScalar(s).applyQuaternion(R[2]).add(W[2]);case'leg':return W[18].clone().lerp(W[20],.8);case'lh':return J[28].clone().sub(J[11]).applyQuaternion(R[11]).add(W[11]);case'rh':return J[32].clone().sub(J[17]).applyQuaternion(R[17]).add(W[17]);case'lf':return W[22].clone();case'rf':return W[27].clone().lerp(W[26],.4);case're':return W[15].clone();case'le':return W[9].clone();case'rk':return W[25].clone();case'lk':return W[20].clone();case'rb':return V(0,-.07,-.15).multiplyScalar(s).applyQuaternion(R[0]).add(W[0])}return W[3].clone()}
+ point(n){const W=this.wp,R=this.wq,J=this.b.J,s=this.s;switch(n){case'skull':return V(0,.115,.0).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'shl':case'shr':{const a=n=='shl'?8:14;return W[a].clone().add(V(0,.16*s,0))}case'head':return V(0,.075,.075).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'chin':return V(0,-.005,.085).multiplyScalar(s).applyQuaternion(R[5]).add(W[5]);case'body':return V(0,-.01,.12).multiplyScalar(s).applyQuaternion(R[2]).add(W[2]);case'leg':return W[18].clone().lerp(W[20],.8);case'lh':return J[28].clone().sub(J[11]).applyQuaternion(R[11]).add(W[11]);case'rh':return J[32].clone().sub(J[17]).applyQuaternion(R[17]).add(W[17]);case'lf':return W[22].clone();case'rf':return W[27].clone().lerp(W[26],.4);case're':return W[15].clone();case'le':return W[9].clone();case'rk':return W[25].clone();case'lk':return W[20].clone();case'rb':return V(0,-.07,-.15).multiplyScalar(s).applyQuaternion(R[0]).add(W[0])}return W[3].clone()}
 }
 export {mk,N};
