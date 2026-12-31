@@ -142,3 +142,5 @@ class Radio{constructor(){this.el=new Audio();this.tracks=[...(/claude/.test(loc
 export const radio=new Radio();
 export const hasCtx=()=>!!C;
 let tapN;export const audioTap=()=>({C,out:tapN}),CBn=()=>Object.keys(CB).length;
+
+export const ctxA=()=>C;
