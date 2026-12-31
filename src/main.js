@@ -266,3 +266,5 @@ async function fresh(){if(!/^https?:$/.test(location.protocol)||/claude/.test(lo
 setTimeout(fresh,4000);setInterval(fresh,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 // ------------------------------------------------------------------ online
 boot().catch(e=>{console.error(e);$('#bt').textContent='This browser could not start the 3D engine. Try the latest Chrome or Safari.'});
+
+window.__hand='fist-3'; // bump when body2.bin changes, so open games notice and reload

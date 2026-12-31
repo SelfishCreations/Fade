@@ -65,11 +65,14 @@ await pair('waist',await tgt('torso/torso-vshape-decr'),await tgt('torso/torso-v
   const hinge=nrm(cr(dir,pal)),bend=(p,c,t)=>rot(p,c,hinge,t); // a positive angle closes the hand
   const jt=(f,k)=>k<4?P(`finger${f}-${k}.${s}`):mean(A,jtail(`finger${f}-3.${s}`));
   // fingers: take the natural spread out first so they lie side by side, then roll each one shut round its own knuckles
-  const FG={};for(let f=2;f<=5;f++){const b=jt(f,1),v=sub(jt(f,4),b),sp=Math.atan2(dot(v,across),dot(v,dir)),lean=[0,0,-3,0,3,5][f]*D2,un=p=>{const q=rot(p,b,pal,sp-lean),r=rot(p,b,pal,-(sp-lean)),g=x=>Math.abs(Math.atan2(dot(sub(x,b),across),dot(sub(x,b),dir))-lean);return[q,r,g]};
-   const [q0,r0,g0]=un(jt(f,4)),dirn=g0(q0)<g0(r0)?1:-1,S1=p=>rot(p,b,pal,dirn*(sp-lean)),b2=S1(jt(f,2)),b3=S1(jt(f,3)),ang=[[78,98,66],[82,100,64],[85,104,64],[87,107,66]][f-2].map(x=>x*D2);
+  const FG={};for(let f=2;f<=5;f++){const b=jt(f,1),v=sub(jt(f,4),b),sp=Math.atan2(dot(v,across),dot(v,dir)),lean=0,un=p=>{const q=rot(p,b,pal,sp-lean),r=rot(p,b,pal,-(sp-lean)),g=x=>Math.abs(Math.atan2(dot(sub(x,b),across),dot(sub(x,b),dir))-lean);return[q,r,g]};
+   const [q0,r0,g0]=un(jt(f,4)),dirn=g0(q0)<g0(r0)?1:-1,S1=p=>rot(p,b,pal,dirn*(sp-lean)),b2=S1(jt(f,2)),b3=S1(jt(f,3)),ang=[[78,98,66],[82,102,68],[85,108,74],[86,114,84]][f-2].map(x=>x*D2);
    // allow for how far each joint is already bent at rest
    const d1=nrm(sub(b2,b)),d2=nrm(sub(b3,b2)),d3=nrm(sub(S1(jt(f,4)),b3)),fl=d=>Math.atan2(dot(d,pal),dot(d,dir)),t1=ang[0]-fl(d1),t2=ang[1]-(fl(d2)-fl(d1)),t3=ang[2]-(fl(d3)-fl(d2));
-   const K1=p=>bend(S1(p),b,t1),K2=p=>bend(bend(S1(p),b2,t2),b,t1),K3=p=>bend(bend(bend(S1(p),b3,t3),b2,t2),b,t1);FG[f]={K:[K1,K2,K3],pip:K2(jt(f,2)),dip:K3(jt(f,3)),tip:K3(jt(f,4))}}
+   // every bone lies in one flat plane, and the outer fingers fold in toward the base of the thumb, so no tip shows past the edge of the fist
+   const lat=d=>Math.atan2(dot(d,across),dot(d,dir)),sgn=dot(sub(rot(jt(f,4),b,pal,.1),jt(f,4)),across)>0?1:-1,l1=lat(d1),l2=lat(d2)-l1,l3=lat(d3)-lat(d2),flat2=p=>rot(p,b2,pal,-l2*sgn),flat3=p=>rot(p,b3,pal,-l3*sgn);
+   const tilt=[0,0,-4,2,13,25][f]*D2,h2=(()=>{const a=rot(hinge,[0,0,0],pal,tilt),g=h=>dot(rot(pal,[0,0,0],h,t2),across);const c=rot(hinge,[0,0,0],pal,-tilt);return(g(a)>g(c))==(tilt>0)?a:c})();
+   const K1=p=>bend(S1(p),b,t1),B2=p=>bend(rot(flat2(p),b2,h2,t2),b,t1),K2=p=>B2(S1(p)),K3=p=>B2(rot(flat3(S1(p)),b3,h2,t3));FG[f]={K:[K1,K2,K3],pip:K2(jt(f,2)),dip:K3(jt(f,3)),tip:K3(jt(f,4))}}
   // thumb: lies across the middle bones of the index and middle fingers, pad down
   const T1=jt(1,1),T2=jt(1,2),T3=jt(1,3),T4=jt(1,4),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),off=(p,x)=>p.map((v,i)=>v+pal[i]*x);
   const gT=off(mix(FG[3].pip,FG[3].dip,.55),.165),gJ=off(mix(FG[2].pip,FG[2].dip,.6),.185),td=nrm(sub(T4,T1)),tf=nrm(cr(td,pal));
