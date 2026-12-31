@@ -4,7 +4,7 @@ import {NOISE} from './glsl.js';
 export const TONES=['#f0c6a8','#dba47c','#c08153','#94603d','#6f4730','#4b3022','#34231c'].map(c=>new T.Color(c));
 export const toneColor=t=>{const x=Math.min(.9999,Math.max(0,t))*(TONES.length-1),i=x|0;return TONES[i].clone().lerp(TONES[i+1],x-i)};
 export const BAKE_F=`precision highp float;varying vec3 vP,vN;varying vec2 vU;varying float vHead;
-uniform float uMode,uTone,uBrow,uBeard,uHairLo,uHairHi,uHairDen,uFem,uScar,uSlit,uAnk,uHand,uKnee,uTatA,uTatL,uTatC,uTatB,uLine;uniform vec3 uSkin,uHair,uAnkC,uAnkC2,uHandC,uHandC2,uKneeC;
+uniform float uMode,uTone,uBrow,uBeard,uHairLo,uHairHi,uHairDen,uFem,uGlam,uShK,uGloss,uScar,uSlit,uAnk,uHand,uKnee,uTatA,uTatL,uTatC,uTatB,uLine;uniform vec3 uLipC,uShC,uSkin,uHair,uAnkC,uAnkC2,uHandC,uHandC2,uKneeC;
 varying float vFin;uniform vec3 jE,jW,jK,jKn,jA,jT,jS,jH;uniform float hS,uHT;uniform vec3 jHd;
 ${NOISE}
 float band(float t,float n,float w){float f=fract(t*n);return sst(0.,.12,f)*sst(w+.12,w,f);}
@@ -38,18 +38,24 @@ void main(){vec3 p=vP,ap=vec3(abs(p.x),p.yz);float dv=abs(vU.y-.4833),u=vU.x;flo
  if(face>.5){
   float ey=length(vec2((u-.8395)/.0085,(dv-.034)/.0145));col=mix(col,col*vec3(.72,.62,.62),sst(1.9,.8,ey)*.55);col=mix(col,col*.35,sst(.95,.6,ey)*.6);
   float lash=sst(.0016,.0006,abs(length(vec2((u-.8388)/.0048,(dv-.0335)/.0105))-1.)*.0045)*step(u,.8395);col=mix(col,vec3(.012),lash*.85);
+  // makeup, laid out on the real lid: shadow up to the brow, liner along the lash line with a flick, colour high on the cheek
+  if(uGlam>.5){float t=(dv-.025)/.0195,tc=clamp(t,0.,1.),ed=mix(.840,.838,tc)-.0062*pow(sin(3.1416*tc),.8),eb=mix(.840,.838,tc)+.0032*sin(3.1416*tc);
+   float sh=sst(-.2,.1,t)*sst(1.62,1.1,t)*sst(.8235,.8285,u-.0010*t)*sst(ed+.0012,ed+.0002,u);col=mix(col,mix(uShC,uShC*.35,sst(.0052,.0008,abs(u-ed))*(.45+.55*tc)),sh*uShK);
+   float un=sst(.0,.2,t)*sst(1.15,.95,t)*sst(.0030,.0006,abs(u-eb-.0006));col=mix(col,uShC*.3,un*uShK*.6);
+   float wd=mix(.0009,.0021,tc),ln=sst(wd+.0006,wd-.0002,abs(u-ed+wd*.5))*sst(.0,.12,t)*sst(1.06,1.,t);vec2 a0=vec2(.8376,.0440),b0=vec2(.8335,.0522),d0=vec2(u,dv)-a0,l0=b0-a0;float tt=clamp(dot(d0,l0)/dot(l0,l0),0.,1.);ln=max(ln,sst(.0014*(1.-tt)+.0004,.0007*(1.-tt),length((d0-l0*tt)*vec2(1.,.6))));
+   col=mix(col,vec3(.009,.007,.008),ln*.96);col=mix(col,col*vec3(1.14,.78,.76),bell(u,.864,.011)*bell(dv,.06,.017)*.28);}
   col=mix(col,col*vec3(1.12,.86,.82),(bell(u,.872,.02)*bell(dv,.045,.028)+bell(u,.868,.012)*bell(dv,.0,.012))*.45);
   float lx=dv/.0232,mc=.909;float up=.0082*sqrt(max(0.,1.-lx*lx))*(1.-.22*bell(dv,0.,.0035)+.1*bell(dv,.006,.004)),lo=.0088*sqrt(max(0.,1.-lx*lx));
   float lp=u<mc?sst(up+.0012,up-.0006,mc-u):sst(lo+.0012,lo-.0008,u-mc);lp*=step(lx,1.);
-  vec3 lc=mix(col*vec3(1.05,.62,.58),vec3(.55,.2,.18),.18+.12*(1.-uTone))*mix(1.,.72,step(u,mc)*(.3+uTone*.7));lc=mix(lc,vec3(.5,.07,.08),uFem*.35);
-  col=mix(col,lc,lp*.8);ro=mix(ro,.34,lp);h-=lp*pow(abs(sin(dv*2600.+vn(p*300.)*2.)),3.)*.7;col=mix(col,vec3(.03,.008,.008),sst(.0012,.0,abs(u-mc))*step(lx,.97)*.8);
+  vec3 lc=mix(col*vec3(1.05,.62,.58),vec3(.55,.2,.18),.18+.12*(1.-uTone))*mix(1.,.72,step(u,mc)*(.3+uTone*.7));lc=mix(lc,vec3(.5,.07,.08),uFem*.35);if(uGlam>.5){float l1=min(1.,dv/.0205),ut=.8958+.0009*bell(dv,0.,.0022)+.0122*pow(l1,3.),lb=.9240-.0125*pow(l1,4.5);lp=sst(ut-.0002,ut+.0007,u)*sst(lb+.0004,lb-.0009,u)*sst(.0212,.0200,dv);lc=uLipC*(u<.908?.78:1.)*(.94+.12*bell(dv,.004,.006))*(1.-.45*sst(.0012,.0,u-ut)*step(u,.908)-.35*sst(.0014,.0,lb-u)*step(.908,u));}
+  col=mix(col,lc,lp*mix(.8,.93,uGlam));ro=mix(ro,mix(.34,mix(.46,.10,uGloss),uGlam),lp);h-=lp*pow(abs(sin(dv*2600.+vn(p*300.)*2.)),3.)*.7;col=mix(col,vec3(.03,.008,.008),sst(.0012,.0,abs(u-mc))*step(lx,.97)*.8);
   float ns=length(vec2((u-.8775)/.0035,(dv-.0085)/.004));col=mix(col,vec3(.02,.008,.006),sst(1.1,.5,ns)*.85);
   float po=pow(vn(p*820.),3.)*(bell(dv,.0,.05));h-=po*1.3;
   // brows
-  float bt=(dv-.0125)/.041,bu=.8235-.0032*sin(clamp(bt,0.,1.)*2.6)+.0062*bt*bt*bt,bw=mix(.0052,.0022,clamp(bt,0.,1.))*uBrow;
+  float bt=(dv-.0125)/.041,bu=.8235-.0032*sin(clamp(bt,0.,1.)*2.6)+.0062*bt*bt*bt,bw=mix(.0052,.0022,clamp(bt,0.,1.))*uBrow;if(uGlam>.5){float b1=clamp(bt,0.,1.);bu=.8242-.0060*sin(pow(b1,1.25)*2.55)+.0050*b1*b1*b1;bw=mix(.0040,.0012,b1*b1)*uBrow;}
   float hr=vn(vec3(u*1500.+dv*900.,dv*330.,3.));float br=sst(bw,bw*.35,abs(u-bu)+hr*.0016)*sst(-.04,.05,bt)*sst(1.02,.92,bt);
   if(uSlit>.5&&vU.y>.4833)br*=1.-sst(.0016,.0009,abs(dv-.043));
-  col=mix(col,uHair*.35,br*(.8+.2*hr));h+=br*hr*2.2;
+  col=mix(col,mix(uHair*.35,vec3(.024,.014,.010),uGlam),br*(.8+.2*hr));h+=br*hr*2.2;
   // scars
   if(uScar>.5&&vU.y<.4833){float sc=sst(.0011,.0003,abs((dv-.052)-(u-.862)*.55))*sst(.846,.849,u)*sst(.885,.88,u);col=mix(col,col*vec3(1.35,1.05,1.)+.05,sc*.8);h-=sc*2.5;}
   if(uScar>1.5&&vU.y>.4833){float sc=sst(.0012,.0003,abs((u-.80)-(dv-.02)*.5))*sst(.012,.015,dv)*sst(.05,.045,dv);col=mix(col,col*vec3(1.3,1.05,1.)+.04,sc*.8);h-=sc*2.;}
