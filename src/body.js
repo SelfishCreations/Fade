@@ -122,6 +122,8 @@ export class Body{
  set(c){this.dispose();this.lm=[];this.cfg=c;const P=this.P=shape(c),N=this.N=normals(P,B['body.vi'],B['body.ix']);const s=c.ht/1.8;
   const j=i=>V(P[(NV+i)*3],P[(NV+i)*3+1],P[(NV+i)*3+2]);this.J=Array.from({length:NJ},(_,i)=>j(i));const J=this.J;
   // how wide and deep the body is at each height, so hanging arms rest beside it and not inside it
+  // the rib cage as rows of ovals in the chest's own frame, so arms can lie across it and never go inside
+  {const y0=J[2].y-J[3].y,y1=J[7].y-J[3].y+.01*s,n=10,G=this.chest={y0,h:(y1-y0)/n,n,w:new Float32Array(n+1),f:new Float32Array(n+1),b:new Float32Array(n+1)};for(let i=0;i<13380;i++){let a=0;for(let k=0;k<4;k++){const b=B.sj[i*4+k];if(b>=1&&b<=4)a+=B.sw[i*4+k]/255}if(a<.75)continue;const x=Math.abs(P[i*3]-J[3].x),q=(P[i*3+1]-J[3].y-y0)/G.h,z=P[i*3+2]-J[3].z;if(q<-.5||q>n+.5)continue;for(const r of [Math.floor(q),Math.ceil(q)])if(r>=0&&r<=n){if(x>G.w[r])G.w[r]=x;if(x<.13*s){if(z>G.f[r])G.f[r]=z;if(z<G.b[r])G.b[r]=z}}}}
   {const y0=J[18].y-.34*s,y1=J[7].y-.12*s,n=14,G=this.girth={y0:y0-J[0].y,h:(y1-y0)/n,n,w:new Float32Array(n+1),f:new Float32Array(n+1),b:new Float32Array(n+1)};for(let i=0;i<13380;i++){let a=0;for(let k=0;k<4;k++){const j=B.sj[i*4+k];if(j>5&&j<18)a+=B.sw[i*4+k]}if(a>60)continue;const q=(P[i*3+1]-y0)/(y1-y0)*n;if(q<-.5||q>n+.5)continue;const r=Math.round(q);G.w[r]=Math.max(G.w[r],Math.abs(P[i*3]));G.f[r]=Math.max(G.f[r],P[i*3+2]-J[0].z);G.b[r]=Math.min(G.b[r],P[i*3+2]-J[0].z)}}
   this.skel=new T.Skeleton(this.bones,J.slice(0,28).map(p=>new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z)));this.skel.calculateInverses=()=>{};
   this.bones.forEach((b,i)=>b.matrixWorld.makeTranslation(J[i].x,J[i].y,J[i].z));
