@@ -16,6 +16,8 @@ export const BELTS={
  sky:{n:'Skyline Title',how:'Finish Skyline in Career',m:SILVER,m2:GOLD,en:'#0b1d3c',st:'#0f2850',pp:'#cfd5dc',out:'octo',field:'plain',em:'skyline',t1:'SKYLINE',t2:'CHAMPION',edge:'stones',side:'octo'},
  fade:{n:'Undisputed Fade World Title',how:'Finish The Fade in Career',m:GOLD,m2:SILVER,en:'#09090c',st:'#101012',pp:'#d9a83a',out:'octo',big:1.1,field:'plain',em:'fade',t1:'WORLD',t2:'UNDISPUTED CHAMPION',edge:'stones',side:'octo'},
  story:{n:'Underground Title',how:'Win a main fight in Story',m:COPPER,m2:GUN,en:'#120d0a',st:'#2a1a12',pp:'#8a4a24',out:'hex',field:'brick',em:'flame',t1:'UNDERGROUND',t2:'CHAMPION',edge:'studs',side:'bolt'},
+ duo:{n:'Double Door Titles',how:'Finish the Co-op Career ladder',m:SILVER,m2:RED,en:'#101319',st:'#1b2430',pp:'#c9ced6',out:'octo',field:'grid',em:'fists',t1:'TWO AS ONE',t2:'TAG CHAMPIONS',edge:'stones',side:'octo'},
+ corners:{n:'Two Corners Title',how:'Finish the Co-op Story',m:GOLD,m2:COPPER,en:'#0c2a52',st:'#15335f',pp:'#d9a83a',out:'step',field:'brick',em:'fists',t1:'TWO CORNERS',t2:'ONE BELT',edge:'studs',side:'star'},
  gym:{n:'Iron Gym Title',how:'Finish every Training drill',m:GUN,m2:GOLD,en:'#0d1a14',st:'#e9e7e1',pp:'#1a1b1e',out:'step',field:'grain',em:'iron',t1:'',t2:'IRON CHAMPION',edge:'line',side:'square'}};
 export const SHOW=[['waist','On the waist'],['raise','Raised'],['chest','Across the chest'],['shoulder','Over the shoulder']];
 // ---------------------------------------------------------------- plate outlines: radius at each angle, as [half width, half height] multiples

@@ -8,7 +8,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),rn=Math.random;
 // The clouds are marched into a small sky map a slice at a time, then faded between finished maps, so phones pay for a sliver per frame.
 export const FL={value:0};
 export class Clouds{
- constructor(rd,q,o){this.rd=rd;this.q=q;const [w,h,st]=[[256,96,12],[448,160,16],[704,240,22]][q];this.w=w;this.h=h;this.N=q?14:1;this.rt=[0,1,2].map(()=>{const r=new T.WebGLRenderTarget(w,h,{depthBuffer:false,type:T.UnsignedByteType});r.texture.wrapS=T.RepeatWrapping;return r});this.i=0;this.k=0;this.t=rn()*50;
+ constructor(rd,q,o,still){this.rd=rd;this.q=q;const [w,h,st]=[[256,96,12],[448,160,16],[704,240,22]][q];this.w=w;this.h=h;this.N=q&&!still?14:1;this.rt=[0,1,2].map(()=>{const r=new T.WebGLRenderTarget(w,h,{depthBuffer:false,type:T.UnsignedByteType});r.texture.wrapS=T.RepeatWrapping;return r});this.i=0;this.k=0;this.t=rn()*50;
   this.u={tA:{value:null},tB:{value:null},mx:{value:0},uFl:FL};
   this.m=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uT:{value:0},cov:{value:o.cov??.5},sun:{value:V(...(o.sun||[-.35,.35,-1])).normalize()},cS:{value:new T.Color(o.lit||'#8fa3c4')},cD:{value:new T.Color(o.dark||'#0b111c')}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
    fragmentShader:NOISE+`varying vec2 u;uniform float uT,cov;uniform vec3 sun,cS,cD;
