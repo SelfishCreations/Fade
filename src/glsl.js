@@ -1,4 +1,4 @@
-export const NOISE=`
+export const NOISEP=`
 float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
@@ -7,6 +7,11 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a
 float sst(float a,float b,float x){return smoothstep(a,b,x);}
 float bell(float x,float c,float w){float d=(x-c)/w;return exp(-d*d);}
 `;
+// The same noise, looked up instead of worked out: every lattice value lives in one small volume texture, so a call costs one read instead of eight hashes.
+export const NOISE='uniform highp sampler3D uN3;\n'+NOISEP.replace(/float vn\(vec3 p\)\{[\s\S]*?\n(?=float fbm)/,'float vn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(uN3,(i+f+.5)*.015625,0.).r;}\n');
+export function noiseUnit(rd){const gl=rd.getContext(),n=64,d=new Uint8Array(n*n*n),fr=x=>x-Math.floor(x);let k=0;for(let z=0;z<n;z++)for(let y=0;y<n;y++)for(let x=0;x<n;x++){let a=fr(x*.1031),b=fr(y*.1030),c=fr(z*.0973);const t=a*(b+33.33)+b*(a+33.33)+c*(c+33.33);a+=t;b+=t;c+=t;d[k++]=Math.min(255,fr((a+b)*c)*255+.5)}
+ const U=gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)-1,t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+U);gl.bindTexture(gl.TEXTURE_3D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,n,n,n,0,gl.RED,gl.UNSIGNED_BYTE,d);for(const [q,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT],[gl.TEXTURE_WRAP_R,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_3D,q,v);gl.activeTexture(gl.TEXTURE0);
+ /* it stays on the last unit for good; each program is pointed at it the first time it runs */const seen=new WeakSet(),use=gl.useProgram.bind(gl);gl.useProgram=P=>{use(P);if(P&&!seen.has(P)){seen.add(P);const l=gl.getUniformLocation(P,'uN3');if(l)gl.uniform1i(l,U)}};rd.resetState()}
 // threads: warp and weft pass over and under each other. k 0 plain, 1 twill (diagonal), 2 satin (long floats). Returns height, which thread is on top, and a per-thread shade
 export const WEAVE=`
 vec3 weave(vec2 q,float k){vec2 i=floor(q);float o=k<.5?mod(i.x+i.y,2.):k<1.5?step(2.,mod(i.x+i.y,4.)):step(.5,mod(i.x*2.+i.y,5.));

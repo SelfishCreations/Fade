@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {NOISE} from './glsl.js';
+import {NOISEP as NOISE} from './glsl.js';
 // ------------------------------------------------ skin baking (GPU, uv space)
 export const TONES=['#f0c6a8','#dba47c','#c08153','#94603d','#6f4730','#4b3022','#34231c'].map(c=>new T.Color(c));
 export const toneColor=t=>{const x=Math.min(.9999,Math.max(0,t))*(TONES.length-1),i=x|0;return TONES[i].clone().lerp(TONES[i+1],x-i)};

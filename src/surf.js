@@ -15,7 +15,7 @@ vec3 txN(float l,vec2 u){vec3 n=texture(uTxN,vec3(u,l)).rgb;return vec3(n.xy*2.-
 // one scan laid down twice at odd angles and mixed by noise, so the repeat never shows
 void scan(float l,vec2 p,float s,out vec3 c,out vec3 n){vec2 u=p/s,v=mat2(.8,-.6,.6,.8)*p/(s*1.37)+.37;float k=smoothstep(.35,.65,vn(vec3(p*.55/s,l*3.1)));c=mix(txC(l,u),txC(l,v),k);vec3 b=txN(l,v);b.xy=mat2(.8,.6,-.6,.8)*b.xy;n=mix(txN(l,u),b,k);
  // up close the same scan is read again five times finer, so grain keeps resolving instead of going soft
- if(uQd>.5){float fw=max(length(fwidth(p)),1e-5)/s,fk=smoothstep(.006,.0012,fw);vec2 gx=dFdx(v)*5.3,gy=dFdy(v)*5.3;if(fk>.02){vec3 dc=textureGrad(uTxC,vec3(v*5.3+.21,l),gx,gy).rgb*2.5;c*=mix(vec3(1.),.35+.65*dc,fk*.75);if(uQd>.9){vec3 dn=textureGrad(uTxN,vec3(v*5.3+.21,l),gx,gy).rgb;dn.xy=dn.xy*2.-1.;n.xy+=dn.xy*.6*fk;}}}
+ if(uQd>.5){float fw=max(length(fwidth(p)),1e-5)/s,fk=smoothstep(.006,.0012,fw);float ld=log2(max(length(dFdx(v)),length(dFdy(v)))*2714.+1e-3);if(fk>.02){vec3 dc=textureLod(uTxC,vec3(v*5.3+.21,l),ld).rgb*2.5;c*=mix(vec3(1.),.35+.65*dc,fk*.75);if(uQd>.9){vec3 dn=textureLod(uTxN,vec3(v*5.3+.21,l),ld).rgb;dn.xy=dn.xy*2.-1.;n.xy+=dn.xy*.6*fk;}}}
  // hollows hold shade and dirt, high spots are rubbed pale
  float h=dot(c,vec3(.133));c*=.80+.34*smoothstep(.12,.46,h);}
 // splatting: the taller of two surfaces wins, so grit sits in the low spots instead of cross-fading
@@ -27,7 +27,7 @@ void tri(float l,vec3 p,vec3 N,float s,out vec3 c,out vec3 g,out float r){vec3 w
  if(w.x>.04){c+=w.x*txC(l,p.zy);n=txN(l,p.zy);g+=w.x*vec3(0.,n.y,n.x);r+=w.x*n.z;}
  if(w.y>.04){c+=w.y*txC(l,p.xz);n=txN(l,p.xz);g+=w.y*vec3(n.x,0.,-n.y);r+=w.y*n.z;}
  if(w.z>.04){c+=w.z*txC(l,p.xy);n=txN(l,p.xy);g+=w.z*vec3(n.x,n.y,0.);r+=w.z*n.z;}
- if(uQd>.5){vec2 q=w.y>.5?p.xz:w.x>.5?p.zy:p.xy;float fk=smoothstep(.006,.0012,max(length(fwidth(p)),1e-5));vec2 gx=dFdx(q)*5.3,gy=dFdy(q)*5.3;if(fk>.02){vec3 dc=textureGrad(uTxC,vec3(q*5.3+.21,l),gx,gy).rgb*2.5,dn=uQd>.9?txN(l,q*5.3+.21):vec3(0.);c*=mix(vec3(1.),.35+.65*dc,fk*.75);g+=(w.y>.5?vec3(dn.x,0.,-dn.y):w.x>.5?vec3(0.,dn.y,dn.x):vec3(dn.x,dn.y,0.))*.6*fk;}}
+ if(uQd>.5){vec2 q=w.y>.5?p.xz:w.x>.5?p.zy:p.xy;float fk=smoothstep(.006,.0012,max(length(fwidth(p)),1e-5));float ld=log2(max(length(dFdx(q)),length(dFdy(q)))*2714.+1e-3);if(fk>.02){vec3 dc=textureLod(uTxC,vec3(q*5.3+.21,l),ld).rgb*2.5,dn=vec3(0.);if(uQd>.9){dn=textureLod(uTxN,vec3(q*5.3+.21,l),ld).rgb;dn.xy=dn.xy*2.-1.;}c*=mix(vec3(1.),.35+.65*dc,fk*.75);g+=(w.y>.5?vec3(dn.x,0.,-dn.y):w.x>.5?vec3(0.,dn.y,dn.x):vec3(dn.x,dn.y,0.))*.6*fk;}}
  float h=dot(c,vec3(.133));c*=.80+.34*smoothstep(.12,.46,h);}
 `;
 export const NW='normal=normalize(normal+(viewMatrix*vec4(gN,0.)).xyz);';
