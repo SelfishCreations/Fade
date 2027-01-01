@@ -137,8 +137,14 @@ const rnd=s=>()=>(s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),((s^s>>
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 // shadow pass material that understands the packed positions
 const DEPTH=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});DEPTH.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position.xyz*'+SQ.toFixed(1)+';')};
-import {gloveMesh,seams,patch as gPatch} from './glove.js';
+import {gloveMesh,seams,patch as gPatch} from './glove.js';import {FG} from './fightglove.js';
 const lbC={};function gloveLabel(a,b){const k=a+b;if(lbC[k])return lbC[k];const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle='#0c0d0f';x.fillRect(0,0,256,160);x.fillStyle=a;x.fillRect(9,9,238,142);x.fillStyle='#0c0d0f';x.fillRect(9,108,238,43);x.save();x.transform(1,0,-.21,1,14,0);x.fillStyle=b;x.font='900 84px "Barlow Condensed",sans-serif';x.textAlign='center';x.fillText('FADE',128,90);x.fillStyle='#efe6d4';x.font='700 30px "Barlow Condensed",sans-serif';x.fillText('FIGHT SERIES',134,139);x.restore();x.strokeStyle=b;x.lineWidth=3;x.setLineDash([9,6]);x.strokeRect(5,5,246,150);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return lbC[k]=t}
+// unpacked once and shared by every fighter
+function unpackGlove(g,l){const c=g._u??=[];if(c[l])return c[l];const [n,m,b]=g.l[l],u=Uint8Array.from(atob(b),e=>e.charCodeAt(0)),q=new Int16Array(u.buffer.slice(0,n*6)),p=new Float32Array(n*3),N=new Float32Array(n*3),s=new Float32Array(n),a=n*6+m*6,i8=new Int8Array(u.buffer,a,n*3);for(let i=0;i<n*3;i++){p[i]=q[i]/32767*.16;N[i]=i8[i]/127}for(let i=0;i<n;i++)s[i]=(u[a+n*3+i]&31)/31;return c[l]={p,n:N,s,ix:[...new Uint16Array(u.buffer.slice(n*6,a))]}}
+// our own lettering: FADE in heavy slanted type cut by speed lines, and an F mark for the strap
+function fightLabel(b){const k='f'+b;if(lbC[k])return lbC[k];const c=document.createElement('canvas');c.width=512;c.height=416;const x=c.getContext('2d');x.fillStyle=b;x.textAlign='center';x.textBaseline='middle';x.save();x.transform(1,0,-.2,1,20,0);x.font='900 196px "Barlow Condensed",sans-serif';x.fillText('FADE',268,112,400);for(const [y,w] of [[62,44],[104,64],[146,36]])x.fillRect(66-w,y,w,11);x.restore();
+ x.save();x.translate(256,312);x.transform(1,0,-.3,1,0,0);x.beginPath();x.rect(-58,-62,150,32);x.rect(-58,-14,112,28);x.rect(-58,-62,38,128);x.fill();for(const [y,w] of [[-52,70],[-6,110],[40,54]])x.fillRect(-78-w,y,w,12);x.restore();
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return lbC[k]=t}
 // under a robe or gladiator panels the shorts lie close to the leg, so they can never come through the layer on top
 const TUCK=`if(uTuck>.5){int o=vRest.x<0.?4:0;vec4 A=uLc[o],B=uLc[o+1];vec3 ab=B.xyz-A.xyz;float t=clamp(dot(transformed-A.xyz,ab)/max(dot(ab,ab),1e-5),0.,1.);vec3 d=transformed-A.xyz-ab*t;float l=length(d),r=mix(A.w,B.w,t)+(uTuck>1.5?.016:.010)*uTop.w,g=smoothstep(uHem.z+.075*uTop.w,uHem.z-.01*uTop.w,vRest.y);/* a robe is open at the front, so the shorts hang naturally there */if(uTuck>1.5)g*=smoothstep(.22,.46,abs(atan(vRest.x,vRest.z)));if(l>r&&A.w>0.)transformed-=d/l*(l-r)*g;}`;
 // side-panel colours, top to bottom
@@ -150,7 +156,7 @@ export class Body{
   this.u={uBruise:{value:0},uSweat:{value:.35},uHideH:{value:0},uBoot:{value:0},uTuck:{value:0},uLc:{value:Array.from({length:8},()=>new T.Vector4())},uSk:{value:.026},uHem:{value:new T.Vector4()},uTop:{value:new T.Vector4()},jW:{value:V()},jWd:{value:V()},uCut:{value:0},uSway:{value:V()},uFlash:{value:new T.Color(0,0,0)},...SW};
   this.set(cfg)}
  dispose(){this.dropBelts();this.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});this.rts?.forEach(r=>r.dispose());this.skel?.boneTexture?.dispose();this.group.clear();this.tex?.dispose();this.ptx?.dispose();this.ptx=null;this.robe=null;this.gearM=null;this.hoodU=null}
- set(c){this.dispose();this.lm=[];this.cfg=c;const P=this.P=shape(c),N=this.N=normals(P,B['body.vi'],B['body.ix']);const s=c.ht/1.8;
+ set(c){/* everyone who boxes wears the fight gloves */if(c.style=='box'&&c.hands=='gloves')c={...c,hands:'fight'};this.dispose();this.lm=[];this.cfg=c;const P=this.P=shape(c),N=this.N=normals(P,B['body.vi'],B['body.ix']);const s=c.ht/1.8;
   const j=i=>V(P[(NV+i)*3],P[(NV+i)*3+1],P[(NV+i)*3+2]);this.J=Array.from({length:NJ},(_,i)=>j(i));const J=this.J;
   // how wide and deep the body is at each height, so hanging arms rest beside it and not inside it
   // the rib cage as rows of ovals in the chest's own frame, so arms can lie across it and never go inside
@@ -162,12 +168,12 @@ export class Body{
   // body
   const g=geo(P,N,'body',null,[B['body.l1'],B['body.l2']]),vi=B['body.vi'],hd=new Float32Array(vi.length);for(let i=0;i<vi.length;i++)for(let k=0;k<4;k++)if(B.sj[vi[i]*4+k]==5)hd[i]+=B.sw[vi[i]*4+k]/255;g.setAttribute('aFin',new T.BufferAttribute(Uint8Array.from(vi,v=>Math.round(FIN[v]*255)),1,true));g.setAttribute('aHead',new T.BufferAttribute(Uint8Array.from(hd,v=>Math.round(v*255)),1,true));
   this.rts=bake(this.rd,g,c,J,j,this.size);
-  const top=c.top||'none',u=this.u,w=J[11],k3=J[28];u.jW.value.set(Math.abs(w.x),w.y,w.z);u.jWd.value.set(Math.abs(k3.x-w.x),k3.y-w.y,k3.z-w.z).normalize();u.uHideH.value=c.hands=='gloves'?1:0;u.uBoot.value=c.ankles=='boots'?.302*s:0;
+  const top=c.top||'none',u=this.u,w=J[11],k3=J[28];u.jW.value.set(Math.abs(w.x),w.y,w.z);u.jWd.value.set(Math.abs(k3.x-w.x),k3.y-w.y,k3.z-w.z).normalize();u.uHideH.value=c.hands=='gloves'?1:c.hands=='fight'?2:0;u.uBoot.value=c.ankles=='boots'?.302*s:0;
   const waist=J[0].y+.074*s,crotch=J[18].y-.075*s,pants=c.shorts=='pants',len=({muay:.1,panel:.1,box:.21,long:.3,brief:.03}[c.shorts||'muay']||.3)*s,hem=pants?J[21].y+.045*s:crotch-len;this.waist=waist;
   u.uSk.value=pants||c.shorts=='brief'?.026:.082;u.uHem.value.set(hem,waist,crotch,J[18].x);u.uTop.value.set(ACC.top.indexOf(top),J[7].y,J[7].x,s);
   this.skin=patch(VIEW.q>1?new T.MeshPhysicalMaterial({map:this.rts[0].texture,bumpMap:this.rts[1].texture,bumpScale:2.6,roughness:1,envMapIntensity:.75,clearcoat:.35,clearcoatRoughness:.32}):new T.MeshStandardMaterial({map:this.rts[0].texture,bumpMap:this.rts[1].texture,bumpScale:2.6,roughness:1,envMapIntensity:.75}),u,{coat:'material.clearcoat*=uSweat*smoothstep(.25,.7,fbm(vRest*vec3(22.,9.,22.)));',
    fh:'uniform float uBruise,uSweat,uHideH,uSk,uBoot;uniform vec4 uHem,uTop;uniform vec3 jW,jWd;\n'+TOPE,
-   color:`{vec3 a=vec3(abs(vRest.x),vRest.yz);if(vRest.y<uBoot)discard;if(uHideH>.5&&dot(a-jW,jWd)>-.03*uTop.w&&a.x>uTop.z&&vRest.y>uHem.z)discard;
+   color:`{vec3 a=vec3(abs(vRest.x),vRest.yz);if(vRest.y<uBoot)discard;if(uHideH>.5&&a.x>uTop.z&&vRest.y>uHem.z){float hh=dot(a-jW,jWd)/uTop.w;if(uHideH<1.5?hh>-.03:hh>-.040&&hh<.008)discard;}
     /* the inner thighs press against the cloth, so there the skin stops just above the hem */float inr=smoothstep(.060,.095,a.x/uTop.w);if(vRest.y>uHem.x+mix(min(uSk,.022),uSk,inr)*uTop.w+.05*inr*uTop.w*exp(-vRest.z*vRest.z/(.0025*uTop.w*uTop.w))&&vRest.y<uHem.y-.012*uTop.w&&a.x<uTop.z*1.55&&a.x<.33*uTop.w)discard;
     if(uTop.x>.5){float s=uTop.w;vec3 b=a/s;float sy=uTop.y/s,sx=uTop.z/s;float e=topE(b,vArm,vRest.z,uTop.x,sy,sx,uHem.y/s-.045,jW/s,jWd);
      if(e>(uTop.x==2.||(uTop.x>3.5&&uTop.x<4.5)?.005:.02)&&vRest.y<uTop.y+.13*s&&(a.x<sx*s*1.02||uTop.x==2.||(uTop.x>3.5&&uTop.x<4.5)))discard;}
@@ -262,6 +268,24 @@ export class Body{
      gWt=sst(.55,1.,uSweat)*sst(.38,.62,fbm(vec3(a.x*6.,a.y*4.,a.z*6.))+.4*sst(.09,.0,a.x)*sst(sy-.3,sy-.05,y)-.05);c*=1.-.4*gWt;
      diffuseColor.rgb=c*(.75+.4*w);if(!gl_FrontFacing)diffuseColor.rgb*=.55;}`,rough:'roughnessFactor*=1.-.35*gWt;roughnessFactor=mix(roughnessFactor,.3,gMt);',metal:'metalnessFactor=gMt;',normal:'normal=bumpH(-vViewPosition,normal,gH,1.);'}))}
  }
+ // open-finger fight gloves, worn by everyone who boxes: sculpted around the closed hand, so the real fingers, thumb and palm show through
+ fightGlove(c,G,{sd,w,x,y,z,bn,fb,hl,fl,s,leather,clothM}){const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},P=this.P,g=FG[c.g=='f'?'f':'m'],k=hl/.1161,M=unpackGlove(g,VIEW.q>1?0:1),c1=col(c.handC||'#15171a'),c2=col(c.handC2||'#f1ede3'),lum=q=>q.r*.3+q.g*.6+q.b*.1,tape=col('#08080a'),d=V(),n=M.p.length/3;
+  // the strap is drawn in or let out to this fighter's own wrist
+  const W=[-.030,-.056].map((Y,h)=>{const e=[9,-9,9,-9];for(let i=0;i<13380;i++){let q=0;for(let b=0;b<4;b++)if(B.sj[i*4+b]==bn||B.sj[i*4+b]==fb)q+=B.sw[i*4+b];if(q<110)continue;d.set(P[i*3],P[i*3+1],P[i*3+2]).sub(w);if(Math.abs(d.dot(y)/k-Y)>.015)continue;const X=d.dot(x)/k,Z=d.dot(z)/k;e[0]=Math.min(e[0],X);e[1]=Math.max(e[1],X);e[2]=Math.min(e[2],Z);e[3]=Math.max(e[3],Z)}const r=g.W[h],f=(a,b)=>{const ca=(e[a]+e[b])/2,cr=(r[a]+r[b])/2,m=Math.max(.85,Math.min(1.5,(e[b]-e[a]+.001)/(r[b]-r[a])));return[cr,ca,m]};return e[1]<e[0]?[[0,0,1],[0,0,1]]:[f(0,1),f(2,3)]});
+  const put=(X,Y,Z,o)=>{const u=ss(.012,-.016,Y);if(u>0){const t=Math.max(0,Math.min(1.2,(-.030-Y)/.026)),q=(v,h)=>{const a=W[0][h],b=W[1][h],A=a[1]+(v-a[0])*a[2],Bq=b[1]+(v-b[0])*b[2];return v+(A+(Bq-A)*t-v)*u};X=q(X,0);Z=q(Z,1)}return(o||V()).copy(w).addScaledVector(x,X*k).addScaledVector(y,Y*k).addScaledVector(z,Z*k)},dir=(a,b,e)=>d.set(0,0,0).addScaledVector(x,a).addScaledVector(y,b).addScaledVector(z,e);
+  const wt=Y=>Math.round(150*ss(-.015,-.075,Y)),bend=(v0,f)=>{for(let i=v0;i<G.b.length;i++){const q=f(i-v0);if(q)G.x[i]=[fb,q]}};
+  const o=new Float32Array(n*3),nn=new Float32Array(n*3);for(let i=0;i<n;i++){put(M.p[i*3],M.p[i*3+1],M.p[i*3+2],d);d.toArray(o,i*3);dir(M.n[i*3],M.n[i*3+1],M.n[i*3+2]).toArray(nn,i*3)}
+  let v0=G.b.length;G.raw(o,M.ix,0,leather,bn,fl,i=>[c1.clone().multiplyScalar(M.s[i]),leather],nn);bend(v0,i=>wt(M.p[i*3+1]));
+  // hook tape beside the strap
+  const sheetTo=(S,f)=>{const [nx,ny,p,q]=S,ix=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;ix.push(a,a+1,b,a+1,b+1,b)}f(p,q,ix,nx,ny)};
+  sheetTo(g.V,(p,q,ix)=>{const a=new Float32Array(p.length*3),b=new Float32Array(p.length*3);p.forEach((e,i)=>{put(...e,d);d.toArray(a,i*3);dir(...q[i]).toArray(b,i*3)});v0=G.b.length;G.raw(a,ix,0,clothM,bn,!fl,()=>[tape,clothM],b);bend(v0,i=>wt(p[i][1]))});
+  // piping, bound edges and thread
+  const pipe=[.42,0,0],thC=q=>c2.clone().lerp(col(lum(c2)>.25?'#15171a':'#efe6d4'),q);
+  for(const [kd,p] of g.L){const L=p.map(q=>put(...q)),v1=G.b.length,rng=[];const tube=(pts,r,sd2,cc,mt,Y)=>{const a=G.b.length;G.tube(pts,r,sd2,cc,mt,bn);const q=wt(Y);if(q)for(let i=a;i<G.b.length;i++)G.x[i]=[fb,q]};
+   if(kd=='p')tube(L,.0021*k,VIEW.q>1?6:5,c2,pipe,-.033);else if(kd=='d')tube(L,.0012*k,5,c1.clone().multiplyScalar(.6),leather,0);
+   else{const st=p[0][1]<0,cc=st?thC(.45):c1.clone().lerp(col(lum(c1)>.2?'#15171a':'#b9b9bd'),.4);if(VIEW.q>1){for(let i=1;i<L.length;i++){const A=L[i-1],Bq=L[i],N=Math.max(1,Math.round(A.distanceTo(Bq)/(.0046*k)));for(let q=0;q<N;q++)tube([A.clone().lerp(Bq,(q+.18)/N),A.clone().lerp(Bq,(q+.8)/N)],.00055*k,3,cc,clothM,p[i][1])}}else tube(L,.00045*k,3,cc,clothM,p[0][1])}}
+  // lettering: the name across the knuckle pad, the mark on the strap
+  const LB=this._lb||(this._lb={p:[],n:[],u:[],i:[],s:[],w:[]});g.S.forEach((S,h)=>sheetTo(S,(p,q,ix,nx,ny)=>{const b0=LB.p.length/3;p.forEach((e,i)=>{put(...e,d);LB.p.push(d.x,d.y,d.z);dir(...q[i]);LB.n.push(d.x,d.y,d.z);const f=wt(e[1]),u=(i%(nx+1))/nx,v=(i/(nx+1)|0)/ny;LB.s.push(bn,fb,0,0);LB.w.push(255-f,f,0,0);LB.u.push(fl?u:1-u,h?v*.5:.5+v*.5)});for(let i=0;i<ix.length;i+=3)!fl?LB.i.push(b0+ix[i],b0+ix[i+2],b0+ix[i+1]):LB.i.push(b0+ix[i],b0+ix[i+1],b0+ix[i+2])}))}
  gear(c,add,s){const G=new Gear(),J=this.J,P=this.P,N=this.N,R=rnd(77),H=c.hair||{},hc=H.color||'#0d0a09',hj=J[5],HT=J[36].y-hj.y;
   const hairM=[.62,0,1],clothM=[.85,0,2],metal=[.22,1,0],leather=[.36,0,3];
   // scalp sampling
@@ -418,6 +442,7 @@ export class Body{
   // gloves
   for(const sd of [0,1]){const w=J[sd?17:11],k3=J[sd?32:28],id=J[sd?33:29],pk=J[sd?34:30],y=k3.clone().sub(w).normalize(),x=id.clone().sub(pk).normalize();const z=V().crossVectors(x,y).normalize();x.crossVectors(y,z).normalize();if(!sd)z.negate();/* the side the fingers curl to */const fl=!sd;
     this.palm=this.palm||[];this.palm[sd]=z.clone();
+    if(c.hands=='fight')this.fightGlove(c,G,{sd,w,x,y,z,bn:sd?17:11,fb:sd?16:10,hl:k3.distanceTo(w),fl,s,leather,clothM,metal});
     if(c.hands=='gloves'){const k=1.1*s,M=gloveMesh(VIEW.q>1?.0040:VIEW.q>0?.0047:.0056),GP=M.p,bn=sd?17:11,fb=sd?16:10,c1=col(c.handC||'#15171a'),c2=col(c.handC2||'#c4442f'),c3=col('#0c0d0f'),th=c2.clone().lerp(col(c2.r*.3+c2.g*.6+c2.b*.1>.25?'#15171a':'#efe6d4'),.55),d=V();
      // measure this fighter's own wrist and forearm so the cuff sits snug on it
      const lv=[-.035,-.1].map(Y=>{const e=[9,-9,9,-9];for(let i=0;i<13380;i++){let W=0;for(let q=0;q<4;q++)if(B.sj[i*4+q]==bn||B.sj[i*4+q]==fb)W+=B.sw[i*4+q];if(W<110)continue;d.set(P[i*3],P[i*3+1],P[i*3+2]).sub(w);if(Math.abs(d.dot(y)-Y*k)>.016*s)continue;const X=d.dot(x),Z=d.dot(z);e[0]=Math.min(e[0],X);e[1]=Math.max(e[1],X);e[2]=Math.min(e[2],Z);e[3]=Math.max(e[3],Z)}
@@ -430,7 +455,7 @@ export class Body{
       const q=wt(Y);if(q)for(let i=v1;i<G.b.length;i++)G.x[i]=[fb,q]}
      // the label on the back of the strap
      const LB=this._lb||(this._lb={p:[],n:[],u:[],i:[],s:[],w:[]}),pt=gPatch(),b0=LB.p.length/3;for(let i=0;i<pt.p.length;i+=3){put(pt.p[i],pt.p[i+1],pt.p[i+2],d);LB.p.push(d.x,d.y,d.z);LB.n.push(-z.x,-z.y,-z.z);const q=wt(pt.p[i+1]);LB.s.push(bn,fb,0,0);LB.w.push(255-q,q,0,0)}pt.uv.forEach((q,i)=>LB.u.push(i%2||!fl?q:1-q));for(let i=0;i<pt.ix.length;i+=3)fl?LB.i.push(b0+pt.ix[i],b0+pt.ix[i+2],b0+pt.ix[i+1]):LB.i.push(b0+pt.ix[i],b0+pt.ix[i+1],b0+pt.ix[i+2])}}
-  if(this._lb){const L=this._lb,g=new T.BufferGeometry();delete this._lb;g.setAttribute('position',qp(L.p));g.setAttribute('normal',qn(L.n,null,Int8Array,127));g.setAttribute('uv',new T.Float32BufferAttribute(L.u,2));g.setAttribute('skinIndex',new T.BufferAttribute(Uint8Array.from(L.s),4));g.setAttribute('skinWeight',new T.BufferAttribute(Uint8Array.from(L.w),4,true));g.setIndex(L.i);add(g,patch(new T.MeshStandardMaterial({map:gloveLabel(c.handC||'#15171a',c.handC2||'#c4442f'),roughness:.55,envMapIntensity:.6}),this.u,{}),false)}
+  if(this._lb){const L=this._lb,g=new T.BufferGeometry();delete this._lb;g.setAttribute('position',qp(L.p));g.setAttribute('normal',qn(L.n,null,Int8Array,127));g.setAttribute('uv',new T.Float32BufferAttribute(L.u,2));g.setAttribute('skinIndex',new T.BufferAttribute(Uint8Array.from(L.s),4));g.setAttribute('skinWeight',new T.BufferAttribute(Uint8Array.from(L.w),4,true));g.setIndex(L.i);add(g,patch(c.hands=='fight'?new T.MeshStandardMaterial({map:fightLabel(c.handC2||'#f1ede3'),alphaTest:.45,roughness:.5,envMapIntensity:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}):new T.MeshStandardMaterial({map:gloveLabel(c.handC||'#15171a',c.handC2||'#c4442f'),roughness:.55,envMapIntensity:.6}),this.u,{}),false)}
   // ring helper around a limb
   const around=(b0,b1,t,pad,bones,n=40)=>{const A=J[b0],Bq=J[b1],o=A.clone().lerp(Bq,t),ax=Bq.clone().sub(A).normalize(),u=V(0,0,1).addScaledVector(ax,-ax.z).normalize(),w=V().crossVectors(ax,u),rad=new Float32Array(n);for(let i=0;i<13380;i++){let W=0;for(let k=0;k<4;k++)if(bones.includes(B.sj[i*4+k]))W+=B.sw[i*4+k];if(W<120)continue;const p=V(P[i*3],P[i*3+1],P[i*3+2]).sub(o);if(Math.abs(p.dot(ax))>.03*s)continue;const x=p.dot(u),y=p.dot(w),k=((Math.atan2(y,x)/6.2832+1)%1*n)|0;for(const e of [-2,-1,0,1,2])rad[(k+e+n)%n]=Math.max(rad[(k+e+n)%n],Math.hypot(x,y))}
    let m=0;for(const r of rad)m+=r/n;return(a)=>{const f=((a/6.2832%1)+1)%1*n,i=f|0,r=(rad[i]||m)*(1-f+i)+(rad[(i+1)%n]||m)*(f-i);return o.clone().addScaledVector(u,Math.cos(a)*(r+pad)).addScaledVector(w,Math.sin(a)*(r+pad))}};

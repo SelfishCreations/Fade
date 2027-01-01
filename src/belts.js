@@ -130,7 +130,7 @@ function loop(pts){const P=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),X=(o,a,
 function wrap(lo,hi,yl,yh,place,s,a0=0){const N=360,ta=[],L=[0];let q=null;for(let i=0;i<=N;i++){const a=a0+(i/N-.5)*TAU,r=(lo(a)+hi(a))/2,p=[Math.sin(a)*r,Math.cos(a)*r];if(q)L.push(L[i-1]+Math.hypot(p[0]-q[0],p[1]-q[1]));ta.push(a);q=p}const mid=L[N/2];const ang=x=>{const t=cl(x*s+mid,0,L[N]-1e-4);let i=0,j=N;while(j-i>1){const m=(i+j)>>1;L[m]<=t?i=m:j=m}return ta[i]+(ta[j]-ta[i])*(t-L[i])/Math.max(1e-6,L[j]-L[i])};
  const P=(a,t)=>{const r=lo(a)+(hi(a)-lo(a))*t;return[Math.sin(a)*r,Math.cos(a)*r]};
  const half=L[N]/2/s;return{half,M:(x,y,h)=>{/* the right end laps over the left */h+=.0135*sm(half-.075,half-.022,x);if(x>half)x-=2*half;else if(x<-half)x+=2*half;const a=ang(x),t=cl((y*s-yl)/(yh-yl),-.25,1.25),p=P(a,t),e=.05,u=P(a-e,t),v=P(a+e,t);let nx=-(v[1]-u[1]),ny=v[0]-u[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;if(nx*p[0]+ny*p[1]<0){nx=-nx;ny=-ny}return place(p[0]+nx*h*s,p[1]+ny*h*s,y*s)}}}
-const fist=c=>c.hands=='gloves'?.082:c.hands=='mma'?.052:.046;
+const fist=c=>c.hands=='gloves'?.082:c.hands=='fight'?.062:c.hands=='mma'?.052:.046;
 export function makeBelt(b,id,mode,q){const c=b.cfg,B=BELTS[id],s=c.ht/1.8,P=b.P,J=b.J,X=b.fitX,A=art(id,q),big=B.big||1;let geo,skin=true;
  const torso=(y0,y1,arm=60)=>caster(X.B,P,i=>{const y=P[i*3+1];if(y<y0||y>y1)return 0;let a=0;for(let k=0;k<4;k++){const j=X.B.sj[i*4+k];if((j>7&&j<12)||(j>13&&j<18))a+=X.B.sw[i*4+k]}return a<arm}),topped=['tank','tee','rash','vest'].includes(c.top);
  if(mode=='waist'){const low=0,yc=X.waist+(low?.030:-.004)*s,cz=J[0].z-.006*s,hit=torso(yc-.22*s,yc+.24*s),D=V(),O=V(),ex=c.shorts=='panel'?.034:c.shTrim=='waist'?.030:c.shTrim=='sides'?.020:.007;
