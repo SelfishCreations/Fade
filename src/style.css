@@ -145,3 +145,5 @@ input[type=text]{background:var(--slab);border:1px solid var(--line);padding:9px
 #boot.rdy{cursor:pointer}#ent{font-size:26px;padding:16px 44px;min-height:58px;animation:ent .35s both}@keyframes ent{from{opacity:0;transform:skewX(var(--sl)) translateY(10px)}to{opacity:1;transform:skewX(var(--sl))}}
 
 .pb.hot{background:rgba(242,195,33,.9);color:#15171a;border-color:#ffe48a}
+
+.sty{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 12px}.sty>span{font-weight:700;font-size:16px;line-height:1.1}.sty small{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:3px}
