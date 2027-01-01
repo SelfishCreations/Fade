@@ -14,6 +14,9 @@ export const P={
  // low guards: kickers lift the lead shin across the line of the kick, boxers drop the lead glove over a slightly lifted front leg and keep the rear glove at the chin
  lowShin:{lk:[.55,.25,1],lf:[.15,.42,.21],la:1,lt:.1,lh:[.085,.03,.2],rh:[-.055,.08,.17],le:[.55,-1,.2],re:[-.35,-1,.35],hr:[-.32,.05,-.05],ch:[-.02,.3,.04],hip:[-.1,-.035,-.07],hd:[0,.17,0],rf:[-.1,0,-.13]},
  lowBox:{lh:[.13,-.5,.3],rh:[-.055,.05,.16],le:[1,-.35,-.1],re:[-.35,-1,.35],lt:.3,hr:[-.5,.1,.03],ch:[-.12,.27,.1],hip:[-.07,-.1,-.06],hd:[0,.1,0],lf:[.15,.15,.25],la:1,lk:[.4,.35,1],rf:[-.14,0,-.17]},
+ // on the dash: driving in behind the guard, or sitting back on the heels on the way out
+ rush:{hip:[0,-.11,.09],hr:[-.32,.15,0],ch:[-.06,.25,0],hd:[0,-.08,0],lf:[.11,0,.2],rf:[-.12,0,-.24]},
+ away:{hip:[0,-.09,-.08],hr:[-.34,-.07,0],ch:[-.02,.02,0],hd:[0,.14,0],lf:[.11,0,.2],rf:[-.13,0,-.26]},
  // the clinch: holder close with the back straight and hips in, the held fighter bent over by the neck
  clinch:{lh:[.14,.14,.32],rh:[-.14,.14,.32],le:[.45,-1,.1],re:[-.45,-1,.1],ch:[-.04,.1,0],hr:[-.3,.05,0],hip:[0,-.05,.03],hd:[.06,.16,.12],lf:[.11,0,.13],rf:[-.13,0,-.24]},
  held:{lh:[.17,-.2,.28],rh:[-.17,-.2,.28],le:[.7,-.9,0],re:[-.7,-.9,0],ch:[-.02,.36,0],hr:[-.3,.2,0],hip:[0,-.1,-.13],hd:[0,.3,0],lf:[.12,0,.1],rf:[-.15,0,-.34]},
@@ -300,7 +303,7 @@ export class Rig{
   const foot=[];for(let i=0;i<2;i++){const o=i?32:24,f=this.feet[i],want=toW(V(c[o],0,c[o+2]));const wy=this.yaw+c[o+4];
    if(!this.init){f.p.copy(want);f.y=wy;f.t=1}
    const air=c[i?41:40];if(f.t>=1){const d=Math.hypot(want.x-f.p.x,want.z-f.p.z),oth=this.feet[1-i];const dy=Math.atan2(Math.sin(wy-f.y),Math.cos(wy-f.y));if(air>.04){if(!f.up){f.up=1;(f.o??=V()).copy(f.p).sub(want);f.o.y=0;if(f.o.length()>.8*s)f.o.setLength(.8*s)}f.o.multiplyScalar(Math.exp(-13*dt));f.p.copy(want).add(f.o);f.y+=dy*(1-Math.exp(-(opt.piv||30)*dt))}else if((d>(v.length()<.25&&c[44]<.05?.03:.11)*s&&(oth.t>=1||d>.4*s)&&!(d<.32*s&&Math.hypot(oth.p.x-oth.w?.x,oth.p.z-oth.w?.z)>d))||d>.55*s){f.t=0;f.a.copy(f.p);f.ya=f.y}else f.y+=dy*(1-Math.exp(-(opt.piv||14)*dt))}
-   if(air<=.04)f.up=0;f.w=want;if(f.t<1){f.t=Math.min(1,f.t+dt/(v.length()>1.6?.13:.17));const e=EASE[0](f.t);f.b.copy(want).addScaledVector(v,.09*(1-f.t));f.b.y=0;f.p.lerpVectors(f.a,f.b,e);f.y=f.ya+Math.atan2(Math.sin(wy-f.ya),Math.cos(wy-f.ya))*e;f.p.y=0;f.l=Math.sin(f.t*Math.PI)*.055*s}else f.l=0}
+   if(air<=.04)f.up=0;f.w=want;if(f.t<1){f.t=Math.min(1,f.t+dt/(v.length()>2.6?.085:v.length()>1.6?.13:.17));const e=EASE[0](f.t);f.b.copy(want).addScaledVector(v,.09*(1-f.t));f.b.y=0;f.p.lerpVectors(f.a,f.b,e);f.y=f.ya+Math.atan2(Math.sin(wy-f.ya),Math.cos(wy-f.ya))*e;f.p.y=0;f.l=Math.sin(f.t*Math.PI)*.055*s}else f.l=0}
   // --- pelvis + spine
   // head movement: boxers never stand still, everyone tilts into a sideways step
   const sw=opt.sway||0,sp=this.t*2.3,sx=Math.sin(sp)*.05*sw,lv=v.x*Math.cos(this.yaw)-v.z*Math.sin(this.yaw),tl=(this.tl=(this.tl||0)+(Math.max(-.16,Math.min(.16,lv*.1))-(this.tl||0))*Math.min(1,dt*8));
