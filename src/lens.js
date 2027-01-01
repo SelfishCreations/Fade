@@ -6,7 +6,7 @@ import {wetU,WETG} from './surf.js';
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',DEP='uniform highp sampler2D tD;uniform float uN,uFr;float dep(vec2 p){float z=texture2D(tD,p).x;return uN*uFr/max(1e-4,uFr-z*(uFr-uN));}\n';
 export const lens={ray:0,rayC:new T.Color('#fff'),gobo:0,dens:1,sun:null,sunC:new T.Color('#fff'),sunK:0,heat:[],rain:0,bok:.35,focus:[3,5],wet:0};
 export class Lens extends Pass{
- constructor(cam,light,q,rt){super();this.cam=cam;this.light=light;this.sh=[];this.si=0;this.t=0;const st=q>1?15:10,h=this.h=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:false});this.q=q;this.ok=1;
+ constructor(cam,light,q,rt,eco=0,pk={type:T.HalfFloatType}){super();this.cam=cam;this.light=light;this.sh=[];this.si=0;this.t=0;const st=q>1&&!eco?15:10,h=this.h=new T.WebGLRenderTarget(8,8,{...pk,depthBuffer:false});this.q=q;this.ok=1;
   const cu=this.cu={tD:{value:rt.depthTexture},uN:{value:cam.near},uFr:{value:cam.far}};
   this.mV=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...cu,tS:{value:null},uSM:{value:new T.Matrix4()},uI:{value:new T.Matrix4()},uCP:{value:new T.Vector3()},uL:{value:new T.Vector3()},uLd:{value:new T.Vector3()},uCo:{value:.8},uC:{value:new T.Color()},uT:{value:0},uG:{value:0},uS2:{value:0},uSun:{value:new T.Vector3()},uSC:{value:new T.Color()},uK:{value:0}},vertexShader:VS,
    fragmentShader:'#include <packing>\n'+NOISE+DEP+`varying vec2 u;uniform sampler2D tS;uniform mat4 uSM,uI;uniform vec3 uCP,uL,uLd,uC,uSC,uSun;uniform float uCo,uT,uG,uS2,uK;
@@ -18,7 +18,7 @@ void main(){float d=min(dep(u),16.);vec4 w=uI*vec4(u*2.-1.,.5,1.);vec3 r=normali
  // the sun itself: bright sky smeared toward you wherever nothing blocks it
  if(uK>0.){vec2 v=(uSun.xy-u)/16.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),a=0.,k=1.;vec2 p=u+v*j;for(int i=0;i<16;i++){if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.)a+=smoothstep(60.,130.,dep(p))*k;k*=.94;p+=v;}float e=length((u-uSun.xy)*vec2(1.7,1.));o+=uSC*uK*a/16.*(.9*exp(-e*2.6)+.12);}
  o=clamp(o,0.,20.);if(!(o.x+o.y+o.z<99.))o=vec3(0.);gl_FragColor=vec4(o,1.);}`});
-  const n=q>1?56:40,sr=q>1?22:8;
+  const n=q>1&&!eco?56:32,sr=q>1?(eco?13:22):8;
   this.m=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...cu,tC:{value:null},tV:{value:h.texture},tB:{value:null},uPq:{value:new T.Vector2()},uPx:{value:new T.Vector2()},uSh:{value:Array.from({length:3},()=>new T.Vector4(0,0,9,0))},uHe:{value:Array.from({length:4},()=>new T.Vector4(0,0,0,0))},uHd:{value:new T.Vector4()},uT:{value:0},uA:{value:1},uB:{value:0},uF0:{value:3},uF1:{value:5},uR:{value:0},uV:{value:0},uWet:{value:0},uPV:{value:new T.Matrix4()},uI:{value:new T.Matrix4()},uCP:{value:new T.Vector3()},...wetU},vertexShader:VS,
    fragmentShader:NOISE+DEP+WETG+`varying vec2 u;uniform mat4 uPV,uI;uniform vec3 uCP;uniform float uWet;uniform sampler2D tC,tV,tB;uniform vec2 uPx,uPq;uniform vec4 uSh[3],uHe[4],uHd;uniform float uT,uA,uB,uF0,uF1,uR,uV;
 vec3 ok(vec3 c){vec3 s=clamp(c,0.,60.);float t=s.r+s.g+s.b;return(t>=0.&&t<=180.)?s:vec3(0.);}
@@ -33,7 +33,7 @@ vec3 mirror(vec3 c,float d){vec4 w=uI*vec4(u*2.-1.,.5,1.),cw=uI*vec4(0.,0.,.5,1.
  for(int i=0;i<${sr};i++){vec3 s=p+R*t;vec4 q=uPV*vec4(s,1.);if(q.w<.1)break;vec2 v=q.xy/q.w*.5+.5;if(v.x<0.||v.x>1.||v.y>1.||v.y<0.)break;float g=q.w-dep(v);
   if(g>0.&&g<.35+st*1.6){float a=t-st,b=t;for(int k=0;k<4;k++){float e=(a+b)*.5;vec4 z=uPV*vec4(p+R*e,1.);if(z.w-dep(z.xy/z.w*.5+.5)>0.)b=e;else a=e;}vec4 z=uPV*vec4(p+R*b,1.);v=z.xy/z.w*.5+.5;float fd=smoothstep(0.,.08,v.x)*smoothstep(1.,.92,v.x)*smoothstep(1.,.9,v.y)*smoothstep(0.,.03,v.y);
    float F=mix(uWet<1.5?.34:.2,1.,pow(1.-max(0.,dot(-r,n)),3.2));vec3 x=ok(texture2D(tC,v).rgb);if(ro>.05){vec2 h=vec2(0.,.012+.02*ro);x=x*.4+ok(texture2D(tC,v+h).rgb)*.3+ok(texture2D(tC,v-h).rgb)*.3;}x=min(x,vec3(9.));return mix(c,x*vec3(.94,.97,1.),clamp(m*F*fd*exp(-t*.05),0.,.92));}
-  t+=st;st*=${q>1?'1.2':'1.7'};}
+  t+=st;st*=${q>1?(eco?'1.45':'1.2'):'1.7'};}
  return c;}
 void main(){vec2 o=vec2(0.);float d0=dep(u);
  for(int i=0;i<3;i++){float a=uSh[i].w;if(a<=0.)continue;vec2 v=(u-uSh[i].xy)*vec2(uA,1.);float r=length(v),k=(r-uSh[i].z)/(.03+.12*uSh[i].z);o+=normalize(v+1e-5)/vec2(uA,1.)*sin(k*2.)*exp(-k*k)*a;}
@@ -45,7 +45,7 @@ void main(){vec2 o=vec2(0.);float d0=dep(u);
  if(uWet>.5)c=mirror(c,d);
  if(uV>0.){vec2 x=uPx*1.5;c+=(ok(texture2D(tV,U+x).rgb)+ok(texture2D(tV,U-x).rgb)+ok(texture2D(tV,U+vec2(x.x,-x.y)).rgb)+ok(texture2D(tV,U+vec2(-x.x,x.y)).rgb))*.25*uV;}
  gl_FragColor=vec4(c,1.);}`});this.f=new FullScreenQuad(this.m);
-this.b=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:false});this.m.uniforms.tB.value=this.b.texture;const mu=this.m.uniforms;
+this.b=new T.WebGLRenderTarget(8,8,{...pk,depthBuffer:false});this.m.uniforms.tB.value=this.b.texture;const mu=this.m.uniforms;
   // focus blur, gathered at half size: it is soft by nature, and this is a quarter of the work
   this.mB=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...cu,tC:mu.tC,uA:mu.uA,uB:mu.uB,uF0:mu.uF0,uF1:mu.uF1,uQ:{value:new T.Vector2()}},vertexShader:VS,fragmentShader:DEP+`varying vec2 u;uniform sampler2D tC;uniform float uA,uB,uF0,uF1;uniform vec2 uQ;
 vec3 ok(vec3 c){vec3 s=clamp(c,0.,60.);float t=s.r+s.g+s.b;return(t>=0.&&t<=180.)?s:vec3(0.);}
