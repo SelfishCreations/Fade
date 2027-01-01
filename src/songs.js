@@ -1,6 +1,5 @@
 // The station's own records: [file in public/music, title, artist]
-export const SONGS=[["super-freak", "Super Freak", "OG DOM P ft. BankrolTookie"],
- ["on-my-way", "On My Way", "OG DOM P ft. BankrolTookie"],
+export const SONGS=[
  ["lil-phony-homie", "Lil Phony Homie", "OG DOM P"],
  ["expensive-habits", "Expensive Habits", "OG DOM P, KT5"],
  ["dump-on-eeemmmmm", "Dump On Eeemmmmm", "OG DOM P"],
