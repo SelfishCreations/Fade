@@ -11,7 +11,7 @@ export function bench({g,start,ROSTER,npc,hud,ctxOf,quit,onEnd}){const P=g.post,
   ['Tiny 3D view',()=>{const s=P.sc;P.scale(.25);return()=>P.scale(s)}],
   ['Small screen buffer',()=>{const r=rd.getPixelRatio();rd.setPixelRatio(.75);return()=>rd.setPixelRatio(r)}],
   ['Everything on again',()=>noop]];
- const box=document.createElement('div');box.className='bench';document.body.append(box);const out=[],chip=[];/* the same small sum every time: if it takes longer, the device itself has slowed down, usually from heat */const probe=()=>{let b=1e9;for(let k=0;k<3;k++){const t=performance.now();let x=1;for(let i=0;i<9e5;i++)x=Math.imul(x^i,1664525)+1013904223|0;if(x===7)box.title='';b=Math.min(b,performance.now()-t)}return b};let i=-1,undo=noop,t0=0,n=0,js=0,done=0;
+ const box=document.createElement('div');box.className='bench';document.body.append(box);const out=[],chip=[];/* the same small sum every time: if it takes longer, the device itself has slowed down, usually from heat */const probe=()=>{let b=1e9;for(let k=0;k<3;k++){const t=performance.now();let x=1;for(let i=0;i<9e6;i++)x=Math.imul(x^i,1664525)+1013904223|0;if(x===7)box.title='';b=Math.min(b,performance.now()-t)}return b};let i=-1,undo=noop,t0=0,n=0,js=0,done=0;
  start({mode:'sim',p1:ROSTER.peachy,p2:ROSTER.bree,s1:npc(6,'muay'),s2:npc(6,'muay'),demo:6,ai:6,arena:'rooftop',rounds:3,time:99,obj:[],xp:0,skipIntro:1});
  const get=()=>{m=ctxOf(1);return m};
  const show=x=>{box.innerHTML='<b>Speed test</b>'+out.map(r=>`<p><span>${r[0]}</span><i>${r[1]} fps</i><em>${r[2]} ms</em></p>`).join('')+(x?`<p><span>${x}</span><i>testing</i></p>`:'')};
