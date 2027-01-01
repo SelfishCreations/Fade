@@ -147,3 +147,4 @@ input[type=text]{background:var(--slab);border:1px solid var(--line);padding:9px
 .pb.hot{background:rgba(242,195,33,.9);color:#15171a;border-color:#ffe48a}
 
 .sty{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 12px}.sty>span{font-weight:700;font-size:16px;line-height:1.1}.sty small{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:3px}
+.pb.dsh{border-color:#8fe0a8;color:#dff7e6}
