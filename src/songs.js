@@ -1,9 +1,9 @@
 // The station's own records: [file in public/music, title, artist]
 export const SONGS=[
+ ["ready-or-not", "Ready or Not", "OG DOM P"],
  ["lil-phony-homie", "Lil Phony Homie", "OG DOM P"],
  ["expensive-habits", "Expensive Habits", "OG DOM P, KT5"],
  ["dump-on-eeemmmmm", "Dump On Eeemmmmm", "OG DOM P"],
- ["ready-or-not", "Ready or Not", "OG DOM P"],
  ["early-bird", "Early Bird", "OG DOM P"],
  ["bankrol", "BankRol", "OG DOM P, KT5"],
  ["dont-even-try", "Don't Even Try", "OG DOM P, KT5"],

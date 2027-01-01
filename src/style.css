@@ -142,3 +142,4 @@ input[type=text]{background:var(--slab);border:1px solid var(--line);padding:9px
 @media (max-width:720px) and (orientation:portrait){body:has(.home) #tryb{top:calc(122px + var(--st));right:auto;left:calc(24px + var(--sL))}.hg button{font-size:min(5.9vw,25px)}.hg>div{gap:0 min(4vw,20px)}.panel:has(.sv){top:36%}body:has(.sv) #tryb{top:calc(36vh - 58px)}}
 @media (max-height:430px),(max-width:720px) and (orientation:portrait){.sv{display:flex;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.sv>div{overflow:visible}}
 @media (max-height:430px){.panel>.row .btn{padding:9px 17px;font-size:18px;min-height:40px}.panel>.row{gap:7px}}
+#boot.rdy{cursor:pointer}#ent{font-size:26px;padding:16px 44px;min-height:58px;animation:ent .35s both}@keyframes ent{from{opacity:0;transform:skewX(var(--sl)) translateY(10px)}to{opacity:1;transform:skewX(var(--sl))}}
