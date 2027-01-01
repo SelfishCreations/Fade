@@ -39,6 +39,9 @@ export const FACE=['noseW','noseL','noseB','lips','mouthW','jaw','chin','chinH',
 const jp=(o,j)=>[0,1,2].map(q=>o[(NV+j)*3+q]),handLen=o=>{const a=jp(o,11),b=jp(o,28);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])};
 // the closed fist was sculpted on this body; every other hand gets it in proportion
 let hl0=0;const HL0=()=>{if(!hl0){const o=new Float32Array((NV+NJ)*3);addD(o,'mBase',1);addD(o,'mAf',1);addD(o,'mMus',1);hl0=handLen(o)}return hl0};
+// what is on a fighter's hands says how they fight: round gloves box, open-finger gloves kickbox, wraps are Muay Thai. People outside the ring (gf) and bare hands are left alone
+export const GEAR={box:'gloves',kick:'fight',muay:'wraps'},GEARN={box:'Boxing gloves',kick:'Kickboxing gloves',muay:'Hand wraps'};
+export const geared=c=>c&&!c.gf&&c.hands!='bare'&&GEAR[c.style]&&c.hands!=GEAR[c.style]?{...c,hands:GEAR[c.style]}:c;
 // how far along the open fingers each point sits (0 at the knuckles, 1 at the tips), so wraps can stop where real ones do
 let FIN=null;function fingers(){FIN=new Float32Array(NV);const id=B['i:fist'],a=B['s:fist'],q=D.bufs['s:fist'].s/HL0();for(let n=0;n<id.length;n++)if(id[n]<NV)FIN[id[n]]=Math.min(1,Math.hypot(a[n*3],a[n*3+1],a[n*3+2])*q)}
 function shape(c){
@@ -156,7 +159,7 @@ export class Body{
   this.u={uBruise:{value:0},uSweat:{value:.35},uHideH:{value:0},uBoot:{value:0},uTuck:{value:0},uLc:{value:Array.from({length:8},()=>new T.Vector4())},uSk:{value:.026},uHem:{value:new T.Vector4()},uTop:{value:new T.Vector4()},jW:{value:V()},jWd:{value:V()},uCut:{value:0},uSway:{value:V()},uFlash:{value:new T.Color(0,0,0)},...SW};
   this.set(cfg)}
  dispose(){this.dropBelts();this.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});this.rts?.forEach(r=>r.dispose());this.skel?.boneTexture?.dispose();this.group.clear();this.tex?.dispose();this.ptx?.dispose();this.ptx=null;this.robe=null;this.gearM=null;this.hoodU=null}
- set(c){/* everyone who boxes wears the fight gloves */if(c.style=='box'&&c.hands=='gloves')c={...c,hands:'fight'};this.dispose();this.lm=[];this.cfg=c;const P=this.P=shape(c),N=this.N=normals(P,B['body.vi'],B['body.ix']);const s=c.ht/1.8;
+ set(c){c=geared(c);this.dispose();this.lm=[];this.cfg=c;const P=this.P=shape(c),N=this.N=normals(P,B['body.vi'],B['body.ix']);const s=c.ht/1.8;
   const j=i=>V(P[(NV+i)*3],P[(NV+i)*3+1],P[(NV+i)*3+2]);this.J=Array.from({length:NJ},(_,i)=>j(i));const J=this.J;
   // how wide and deep the body is at each height, so hanging arms rest beside it and not inside it
   // the rib cage as rows of ovals in the chest's own frame, so arms can lie across it and never go inside
