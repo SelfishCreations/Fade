@@ -347,7 +347,7 @@ export class Rig{
    R[cl].copy(chq).multiply(Q().slerp(Q().setFromUnitVectors(A.d0,cd),.2));ch(A.o,cl);const Sh=W[A.o];(this.sh0??=[V(),V()])[i].copy(Sh);
    // hands stay outside the body: big hips and bellies push them out
    const G=this.b.girth;if(G&&!opt.limp&&c[4]>-.9&&c[44]<.05){const iq=R[1].clone().invert(),p=tg.clone().sub(W[0]).applyQuaternion(iq);let w=0,fr=0,bk=0;for(const e of [0,.06,.12,.17]){const q=(p.y-e*s-G.y0)/G.h;if(q<0||q>G.n)continue;const j=Math.min(G.n-1,q|0),u=q-j,m=k=>k[j]+(k[j+1]-k[j])*u;w=Math.max(w,m(G.w));fr=Math.max(fr,m(G.f));bk=Math.min(bk,m(G.b))}
-    if(w>0){const zc=(fr+bk)/2,rx=w+.09*s,rz=(fr-bk)/2+.07*s,X=p.x/rx,Zz=(p.z-zc)/rz,r=Math.hypot(X,Zz);if(r<1&&r>.05){p.x/=r;p.z=zc+(p.z-zc)/r;tg.copy(p.applyQuaternion(R[1]).add(W[0]))}}}
+    if(w>0){const zc=(fr+bk)/2,hm=this.b.cfg.hands=='gloves'?.125:this.b.cfg.hands=='fight'?.108:.100,rx=w+hm*s,rz=(fr-bk)/2+(hm-.02)*s,X=p.x/rx,Zz=(p.z-zc)/rz,r=Math.hypot(X,Zz);if(r<1&&r>.05){p.x/=r;p.z=zc+(p.z-zc)/r;tg.copy(p.applyQuaternion(R[1]).add(W[0]))}}}
    tg.add(HO[i]);let d=tg.clone().sub(Sh),L=d.length();const mx=(A.l1+A.l2)*.996;if(L>mx){d.multiplyScalar(mx/L);L=mx}const mn=Math.abs(A.l1-A.l2)+.06;if(L<mn){d.normalize().multiplyScalar(mn);L=mn}d.normalize();
    const pp=pole.clone().addScaledVector(d,-pole.dot(d)).normalize();
    if(opt.palm&&this.b.chest){/* an arm lying across the body goes round the chest: swing the elbow out, and carry the hand forward if that is not enough */const G=this.b.chest,iq=R[3].clone().invert(),sI=Sh.clone().sub(W[3]).applyQuaternion(iq),dI=tg.clone().sub(Sh).applyQuaternion(iq),pI=pp.clone().applyQuaternion(iq),e=V(),w=V(),q=V(),dd=V(),p1=V();
