@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {NOISE} from './glsl.js';
+import {VIEW} from './body.js';
 const N=144,W=7.5,VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',B=6;
 export class Mist{
  constructor(rd,scene){this.rd=rd;this.on=false;const rt=()=>new T.WebGLRenderTarget(N,N,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
@@ -26,7 +27,7 @@ void main(){vec4 c=texture2D(a,u);vec2 v=c.xy-.5*vec2(texture2D(p,u+vec2(H,0.)).
    fragmentShader:NOISE+`varying vec3 w;uniform sampler2D a;uniform vec3 c,L,lc;uniform float t,k,hy;void main(){vec2 q=vec2(w.x,w.z)/${(W*2).toFixed(1)}+.5;vec4 s=texture2D(a,q);float r=length(w.xz);float n=fbm(vec3(w.xz*1.5-s.xy*.35,t*.16+hy*2.7));float d=s.z*smoothstep(.2+.26*hy,.66+.2*hy,n)*smoothstep(${(W-.3).toFixed(1)},4.2,r)*(1.-hy*.72);d*=smoothstep(.5,2.4,length(cameraPosition-w));vec3 l=L-w;float li=max(0.,l.y)/pow(dot(l,l),1.)*7.;float A=clamp(d*k,0.,.5);gl_FragColor=vec4((c+lc*li)*A,A);}`,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}));o.position.y=.045+i*.095;o.renderOrder=2;this.g.add(o);this.sh.push(o)}this.g.visible=false;scene.add(this.g);this.t=0;this.prev=new Map()}
  set(o,q){if(!this.a)return;this.on=!!o&&q>0;this.g.visible=this.on;if(!o)return;this.sh.forEach((s,i)=>{s.visible=q>1||i%2==0;const u=s.material.uniforms;u.c.value.set(o.c).multiplyScalar(2.6);u.lc.value.copy(o.lc);u.k.value=o.k*(q>1?1:1.45);u.L.value.set(...o.L)})}
  shove(p,k){this.im?.set(p.x,p.z,k)}
- update(dt,who){if(!this.on||dt<=0)return;dt=Math.min(dt,.05);this.t+=dt;let n=0;for(const p of who||[]){for(const [q,r] of p.pts||[[p,.4]]){if(n>=B)break;const k=n,o=this.prev.get(k);let vx=o?(q.x-o.x)/dt:0,vz=o?(q.z-o.z)/dt:0;const l=Math.hypot(vx,vz);if(l>4){vx*=4/l;vz*=4/l}if(l>30)vx=vz=0;this.prev.set(k,{x:q.x,z:q.z});this.bd[n].set(q.x,q.z,vx,vz);this.br[n]=r;n++}}for(;n<B;n++)this.bd[n].set(99,99,0,0);
-  const rd=this.rd,T0=rd.getRenderTarget(),pass=(m,to)=>{this.fs.material=m;rd.setRenderTarget(to);this.fs.render(rd)};for(let i=0;i<8;i++){this.mP.uniforms.a.value=this.a.texture;this.mP.uniforms.p.value=this.p.texture;pass(this.mP,this.q);[this.p,this.q]=[this.q,this.p]}
+ update(dt,who){if(!this.on||dt<=0)return;const ec=VIEW.eco;if(ec&&VIEW.n%2){this.ow=(this.ow||0)+dt;return}dt=Math.min(dt+(this.ow||0),.05);this.ow=0;this.t+=dt;let n=0;for(const p of who||[]){for(const [q,r] of p.pts||[[p,.4]]){if(n>=B)break;const k=n,o=this.prev.get(k);let vx=o?(q.x-o.x)/dt:0,vz=o?(q.z-o.z)/dt:0;const l=Math.hypot(vx,vz);if(l>4){vx*=4/l;vz*=4/l}if(l>30)vx=vz=0;this.prev.set(k,{x:q.x,z:q.z});this.bd[n].set(q.x,q.z,vx,vz);this.br[n]=r;n++}}for(;n<B;n++)this.bd[n].set(99,99,0,0);
+  const rd=this.rd,T0=rd.getRenderTarget(),pass=(m,to)=>{this.fs.material=m;rd.setRenderTarget(to);this.fs.render(rd)};for(let i=0,n=ec?4:8;i<n;i++){this.mP.uniforms.a.value=this.a.texture;this.mP.uniforms.p.value=this.p.texture;pass(this.mP,this.q);[this.p,this.q]=[this.q,this.p]}
   const u=this.mA.uniforms;u.a.value=this.a.texture;u.p.value=this.p.texture;u.dt.value=dt;u.t.value=this.t;pass(this.mA,this.b);this.im.z*=.55;if(this.im.z<.02)this.im.z=0;[this.a,this.b]=[this.b,this.a];rd.setRenderTarget(T0);for(const s of this.sh){s.material.uniforms.a.value=this.a.texture;s.material.uniforms.t.value=this.t}}
 }

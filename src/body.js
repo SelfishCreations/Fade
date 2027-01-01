@@ -6,7 +6,9 @@ import {makeBelt,holdBelt,freeBelt} from './belts.js';
 import {attire,MARB,LUXI} from './attire.js';import {drawPrint} from './prints.js';
 // material variants: the same mesh and shader, a different surface
 export const FAB=['satin','velvet','mesh','foil','camo','marble','leopard','sequin','croc'],GLV=['leather','patent','suede','carbon','chrome'];
-export const VIEW={cam:null,q:1};
+const FACE_ON=new Set(['bantu','long','locs','freeform','ponytail','wild','chunkylocs','shortlocs','sidelocs']);
+export const VIEW={cam:null,q:1,eco:0,n:0}; // eco: the lighter way of drawing the same picture; n: frame count, so the heavy steps take turns
+
 import {toneColor,BAKE_F,BAKE_V} from './skin.js';
 rimU.uRimA.value=new T.Color(.5,.8,1.5);rimU.uRimB.value=new T.Color(1.6,1,.5);
 let D=null,B={},ADJ,MASK,NV,NJ;
@@ -278,6 +280,7 @@ export class Body{
     if(p.y<hj.y+HT*.1){const k=Math.min(1,(hj.y+HT*.1-p.y)/(.1*s)),fw=lump>1,z=fw?hj.z+(.012+.075*k)*s+lift:hj.z-(.055+.085*k)*s-lift;if(fw?p.z<z:p.z>z)p.z+=(z-p.z)*(fw?.24:.6);p.x+=(hj.x+(smooth?Math.sign(p.x-hj.x)||1:sd)*Math.max(smooth?0:.012*s,Math.min(Math.abs(p.x-hj.x)*1.03,.14*s))-p.x)*.6}}
    G.tube(pts,t=>r*(t>.9?.55:1)*(smooth?1:lump?.82+.2*Math.sin(t*21+ph)+.13*Math.sin(t*47+ph*3.1):.9+.18*Math.sin(t*34+ph)),smooth?3:5,hc,lump?[.86,0,1]:hairM,5,lump?.075:.05,shd||((t,k)=>smooth?sh*(.85+.4*t):.65+.6*t+.3*Math.sin(t*38+k*6.28)))};
   const hair0=G.i.length;
+  const st0=c.durag?'none':H.style||'twists';
   /* Long hair meets the body. From the jaw down every strand is walked along its own length: where it would go into the neck, shoulders, chest or back it slides over the surface instead,
      and there it is carried by the same bones as the skin under it, so it stays lying on top however the head and shoulders move */
   {const pad=({bra:.013,tank:.013,rash:.009,tee:.019,vest:.021}[c.top]||0)*s,Yt=hj.y-HT*.16,nv=13380,cl=.026*s,H3=(x,y,z)=>(x+512)*1048576+(y+512)*1024+z+512,gr=new Map(),ok=new Uint8Array(nv);
@@ -287,8 +290,18 @@ export class Body{
      for(let R=1;R<=4&&bs<1e-9;R++){const h2=(cl*(.45*R))**2;for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++)for(let z=-R;z<=R;z++){const L=gr.get(H3(cx+x,cy+y,cz+z));if(L)for(const i of L){const dx=p.x-P[i*3],dy=p.y-P[i*3+1],dz=p.z-P[i*3+2],d2=dx*dx+dy*dy+dz*dz;if(d2<best){best=d2;bi=i}const w=Math.exp(-d2/h2);if(w<1e-4)continue;bs+=w;f+=w*(dx*N[i*3]+dy*N[i*3+1]+dz*N[i*3+2]);nr.x+=w*N[i*3];nr.y+=w*N[i*3+1];nr.z+=w*N[i*3+2];if(W)for(let k=0;k<4;k++){const q=B.sw[i*4+k]*w;if(q>0){const b=B.sj[i*4+k];W.set(b,(W.get(b)||0)+q)}}}}}
      if(bs<1e-9)return 9;nr.normalize();return f/bs};
    /* a hood lying on the back: hair falls over the outside of it */const hd=c.top=='vest'&&c.hood!==0&&c.hood!=='0'?V(hj.x,J[4].y-.028*s,J[4].z-.052*s):null,hq=V(),overHood=(p,g)=>{if(!hd||p.z>J[4].z+.01*s)return 0;hq.copy(p).sub(hd);const rx=.190*s+g,ry=.098*s+g,rz=.142*s+g,l=Math.hypot(hq.x/rx,hq.y/ry,hq.z/rz);if(l>=1)return 0;hq.x*=.93;if(hq.z>-.055*s)hq.z=-.055*s;const l2=Math.hypot(hq.x/rx,hq.y/ry,hq.z/rz)||.01;p.copy(hd).addScaledVector(hq,1/l2);return 1};
+   /* The same for the face: a strand that would pass through a temple, cheek or jaw lies on top of the skin instead. Only the root itself stays in the scalp */
+   const ch=.013*s,gh=new Map(),hv=[],rim=new Map(),bin=i=>Math.floor((P[i*3+1]-hj.y)/(.012*s))*64+Math.floor((Math.atan2(P[i*3]-hj.x,P[i*3+2]-hj.z)+3.1416)*6),rd=i=>Math.hypot(P[i*3]-hj.x,P[i*3+2]-hj.z);for(let i=0;i<nv;i++){if(B.sj[i*4]!=5||P[i*3+1]<hj.y-HT*.3)continue;hv.push(i);const k=bin(i);rim.set(k,Math.max(rim.get(k)||0,rd(i)))}
+   /* only the outer skin counts: not the inside of the mouth or behind the eyes */for(const i of hv){if(P[i*3+1]<hj.y+HT*.8&&rd(i)<rim.get(bin(i))-.013*s)continue;const k=H3(Math.floor(P[i*3]/ch),Math.floor(P[i*3+1]/ch),Math.floor(P[i*3+2]/ch));(gh.get(k)||gh.set(k,[]).get(k)).push(i)}
+   const hn=V(),face=p=>{let w0=0,f=0;hn.set(0,0,0);const cx=Math.floor(p.x/ch),cy=Math.floor(p.y/ch),cz=Math.floor(p.z/ch);for(let R=1;R<=3&&w0<1e-6;R++){const h2=(ch*.55*R)**2;for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++)for(let z=-R;z<=R;z++){const L=gh.get(H3(cx+x,cy+y,cz+z));if(L)for(const i of L){const dx=p.x-P[i*3],dy=p.y-P[i*3+1],dz=p.z-P[i*3+2],w=Math.exp(-(dx*dx+dy*dy+dz*dz)/h2);if(w<1e-5)continue;w0+=w;f+=w*(dx*N[i*3]+dy*N[i*3+1]+dz*N[i*3+2]);hn.x+=w*N[i*3];hn.y+=w*N[i*3+1];hn.z+=w*N[i*3+2]}}}
+     /* nothing near: either well clear of the head, or deep inside it */if(w0<1e-6){hn.set(p.x-hj.x,0,p.z-hj.z);if(hn.length()>.07*s||p.y>hj.y+HT*.9)return 9;if(hn.x*hn.x<1e-7)hn.x=1e-3;hn.normalize();return -.03*s}hn.normalize();return f/w0};
+   const onFace=(pts,r)=>{const n=pts.length,R=t=>typeof r=='function'?r(t):r,low=p=>p.y>hj.y-HT*.25&&(p.y-hj.y)/HT<line((p.z-hj.z)/HT)+.10;let hit=0;const gap=.0012*s;
+    for(let i=1;i<n&&!hit;i++)if(low(pts[i])&&face(pts[i])<R(i/(n-1))*.8||low(pts[i])&&face(pts[i].clone().add(pts[i-1]).multiplyScalar(.5))<0&&i>1)hit=1;if(!hit)return pts;
+    /* bend it finely enough to follow a cheek */const o=[];for(let i=0;i<n-1;i++){const a=pts[Math.max(0,i-1)],b=pts[i],c=pts[i+1],d=pts[Math.min(n-1,i+2)];o.push(b.clone(),V((-a.x+9*b.x+9*c.x-d.x)/16,(-a.y+9*b.y+9*c.y-d.y)/16,(-a.z+9*b.z+9*c.z-d.z)/16))}o.push(pts[n-1].clone());const m=o.length,
+     push=()=>{for(let i=1;i<m;i++){const p=o[i];if(p.y<hj.y-HT*.28)continue;const need=(R(i/(m-1))+gap)*Math.min(1,i/2);for(let k=0;k<4;k++){const f=face(p);if(f>=need)break;p.addScaledVector(hn,need-f+.0002*s)}}};
+    push();for(let q=0;q<4;q++){const c=o.map(p=>p.clone());for(let i=1;i<m-1;i++)o[i].copy(c[i]).multiplyScalar(.4).addScaledVector(c[i-1],.3).addScaledVector(c[i+1],.3);push()}return o};
    const tube=Gear.prototype.tube;let sid=0;
-   G.tube=(pts,r,sides,color,mat,bone,sway,tw)=>{let len=0,i0=-1;for(let i=1;i<pts.length;i++)len+=pts[i].distanceTo(pts[i-1]);if(len>.075*s)i0=pts.findIndex(p=>p.y<Yt+.02*s);
+   G.tube=(pts,r,sides,color,mat,bone,sway,tw)=>{if(FACE_ON.has(st0)&&bone==5){const o=pts;pts=onFace(pts,r);if(globalThis.__DBG)globalThis.__DBG.push([o!==pts?1:0,...[...pts].map(p=>[((p.x-hj.x)/HT).toFixed(2),((p.y-hj.y)/HT).toFixed(2),((p.z-hj.z)/HT).toFixed(2),(face(p)/s*1000).toFixed(1)].join('/'))])}let len=0,i0=-1;for(let i=1;i<pts.length;i++)len+=pts[i].distanceTo(pts[i-1]);if(len>.075*s)i0=pts.findIndex(p=>p.y<Yt+.02*s);
     if(i0<1)return tube.call(G,pts,r,sides,color,mat,bone,sway,tw);
     const u=((++sid*.61803)%1),v2=((sid*.7548)%1),org=pts.map(p=>p.clone()),n=pts.length,wts=[],W=new Map(),d=V(),g=V(),front=org[i0].z>hj.z+.012*s,sd=Math.sign(org[i0].x-hj.x)||1;let km=0,last=null,touch=0;
     for(let i=i0;i<n;i++){const t=i/(n-1),rad=typeof r=='function'?r(t):r,q=pts[i-1],L=org[i].distanceTo(org[i-1]),clr=pad+rad*.9+(.0015+.013*u*u)*s;d.copy(org[i]).sub(org[i-1]).normalize();if(touch){d.lerp(g.set(0,-1,0),.6)}

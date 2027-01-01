@@ -30,6 +30,8 @@ export const CH=[
 export const FIGHTS=CH.flatMap((c,i)=>c.f.map((f,j)=>({...f,ch:i,k:j})));
 const T3={muay:[['jab','cross'],['jab','cross','low'],['cross','hook','body']],kick:[['jab','cross'],['jab','cross','low'],['hook','cross','head']],box:[['jab','cross'],['jab','cross','hook'],['bodyhook','hook','overhand']]};
 const KIT={muay:['low','body','teep','elbow','knee'],kick:['low','body','teep','head','knee'],box:['bodyhook','upper','hook','overhand','bodyjab']};
+// the one-minute first lesson
+export const INTRO={id:'intro',n:'First Lesson',d:'',x:60,m:'intro',t:s=>[{k:'c',f:c=>Math.floor(c.walk||0),n:3,pm:'still',tip:1,t:'Move around for 3 seconds'},{k:'land',id:['jab'],n:3,t:'Land 3 jabs'},{k:'land',id:['cross'],n:2,t:'Land 2 crosses'},{k:'c',f:c=>c.blocks,n:3,pm:'easy',sh:[['','Hold it']],t:'Hold Block and stop 3 punches'},{k:'c',f:c=>c.pb||0,n:1,pm:'easy',sh:[['','Tap just before it lands']],t:'Perfect Block: let go, then tap Block right as the punch arrives'}]};
 export const DRILLS=[
  {id:'basics',n:'Fundamentals',d:'Straight punches at range.',x:60,m:'idle',t:s=>[{k:'land',id:['jab'],n:5,t:'Land 5 jabs'},{k:'land',id:['cross'],n:5,t:'Land 5 crosses'},{k:'seq',q:['jab','cross'],n:3,t:'Jab, then cross. 3 times'}]},
  {id:'arsenal',n:'Full Arsenal',d:'One of everything your style has.',x:80,m:'idle',t:s=>KIT[s].map(i=>({k:'land',id:[i],n:3,name:i}))},
