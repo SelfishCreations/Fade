@@ -11,7 +11,7 @@ export class Blaze{
   const st=q>1?28:q>0?17:13;
   this.M=new T.ShaderMaterial({transparent:true,depthWrite:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{uT:{value:0}},
    vertexShader:`attribute vec4 aP,aA,aK;varying vec3 W;varying vec4 P,A,K;void main(){P=aP;A=aA;K=aK;float R=aP.w,H=aA.w;vec3 a=(viewMatrix*vec4(aA.xyz,0.)).xyz;float l=length(a.xy);vec2 d=l>.02?a.xy/l:vec2(0.,1.),s=vec2(d.y,-d.x);
-    vec4 c=viewMatrix*vec4(aP.xyz+aA.xyz*(H*.5-R*.4),1.);c.xy+=d*position.y*(H*.5*l+R*2.)+s*position.x*(R*2.3+H*.16);W=(vec4(c.xyz-viewMatrix[3].xyz,0.)*viewMatrix).xyz;gl_Position=projectionMatrix*c;/* stand in front of the hand it burns on, still behind anything closer */c.z+=R*1.25;vec4 f=projectionMatrix*c;gl_Position.z=f.z/f.w*gl_Position.w;}`,
+    vec4 c=viewMatrix*vec4(aP.xyz+aA.xyz*(H*.5-R*.4),1.);c.xy+=d*position.y*(H*.5*l+R*2.)+s*position.x*(R*2.3+H*.16);W=(vec4(c.xyz-viewMatrix[3].xyz,0.)*viewMatrix).xyz;gl_Position=projectionMatrix*c;/* level with the middle of the hand: the near side of the glove stays clear and the fire comes up from behind and over it */c.z+=R*.12;vec4 f=projectionMatrix*c;gl_Position.z=f.z/f.w*gl_Position.w;}`,
    fragmentShader:NOISE+BBODY+`varying vec3 W;varying vec4 P,A,K;uniform float uT;
 float den(vec3 p,out float y){float L=A.w/P.w,h=dot(p,A.xyz);y=clamp((h+.35)/(L+.35),0.,1.);vec3 s=p-A.xyz*h;
  // the gas rises: noise is carried up the flame and stretched along it, and the higher it gets the more it is thrown about
@@ -22,8 +22,8 @@ void main(){vec3 ro=cameraPosition-P.xyz,rd=normalize(W-cameraPosition);float R=
  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float t=tc-hr+dt*mix(.5,j,${q>0?".9":".55"});vec3 o=vec3(0.);float tr=1.;
  for(int i=0;i<${st};i++){vec3 p=ro+rd*t;t+=dt;float y,d=den(p,y);if(d<.004)continue;
   // hottest low down and deep inside, cooling to deep orange and red at the tips
-  float TK=mix(1180.,2420.,pow(clamp(d*1.02-y*.66+.10,0.,1.),1.15));float q=TK/1750.;vec3 e=bbody(TK);/* the signature burns blue: white at the heart, deep blue at the tips. With both meters full the blue sits at the base */float hq=clamp((TK-1180.)/1240.,0.,1.),bm=smoothstep(0.,1.,K.w*1.9-y*(1.-K.w)*2.4);e=mix(e,mix(vec3(.03,.16,1.15),vec3(.5,.86,1.15),hq*hq)*(1.25-.4*hq),bm);e*=q*q*q*q*d;/* thin over the glove itself, so you still see it */float g=mix(.20,1.,smoothstep(.06,.34,y)),hk=smoothstep(1250.,1900.,TK);
-  o+=tr*e*dt*1.9*g;tr*=exp(-d*dt*(.12+.85*hk)*g);}
+  float TK=mix(1180.,2420.,pow(clamp(d*1.02-y*.66+.10,0.,1.),1.15));float q=TK/1750.;vec3 e=bbody(TK);/* the signature burns blue: white at the heart, deep blue at the tips. With both meters full the blue sits at the base */float hq=clamp((TK-1180.)/1240.,0.,1.),bm=smoothstep(0.,1.,K.w*1.9-y*(1.-K.w)*2.4);e=mix(e,mix(vec3(.03,.16,1.15),vec3(.5,.86,1.15),hq*hq)*(1.25-.4*hq),bm);e*=q*q*q*q*d;/* thin over the glove itself, so you still see it */float g=mix(.10,1.,smoothstep(.10,.42,y)),hk=smoothstep(1250.,1900.,TK);
+  o+=tr*e*dt*1.3*g;tr*=exp(-d*dt*(.08+.5*hk)*g);}
  float a=(1.-tr)*K.x;o*=K.x;if(max(a*1.4,max(o.r,o.g)*.55)<.075)discard;gl_FragColor=vec4(o,a);}`});
   this.mesh=new T.Mesh(G,this.M);this.mesh.frustumCulled=false;this.mesh.renderOrder=4;this.mesh.visible=false;scene.add(this.mesh);this.sc=scene}
  // one call per burning hand per frame. k: 0 nothing, 1 full blaze
@@ -38,7 +38,7 @@ void main(){vec3 ro=cameraPosition-P.xyz,rd=normalize(W-cameraPosition);float R=
    hot.push([s.p.x+s.a.x*H*.55,s.p.y+s.a.y*H*.55,s.p.z+s.a.z*H*.55,s.r*(1.5+1.5*s.k),.35+.65*s.k]);
    const g=L[s.i>>1]??={p:V(),w:0};g.p.addScaledVector(s.p,s.k).addScaledVector(s.a,s.k*H*.45);g.w+=s.k;g.b=(g.b||0)+s.k*(s.b||0);
    // embers break off the tips and ride the hot air
-   if(Math.random()<dt*(s.k>.9?34:s.k*16)*fl*(1-.75*(s.b||0))){const r=()=>Math.random()-.5,u=.25+Math.random()*.6;fx.add(V(s.p.x+s.a.x*H*u+r()*s.r*1.4,s.p.y+s.a.y*H*u+r()*.05,s.p.z+s.a.z*H*u+r()*s.r*1.4),V(r()*.9-s.s.x*.06,.9+Math.random()*1.3,r()*.9-s.s.z*.06),.35+Math.random()*.65,.0016+Math.random()*.0016,3,{r:2250+Math.random()*350,g:0,b:0},1,-1.1,.9)}}
+   if(Math.random()<dt*(s.k>.9?34:s.k*9)*fl*(1-.75*(s.b||0))){const r=()=>Math.random()-.5,u=.25+Math.random()*.6;fx.add(V(s.p.x+s.a.x*H*u+r()*s.r*1.4,s.p.y+s.a.y*H*u+r()*.05,s.p.z+s.a.z*H*u+r()*s.r*1.4),V(r()*.9-s.s.x*.06,.9+Math.random()*1.3,r()*.9-s.s.z*.06),.35+Math.random()*.65,.0016+Math.random()*.0016,3,{r:2250+Math.random()*350,g:0,b:0},1,-1.1,.9)}}
   this.G.instanceCount=n;this.mesh.visible=n>0;this.M.uniforms.uT.value=this.t;if(n)for(const a of [P,A,K])a.needsUpdate=true;
   // and it lights whoever is holding it
   setFire(L.filter(Boolean).slice(0,2).map((g,i)=>{const f=.84+.1*Math.sin(this.t*12.7+i*3)+.09*Math.sin(this.t*29+i*5);return[g.p.x/g.w,g.p.y/g.w,g.p.z/g.w,Math.min(1.25,g.w*.5)*f,g.b/g.w]}))}

@@ -155,3 +155,5 @@ input[type=text]{background:var(--slab);border:1px solid var(--line);padding:9px
 @media (max-width:720px) and (orientation:portrait){.tg .fctl{top:calc(172px + var(--st))}.tg .rmo{top:calc(222px + var(--st))}}
 @media (min-height:471px){.tr{top:calc(146px + var(--st))}.tg .tr{top:calc(176px + var(--st))}}
 @media (min-height:471px){.cb .tr{top:calc(222px + var(--st));left:50%}}
+.tut .stp{margin-bottom:10px}.tut .sty{margin:0 0 9px}.tut .lead{margin:4px 0 10px}@media (min-width:721px){.tut .sty{display:inline-flex;margin-right:22px}}
+@media (max-width:720px) and (orientation:portrait){.fctl{top:calc(142px + var(--st))}.tg .fctl{top:calc(172px + var(--st))}.cmb{top:calc(194px + var(--st))}.cb .tr{top:calc(258px + var(--st))}.rmo{top:calc(194px + var(--st))}.tr{top:calc(194px + var(--st))}.tg .tr{top:calc(222px + var(--st))}.tg .rmo{top:calc(222px + var(--st))}.cb .tr{top:calc(258px + var(--st))}}
