@@ -4,7 +4,7 @@ import {NOISEP as NOISE} from './glsl.js';
 export const TONES=['#f0c6a8','#dba47c','#c08153','#94603d','#6f4730','#4b3022','#34231c'].map(c=>new T.Color(c));
 export const toneColor=t=>{const x=Math.min(.9999,Math.max(0,t))*(TONES.length-1),i=x|0;return TONES[i].clone().lerp(TONES[i+1],x-i)};
 export const BAKE_F=`precision highp float;varying vec3 vP,vN;varying vec2 vU;varying float vHead;
-uniform float uMode,uTone,uBrow,uBeard,uHairLo,uHairHi,uHairDen,uFem,uGlam,uShK,uGloss,uScar,uSlit,uAnk,uHand,uKnee,uTatA,uTatL,uTatC,uTatB,uLine;uniform vec3 uRt[120];uniform float uRn;uniform vec3 uLipC,uShC,uSkin,uHair,uAnkC,uAnkC2,uHandC,uHandC2,uKneeC;
+uniform float uMode,uTone,uBrow,uBeard,uHairLo,uHairHi,uHairDen,uFem,uGlam,uShK,uGloss,uScar,uSlit,uAnk,uHand,uKnee,uTatA,uTatL,uTatC,uTatB,uLine;uniform vec3 uRt[120];uniform float uRn;uniform vec2 uMc;uniform vec3 uLipC,uShC,uSkin,uHair,uAnkC,uAnkC2,uHandC,uHandC2,uKneeC;
 varying float vFin;uniform vec3 jE,jW,jK,jKn,jA,jT,jS,jH;uniform float hS,uHT;uniform vec3 jHd;
 ${NOISE}
 float band(float t,float n,float w){float f=fract(t*n);return sst(0.,.12,f)*sst(w+.12,w,f);}
@@ -83,20 +83,28 @@ void main(){vec3 p=vP,ap=vec3(abs(p.x),p.yz);float dv=abs(vU.y-.4833),u=vU.x;flo
   float st=clamp(den*(.62+.6*grain),0.,1.);
   col=mix(col,uHair*(.45+.35*grain),st);h+=st*grain*1.6;ro=mix(ro,.78,st);
   float bz=sst(.46,.34,q.y)*sst(.05,.25,q.z);float jaw=max(sst(.918,.93,u),sst(.075,.1,dv)*sst(.868,.885,u))*bz;float side=sst(.09,.115,dv)*sst(.84,.86,u)*sst(.42,.36,q.y)*step(0.,q.z);
-  float mus=bell(u,.8935,.0055)*sst(.034,.022,dv)*sst(.0015,.005,dv);float goat=sst(.921,.927,u)*sst(.03,.02,dv)*sst(.965,.95,u);float ch=bell(dv,.0285,.005)*sst(.89,.9,u)*sst(.935,.925,u);
-  float bd=uBeard<.5?0.:uBeard<1.5?mus*.45:uBeard<2.5?max(max(goat,mus),ch):uBeard>5.5?max(bell(u,.8924,.0066)*sst(.036,.027,dv)*(.7+.3*sst(.0,.005,dv)),bell(dv,.0290,.0050)*sst(.893,.899,u)):uBeard>4.5?max(bell(u,.8928,.0062)*sst(.036,.025,dv)*(.6+.4*sst(.0,.005,dv)),bell(dv,.0295,.005)*sst(.889,.895,u)*sst(.914,.904,u)):uBeard>3.5?max(max(bell(u,.8925,.0068)*sst(.037,.026,dv)*(.55+.45*sst(.0,.006,dv)),bell(dv,.0305,.0048)*sst(.89,.896,u)*sst(.912,.902,u)*.9),0.):max(mus*1.1,ch);
-  bd*=face*sst(-.02,.08,q.y+q.z*.35);
-  // jawline beard: a dense band along the edge of the jaw and under the chin, the front of the chin left clean
-  // chin beard: full on the point of the chin with a patch up to the lip, joined to the mustache by thin sides
-  // connected goatee: mustache running down both sides of the mouth into a full chin, with a soul patch
-  if(uBeard>5.5){float wb=(vn(p*220.)-.5)*.03;float cb=sst(-.30,-.355,q.y+wb+qa*qa*.5)*sst(.262,.205,qa+wb)*sst(-.62,-.53,q.y)*sst(.2,.34,q.z);cb=max(cb,sst(.075,.02,qa+(-.235-q.y)*.25+wb)*sst(-.222,-.25,q.y+wb*.5)*sst(.5,.6,q.z)*.75);cb=max(cb,bell(qa,.180,.024)*sst(-.10,-.16,q.y)*sst(-.44,-.38,q.y)*sst(.36,.46,q.z)*1.05);bd=max(bd*1.35,cb*1.2*face*step(dv,.3));
-   // rounded line-up: the top edge rolls over and down at the corners of the mouth instead of ending in points
-   float te=-.092-.010*sst(.03,.0,qa)-.150*pow(min(qa/.212,1.3),3.0)+wb*.25;bd*=sst(te+.010,te-.012,q.y);}
-  else if(uBeard>4.5){float wb=(vn(p*220.)-.5)*.03;float cb=sst(-.3,-.37,q.y+wb+qa*qa*.8)*sst(.245,.17,qa+wb)*sst(-.62,-.53,q.y)*sst(.2,.36,q.z);cb=max(cb,sst(.05,.025,qa)*sst(-.235,-.26,q.y)*sst(.5,.6,q.z)*.85);cb=max(cb,bell(qa,.175,.03)*sst(-.16,-.2,q.y)*sst(-.42,-.36,q.y)*sst(.4,.5,q.z)*.7);bd=max(bd*1.2,cb*1.1*face*step(dv,.3));}
-  else if(uBeard>3.5){float wb=(vn(p*220.)-.5)*.035,ye=mix(-.2,-.35,sst(.0,.42,q.z))-.02*sst(.12,.0,qa);float jl=sst(ye+.045,ye-.045,q.y+wb)*sst(-.64,-.54,q.y)*sst(-.02,.12,q.z);jl=max(jl,sst(.05,.12,q.z)*sst(.27,.17,q.z+wb)*sst(.32,.36,qa)*sst(.2,.05,q.y)*.75);bd=max(bd*1.25,jl*1.15*face*step(dv,.3));}
-  // full beard and stubble: one unbroken shape from the sideburns down the jaw, round the chin and up into the mustache, thinning at the cheek line
-  else if((uBeard>2.5&&uBeard<3.5)||(uBeard>.5&&uBeard<1.5)){float wb=(vn(p*200.)-.5)*.045+(vn(p*70.)-.5)*.03,ye=mix(-.10,-.255,sst(.05,.52,q.z));float fb=sst(ye+.05,ye-.07,q.y+wb)*sst(-.66,-.55,q.y)*sst(-.03,.10,q.z);float sb=sst(.03,.12,q.z)*sst(.30,.19,q.z+wb)*sst(.31,.35,qa)*sst(.22,.06,q.y)*sst(-.2,-.1,q.y)*.85;
-   float lip=sst(.010,.004,abs(u-.9035))*sst(.034,.026,dv);fb=max(fb,sb)*(1.-lip);fb=max(fb,bell(qa,.185,.032)*sst(-.10,-.17,q.y)*sst(-.44,-.36,q.y)*sst(.36,.48,q.z));fb*=1.-lip*.8;bd=max(bd,fb*(uBeard<1.5?.42:1.12)*face*step(dv,.3));}
+  // ---- facial hair. Everything round the mouth is cut from one connected goatee: a mustache whose top edge rolls over and down at the corners of the mouth,
+  // thin sides, and a full chin with a soul patch. 1 goatee, 2 mustache, 3 chin beard, 4 full, 5 jawline, 6 stubble
+  float bd=0.;if(uBeard>.5){
+   float fz=face*step(dv,.3),wb=(vn(p*220.)-.5)*.03;
+   // my, ma: the same place on a face whose mouth is neither smiling nor wider than usual
+   float ma=qa*mix(1.,.1847/uMc.y,sst(-.46,-.34,q.y)),my=q.y-(uMc.x+.1887)*pow(min(ma/.185,1.),2.)*sst(-.40,-.20,q.y);
+   float te=-.092-.010*sst(.03,.0,ma)-.150*pow(min(ma/.212,1.3),3.0)+wb*.25,ed=sst(te+.010,te-.012,my);
+   float mu=max(bell(u,.8924,.0066)*sst(.036,.027,dv)*(.7+.3*sst(.0,.005,dv)),bell(dv,.0290,.0050)*sst(.893,.899,u))*1.35*face*sst(-.02,.08,q.y+q.z*.35)*ed;
+   float sd=bell(ma,.180,.024)*sst(-.10,-.16,my)*sst(-.44,-.38,q.y)*sst(.36,.46,q.z)*1.26*fz*ed;
+   float cn=sst(-.30,-.355,q.y+wb+qa*qa*.5)*sst(.262,.205,qa+wb)*sst(-.62,-.53,q.y)*sst(.2,.34,q.z);
+   cn=max(cn,sst(1.15,.25,length(vec2(qa/.062,(q.y+.275)/.050))+wb*6.)*sst(.5,.6,q.z)*.75)*1.2*fz;
+   float gt=max(mu,max(sd,cn));
+   if(uBeard<1.5)bd=gt*(1.+.25*sst(-.32,-.37,q.y));
+   // on its own the mustache ends in a soft round tip level with the corners of the mouth
+   else if(uBeard<2.5)bd=max(mu,sd*.9)*sst(.046,.030,length(vec2(max(ma-.150,0.),min(my+.178,0.)*1.15))+wb*.2);
+   else if(uBeard<3.5)bd=cn*(1.+.25*sst(-.32,-.37,q.y));
+   // full beard and stubble: one unbroken shape from the sideburns down the jaw and round the chin into the goatee, thinning at the cheek line
+   else if(uBeard<4.5||uBeard>5.5){float w2=(vn(p*200.)-.5)*.045+(vn(p*70.)-.5)*.03,ye=mix(-.10,-.255,sst(.05,.52,q.z));float fb=sst(ye+.05,ye-.07,q.y+w2)*sst(-.66,-.55,q.y)*sst(-.03,.10,q.z);float sb=sst(.03,.12,q.z)*sst(.30,.19,q.z+w2)*sst(.31,.35,qa)*sst(.22,.06,q.y)*sst(-.2,-.1,q.y)*.85;
+    float lip=sst(.010,.004,abs(u-.9035))*sst(.034,.026,dv);fb=max(fb,sb)*(1.-lip)*fz;bd=uBeard>5.5?max(gt*.40,fb*.42):max(gt,fb*1.12);}
+   // jawline: a dense band along the edge of the jaw and under the chin, joined to the mustache by the thin sides
+   else{float w2=(vn(p*220.)-.5)*.035,ye=mix(-.2,-.35,sst(.0,.42,q.z))-.02*sst(.12,.0,qa);float jl=sst(ye+.045,ye-.045,q.y+w2)*sst(-.64,-.54,q.y)*sst(-.02,.12,q.z);jl=max(jl,sst(.05,.12,q.z)*sst(.27,.17,q.z+w2)*sst(.32,.36,qa)*sst(.2,.05,q.y)*.75);bd=max(max(mu,sd),jl*1.15*fz);}
+  }
   float gb=vn(p*vec3(1300.,900.,1300.));bd=clamp(bd*(.5+.75*gb),0.,1.);col=mix(col,uHair*(.5+.3*gb),bd*.92);h+=bd*gb*2.;ro=mix(ro,.7,bd);}
  // ---- tattoos
  float an=atan(p.z-mix(jS.z,jW.z,tu*.5),ap.x)/6.283;float ink=0.;
