@@ -1,5 +1,5 @@
 import {SIGS as SG} from './anim.js';
-import {FIRST} from './presets.js';
+import {FIRST,reHair} from './presets.js';
 const O=(t,f,n,x)=>({t,f,n,x});
 const by=(c,...k)=>k.reduce((s,i)=>s+(c.by[i]||0),0);
 export const OBJ={
@@ -56,7 +56,7 @@ export const npc=(l,st)=>{const b=Math.min(9,1.5+l*.72);return st=='box'?{pow:b+
 export const UNLOCK={}; // every look is open from the start
 const KEY='fade-save-1';
 export const save={me:null,mine:[],act:0,xp:0,lvl:1,sp:0,st:{pow:3,spd:3,stm:3,def:3,chin:3},prog:0,stars:{},drills:{},w:0,l:0,ko:0,pick:FIRST,set:{q:null,m:.55,s:.9}};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(save,s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(save,reHair(s))}catch(e){}
 export const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 export function gain(x){save.xp+=x;let up=0;while(save.xp>=need(save.lvl)&&save.lvl<30){save.xp-=need(save.lvl);save.lvl++;save.sp+=2;up++}store();return up}
 

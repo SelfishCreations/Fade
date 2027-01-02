@@ -1,3 +1,4 @@
+import {reHair} from './presets.js';
 import * as T from 'three';
 import {NOISE,RIM,rimU,WEAVE} from './glsl.js';
 import {LAMPS,lampU} from './light.js';
@@ -6,7 +7,7 @@ import {makeBelt,holdBelt,freeBelt} from './belts.js';
 import {attire,MARB,LUXI} from './attire.js';import {drawPrint} from './prints.js';
 // material variants: the same mesh and shader, a different surface
 export const FAB=['satin','velvet','mesh','foil','camo','marble','leopard','sequin','croc'],GLV=['leather','patent','suede','carbon','chrome'];
-const FACE_ON=new Set(['bantu','long','locs','freeform','ponytail','wild','chunkylocs','shortlocs','sidelocs']);
+const FACE_ON=new Set(['bantu','long','locs','freeform','wild','chunkylocs','shortlocs','sidelocs']);
 export const VIEW={cam:null,q:1,eco:0,n:0}; // eco: the lighter way of drawing the same picture; n: frame count, so the heavy steps take turns
 
 import {toneColor,BAKE_F,BAKE_V} from './skin.js';
@@ -80,7 +81,7 @@ function geo(P,N,t,ix,L=[]){const g=new T.BufferGeometry(),vi=B[t+'.vi'];g.setAt
 
 
 const col=c=>new T.Color(c),quad=[];
-export const ACC={hair:['bald','buzz','twists','locs','afro','cornrows','mohawk','curls','ponytail','wild','long','bushy','freeform','bantu','taper','bigcurls','shortlocs','ringlets','sidelocs','chunkylocs','locpony'],beard:['none','stubble','goatee','full','jawline','chin','circle'],tat:['none','tribal','geometric','smoke','full'],top:['none','tank','rash','bra','tee','vest'],hands:['wraps','gloves','mma','bare'],ankles:['none','wraps','shins','boots'],style:['muay','kick','box']};
+export const ACC={hair:['bald','buzz','locs','afro','mohawk','curls','wild','long','bushy','freeform','bantu','taper','bigcurls','shortlocs','ringlets','sidelocs','chunkylocs','locpony'],beard:['none','stubble','goatee','full','jawline','chin','circle'],tat:['none','tribal','geometric','smoke','full'],top:['none','tank','rash','bra','tee','vest'],hands:['wraps','gloves','mma','bare'],ankles:['none','wraps','shins','boots'],style:['muay','kick','box']};
 // The skin is painted on flat pieces that meet at seams. Seen from a distance the picture and the bump map are sampled a few pixels past those edges, so the paint is carried on 60 pixels beyond every piece; otherwise the background shows as thin lines down the spine, the scalp and across the shoulder blades.
 let BL=null;function bleed(rd,out,g,size){const FV='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(f,u)=>new T.ShaderMaterial({uniforms:u,vertexShader:FV,fragmentShader:'varying vec2 v;uniform sampler2D a,b;uniform float st,px;'+f,depthTest:false,depthWrite:false});
  BL??={cam:new T.Camera(),mask:new T.ShaderMaterial({uniforms:{uOff:{value:new T.Vector2()}},vertexShader:BAKE_V,fragmentShader:'void main(){gl_FragColor=vec4(128./255.,128./255.,1.,1.);}',side:T.DoubleSide,depthTest:false,depthWrite:false}),
@@ -96,8 +97,8 @@ let BL=null;function bleed(rd,out,g,size){const FV='varying vec2 v;void main(){v
 // where each loc of the parted ponytail grows from, as directions out of the middle of the head; the skin paint and the hair both use it
 const ROOTS=(()=>{const o=[],n=174;for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,a=i*2.39996+.35*Math.sin(i*12.9898),r=Math.sqrt(1-y*y),v=new T.Vector3(Math.cos(a)*r,y,Math.sin(a)*r);const S=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},Z=-.02+v.z*.62,l0=.30+.40*S(.18,.62,Z);if(.5+v.y*.58-(l0+(.02-l0)*S(-.05,-.42,Z))<.005)continue;o.push(v)}return o.slice(0,120)})();
 function bake(rd,g,c,J,j,size){
- const fem=c.g=='f'?1:0,H=c.hair||{},st=H.style||'twists';
- const hs={bald:[0,.001,0],buzz:[0,.14,.85],twists:[.05,.34,1],locs:[0,.12,1],afro:[0,.2,1],cornrows:[0,.1,.75],mohawk:[.12,.4,.6],curls:[.04,.32,1],ponytail:[0,.03,1],wild:[0,.16,1],long:[0,.12,1],bushy:[0,.2,1],freeform:[0,.13,1],bantu:[0,.05,1],taper:[0,.07,1],bigcurls:[0,.05,1],shortlocs:[0,.05,1],ringlets:[0,.05,1],sidelocs:[0,.05,.82],chunkylocs:[0,.05,1],locpony:[0,.09,1]}[st];
+ const fem=c.g=='f'?1:0,H=c.hair||{},st=H.style||'taper';
+ const hs={bald:[0,.001,0],buzz:[0,.14,.85],locs:[0,.12,1],afro:[0,.2,1],mohawk:[.12,.4,.6],curls:[.04,.32,1],wild:[0,.16,1],long:[0,.12,1],bushy:[0,.2,1],freeform:[0,.13,1],bantu:[0,.05,1],taper:[0,.07,1],bigcurls:[0,.05,1],shortlocs:[0,.05,1],ringlets:[0,.05,1],sidelocs:[0,.05,.82],chunkylocs:[0,.05,1],locpony:[0,.09,1]}[st];
  const fade=H.fade??1;const v=n=>({value:n}),ab=i=>{const a=j(i).clone();a.x=Math.abs(a.x);return a};
  const u={uMode:v(0),uTone:v(c.tone),uSkin:v(toneColor(c.tone)),uHair:v(col(H.root||H.color||'#0d0a09')),uBrow:v(c.browT??1),uBeard:v(ACC.beard.indexOf(c.beard||'none')),uHairLo:v(hs[0]*fade),uHairHi:v(hs[1]*fade+.002),uHairDen:v(hs[2]),uFem:v(fem),uGlam:v(c.glam||0),uLipC:v(col(c.lipC||'#a8323c')),uShC:v(col(c.shdC||'#6b3f35')),uShK:v(c.shdK??.45),uGloss:v(c.gloss??1),uScar:v(c.scar||0),uRt:v(Array.from({length:120},(_,i)=>ROOTS[i]||new T.Vector3(9,9,9))),uRn:v(H.style=='locpony'?ROOTS.length:0),uSlit:v(c.slit?1:0),
  uAnk:v(c.ankles=='none'||!c.ankles||c.ankles=='boots'?0:c.ankles=='shins'?2:1),uAnkC:v(col(c.ankC||'#e8e4da')),uAnkC2:v(col(c.ankC2||c.ankC||'#e8e4da')),uHand:v(c.hands=='wraps'?1:c.hands=='mma'?2:0),uHandC:v(col(c.handC||'#f0c02a')),uHandC2:v(col(c.handC2||c.handC||'#f0c02a')),uKnee:v(c.knee?1:0),uKneeC:v(col(c.kneeC||'#15171b')),
@@ -164,7 +165,7 @@ export class Body{
   this.u={uBruise:{value:0},uSweat:{value:.35},uHideH:{value:0},uBoot:{value:0},uTuck:{value:0},uLc:{value:Array.from({length:8},()=>new T.Vector4())},uSk:{value:.026},uHem:{value:new T.Vector4()},uTop:{value:new T.Vector4()},jW:{value:V()},jWd:{value:V()},uCut:{value:0},uSway:{value:V()},uFlash:{value:new T.Color(0,0,0)},...SW};
   this.set(cfg)}
  dispose(){this.dropBelts();this.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});this.rts?.forEach(r=>r.dispose());this.skel?.boneTexture?.dispose();this.group.clear();this.tex?.dispose();this.ptx?.dispose();this.ptx=null;this.robe=null;this.gearM=null;this.hoodU=null}
- set(c){c=geared(c);this.dispose();this.lm=[];this.cfg=c;const P=this.P=shape(c),N=this.N=normals(P,B['body.vi'],B['body.ix']);const s=c.ht/1.8;
+ set(c){c=geared(reHair(c));this.dispose();this.lm=[];this.cfg=c;const P=this.P=shape(c),N=this.N=normals(P,B['body.vi'],B['body.ix']);const s=c.ht/1.8;
   const j=i=>V(P[(NV+i)*3],P[(NV+i)*3+1],P[(NV+i)*3+2]);this.J=Array.from({length:NJ},(_,i)=>j(i));const J=this.J;
   // how wide and deep the body is at each height, so hanging arms rest beside it and not inside it
   // the rib cage as rows of ovals in the chest's own frame, so arms can lie across it and never go inside
@@ -312,7 +313,7 @@ export class Body{
     if(p.y<hj.y+HT*.1){const k=Math.min(1,(hj.y+HT*.1-p.y)/(.1*s)),fw=lump>1,z=fw?hj.z+(.012+.075*k)*s+lift:hj.z-(.055+.085*k)*s-lift;if(fw?p.z<z:p.z>z)p.z+=(z-p.z)*(fw?.24:.6);p.x+=(hj.x+(smooth?Math.sign(p.x-hj.x)||1:sd)*Math.max(smooth?0:.012*s,Math.min(Math.abs(p.x-hj.x)*1.03,.14*s))-p.x)*.6}}
    G.tube(pts,t=>r*(t>.9?.55:1)*(smooth?1:lump?.82+.2*Math.sin(t*21+ph)+.13*Math.sin(t*47+ph*3.1):.9+.18*Math.sin(t*34+ph)),smooth?3:5,hc,lump?[.86,0,1]:hairM,5,lump?.075:.05,shd||((t,k)=>smooth?sh*(.85+.4*t):.65+.6*t+.3*Math.sin(t*38+k*6.28)))};
   const hair0=G.i.length;
-  const st0=c.durag?'none':H.style||'twists';
+  const st0=c.durag?'none':H.style||'taper';
   /* Long hair meets the body. From the jaw down every strand is walked along its own length: where it would go into the neck, shoulders, chest or back it slides over the surface instead,
      and there it is carried by the same bones as the skin under it, so it stays lying on top however the head and shoulders move */
   {const pad=({bra:.013,tank:.013,rash:.009,tee:.019,vest:.021}[c.top]||0)*s,Yt=hj.y-HT*.16,nv=13380,cl=.026*s,H3=(x,y,z)=>(x+512)*1048576+(y+512)*1024+z+512,gr=new Map(),ok=new Uint8Array(nv);
@@ -345,8 +346,7 @@ export class Body{
     /* ease the bend where it first touches */for(let q=0;q<2;q++)for(let i=i0;i<n-1;i++){const m=pts[i-1].clone().add(pts[i+1]).multiplyScalar(.5);m.lerp(pts[i],.5);const f=near(m,null),rad=typeof r=='function'?r(i/(n-1)):r,c0=pad+rad*.8+.001*s;if(f<c0)m.addScaledVector(nr,c0-f);overHood(m,rad);pts[i].copy(m)}
     const v0=G.b.length;tube.call(G,pts,r,sides,color,mat,bone,sway,tw);
     for(let i=i0;i<n;i++){const e=wts[i];if(!e||!e[1]||e[0]<=0)continue;const k=e[0],T0=e[1].reduce((a,z)=>a+z[1],0),m=new Map([[5,1-k]]);for(const[b,w]of e[1])m.set(b,(m.get(b)||0)+w/T0*k);const a=[...m].filter(z=>z[1]>.004).sort((x,y)=>y[1]-x[1]).slice(0,4);for(let j=0;j<=sides;j++){const vi2=v0+i*(sides+1)+j;G.w[vi2]=a;G.s[vi2]*=1-.8*k}}}}
-  const st=c.durag?'none':H.style||'twists',L=(H.len??.5);
-  if(st=='twists')for(const e of spaced(250,.0088*s,e=>e.h>.0&&e.y>.3+.33*(H.fade??1)))strand(e,(.022+.05*L)*(.7+R()*.55)*s,.0054*s,9,.34,.9,7,5,.012);
+  const st=c.durag?'none':H.style||'taper',L=(H.len??.5);
   if(st=='locs'&&L>1)for(const e of spaced(190,.0105*s,e=>e.h>.02))drape(e,(.14+.24*L)*(.8+R()*.35)*s,.0058*s,2.5,0);else if(st=='locs')for(const e of spaced(150,.012*s,e=>e.h>.03))strand(e,(.1+.24*L)*(.85+R()*.3)*s,.0056*s,7,.42,.35,12,5,.055);
   // bantu knots on locs: four fat knots across the crown, the front locs pulled up into them, everything else hanging long
   if(st=='bantu'){const cen=V(hj.x,hj.y+HT*.5,hj.z),sc=spaced(1100,.0016*s),near=d=>{let b=-9,o=null;for(const e of sc){const k=e.p.clone().sub(cen).normalize().dot(d);if(k>b){b=k;o=e}}return o},b0=new T.Color(hc),lt=b0.r*.3+b0.g*.6+b0.b*.1>.03,tint=()=>{const c=b0.clone(),h={};c.getHSL(h);c.setHSL((h.h+(lt?(R()-.35)*.035:0)+1)%1,h.s*(.85+R()*.25),h.l*(.72+R()*.6));return '#'+c.getHexString()},dk=(ln,a)=>(t,k)=>(lt?.16+.84*ss(0,ln,t):.7+.3*t)*(.84+.22*Math.sin(t*a+k*6.28)+.1*Math.sin(t*a*2.3)),M=[.84,0,1];
@@ -442,10 +442,6 @@ export class Body{
   if(st=='wild')for(const e of spaced(330,.0076*s,e=>e.h>.01))strand(e,(.06+.13*L)*(.55+R()*.9)*s,.0036*s,5,.13,1.5,8,4,.03);
   if(st=='mohawk')for(const e of spaced(130,.0075*s,e=>Math.abs(e.p.x-hj.x)<.02*s&&e.h>.05))strand(e,(.035+.05*L)*(.85+R()*.3)*s,.005*s,5,-.02,.3,5,5,.01);
   if(st=='afro')for(const e of spaced(420,.0062*s,e=>e.h>.02))strand(e,(.03+.05*L)*(.9+R()*.15)*s,.0085*s,14,-.01,.5,4,4,.004);
-  if(st=='cornrows'||st=='ponytail'){const n=9;for(let r=0;r<n;r++){const x0=(r/(n-1)-.5)*2;const pts=[];for(let i=0;i<=22;i++){const t=i/22,th=.95-t*(2.35),dir=V(x0*.8*Math.sin(Math.min(1,.45+t)*2.2),Math.cos(th)*1,Math.sin(th)*1).normalize();const o=V(hj.x,hj.y+HT*.5,hj.z);let best=-1,bp=null;for(const e of this._sc||(this._sc=spaced(900,.002*s))){const k=e.p.clone().sub(o).normalize().dot(dir);if(k>best){best=k;bp=e}}const rr=bp.p.distanceTo(o)*best;pts.push(o.clone().addScaledVector(dir,rr+.002*s))}
-    if(st=='cornrows'){const e=pts[22].clone();for(let i=1;i<5;i++)pts.push(e.clone().add(V(0,-.02*i*s*(1+L),-.004*i*s)))}
-    G.tube(pts,t=>(.0062+.0014*Math.sin(t*95))*s,6,hc,hairM,5,st=='cornrows'?.01:0,(t,k)=>.75+.4*Math.sin(t*95+k*6))}delete this._sc;
-   if(st=='ponytail'){const o=V(hj.x,hj.y+HT*.82,hj.z-HT*.52);G.ball(o,.02*s,c.shC2||'#f2c321',clothM,5);for(let k=0;k<26;k++){const pts=[],p=o.clone().add(V((R()-.5)*.016*s,(R()-.5)*.016*s,0)),v=V((R()-.5)*.3,.25,-1);const n=14;for(let i=0;i<=n;i++){pts.push(p.clone());v.y-=.32;v.normalize();p.addScaledVector(v,(.13+.25*L)*s/n)}G.tube(pts,t=>.0062*s*(1-t*.5),5,hc,hairM,5,.09,(t,q)=>.7+.5*Math.sin(t*60+k))}}}
   delete G.tube;{const N=G.i.length;this.hairN=G.hn=N-hair0;G.th=this.hairN>3000?G.thin(hair0):null;this.thN=G.th?.length||0;G.i=G.i.slice(hair0).concat(G.i.slice(0,hair0))}
   // gloves
   for(const sd of [0,1]){const w=J[sd?17:11],k3=J[sd?32:28],id=J[sd?33:29],pk=J[sd?34:30],y=k3.clone().sub(w).normalize(),x=id.clone().sub(pk).normalize();const z=V().crossVectors(x,y).normalize();x.crossVectors(y,z).normalize();if(!sd)z.negate();/* the side the fingers curl to */const fl=!sd;
@@ -491,7 +487,7 @@ export class Body{
    const bind=(t,w,r,fn)=>st(S0.clone().addScaledVector(dr,ln*t-w/2),S0.clone().addScaledVector(dr,ln*t+w/2),q=>r*(Math.abs(q-.5)>.42?.86:1),lite?6:10,fn);bind(.10,.011*s,.0158*s,(t,k)=>cord(Bc,Math.round(t*6),k));bind(.55,.020*s,.0142*s,broc);bind(.97,.011*s,.0158*s,(t,k)=>cord(Bc,Math.round(t*6),k));
    // tassel
    const nT=lite?13:22;for(let k=0;k<nT;k++){const a=k*2.4,rr=.0095*s*Math.sqrt((k+.5)/nT),p=S1.clone().add(V(Math.cos(a)*rr,Math.sin(a)*rr*.8,0)),v=dr.clone().add(V(Math.cos(a)*.24,Math.sin(a)*.16,0)),o=[],ll=.0155*s*(.86+R()*.3);for(let i=0;i<=8;i++){o.push(p.clone());v.y-=.24;v.normalize();p.addScaledVector(v,ll);p.z=Math.min(p.z,S1.z+.012*s)}G.tube(o,t=>(.0021+.0006*(t>.85))*s,lite?3:4,k%3==0?'#d9a441':k%3==1?c.hbC||'#f2c321':c.hbC2||'#c4442f',clothM,5,.07)}}
-  else if(c.headband=='wide'&&!['bald','buzz','cornrows','mohawk','ponytail','taper','curls','twists','locpony','afro','bushy','bigcurls','chunkylocs','wild'].includes(H.style)){/* a broad soft band over the top of the head, sitting on the hairline, its ends lost in the hair behind the ears */
+  else if(c.headband=='wide'&&!['bald','buzz','mohawk','taper','curls','locpony','afro','bushy','bigcurls','chunkylocs','wild'].includes(H.style)){/* a broad soft band over the top of the head, sitting on the hairline, its ends lost in the hair behind the ears */
    const O=V(hj.x,hj.y+HT*.5,hj.z-HT*.02),tr=[];for(let i=0;i<ix.length;i+=3){const t=[vi[ix[i]],vi[ix[i+1]],vi[ix[i+2]]];if(t.every(v=>v<13380&&B.sj[v*4]==5&&P[v*3+1]>O.y-HT*.15))tr.push(...t)}
    const A=V(),e1=V(),e2=V(),h=V(),tv=V(),q=V(),cast=d=>{let bt=0;for(let i=0;i<tr.length;i+=3){A.fromArray(P,tr[i]*3);e1.fromArray(P,tr[i+1]*3).sub(A);e2.fromArray(P,tr[i+2]*3).sub(A);h.crossVectors(d,e2);const dt=e1.dot(h);if(Math.abs(dt)<1e-12)continue;tv.subVectors(O,A);const u=tv.dot(h)/dt;if(u<0||u>1)continue;q.crossVectors(tv,e1);const v=d.dot(q)/dt;if(v<0||u+v>1)continue;const t=e2.dot(q)/dt;if(t>bt)bt=t}return bt};
    const nu=40,nv=8,rad=[],dir=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const a=(i/nu-.5)*3.3,w=(j/nv-.5)*2,sd=Math.abs(Math.sin(a)),th=.96-.86*sd*sd*sd+w*(.25-.07*sd),d=V(Math.sin(a),Math.cos(a)*Math.cos(th),Math.cos(a)*Math.sin(th)-.16*sd*sd+w*.17*sd).normalize();dir.push(d);rad.push(Math.min(cast(d)||HT*.5,HT*.60))}
@@ -505,7 +501,7 @@ export class Body{
   else if(c.headband=='band'||c.headband=='wide'){/* on short hair there is nothing to hide the ends of a wide band, so it goes all the way round */const wd=c.headband=='wide',by=wd?.655:.612;/* a soft sweatband across the forehead. The front lies over the hair, the sides and back sit down on the scalp under it */
    const n=72,m=7,oz=hj.z+HT*.02,hh=(wd?.0255:.0165)*s,R=[],fs=[];for(let j=0;j<m;j++)fs.push(headRing(by+(j/(m-1)*2-1)*hh/HT,0,wd?.05:-.03));
    const hr=new Float32Array(n);for(let i=0;i<G.p.length;i+=3){const y=G.p[i+1],yc=hj.y+HT*by;if(Math.abs(y-yc)>hh*1.1)continue;const x=G.p[i]-hj.x,z=G.p[i+2]-oz,k=((Math.atan2(z,x)/6.2832+1)%1*n)|0,r=Math.hypot(x,z);for(const e of [-1,0,1])hr[(k+e+n)%n]=Math.max(hr[(k+e+n)%n],r)}
-   if(['twists','curls','taper','mohawk','cornrows','afro'].includes(H.style)){const keep=[],q3=V(),t3=V();for(const t of G.tb){const [a0,b0,v,,sd]=t;q3.set(0,0,0);for(let k=0;k<sd;k++)q3.add(t3.fromArray(G.p,(v+k)*3));q3.divideScalar(sd);const fz=ss(-.1,.5,Math.sin(Math.atan2(q3.z-oz,q3.x-hj.x)));if(Math.abs(q3.y-(hj.y+HT*by))<hh*1.15||q3.y<hj.y+HT*by&&q3.y>hj.y+HT*.4&&fz>.5){for(let e=a0;e<b0;e++)G.i[e]=G.i[a0]}else keep.push(t)}G.tb=keep}
+   if(['curls','taper','mohawk','afro'].includes(H.style)){const keep=[],q3=V(),t3=V();for(const t of G.tb){const [a0,b0,v,,sd]=t;q3.set(0,0,0);for(let k=0;k<sd;k++)q3.add(t3.fromArray(G.p,(v+k)*3));q3.divideScalar(sd);const fz=ss(-.1,.5,Math.sin(Math.atan2(q3.z-oz,q3.x-hj.x)));if(Math.abs(q3.y-(hj.y+HT*by))<hh*1.15||q3.y<hj.y+HT*by&&q3.y>hj.y+HT*.4&&fz>.5){for(let e=a0;e<b0;e++)G.i[e]=G.i[a0]}else keep.push(t)}G.tb=keep}
    const ctr=i=>i/n*6.2832,rr=(j,i)=>{const p=fs[j](ctr(i));return Math.hypot(p.x-hj.x,p.z-oz)};for(let j=0;j<m;j++){const r=[];for(let i=0;i<n;i++)r.push(rr(j,i));R.push(r)}
    let pd=[];for(let i=0;i<n;i++){const w=ss(.30,.80,Math.sin(ctr(i)));pd.push(.0016*s+w*Math.max(.0012*s,Math.min(.017*s,hr[i]-R[3][i]+.001*s)))}for(let q=0;q<5;q++)pd=pd.map((v,i)=>(pd[(i+1)%n]+2*v+pd[(i+n-1)%n])/4);
    for(let q=0;q<4;q++)for(const r of R){const t=[...r];for(let i=0;i<n;i++)r[i]=Math.max(t[i],(t[(i+1)%n]+2*t[i]+t[(i+n-1)%n])/4)}
