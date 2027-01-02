@@ -248,10 +248,25 @@ sig('haymaker','overhand','Haymaker',1.45,{lunge:.5,rng:1.2,push:.8});sig('liver
 sig('typhoon','head','Taipei Typhoon',1.35,{lunge:.42,rng:1.34,push:.9});sig('bigd','overhand','The Big D Drop',1.3,{lunge:.55,rng:1.22,push:.9});sig('fifth','flyknee','Fifth Gear',.86,{lunge:.95,rng:1.5,rc:.46,push:.9});sig('rotation','upper','Heavy Rotation',1.4,{lunge:.5,rng:1.1,push:.6});sig('eazy','backfist','Eazy Does It',1.05,{lunge:.42,rng:1.25,push:.9});sig('bankroll','cross','Bankroll Breaker',1.55,{lunge:.6,rng:1.3,push:.9});sig('letter','elbow','Letter of the Law',1.45,{lunge:.62,rng:1.15,push:.8});sig('locamotion','front','Loca Motion',1.3,{lunge:.5,rng:1.36,push:1});sig('ransom','bodyhook','King\'s Ransom',1.5,{lunge:.56,rng:1.14,push:.5});
 sig('cashout','superman','Cash Out',1.2,{lunge:.85,rng:1.5,push:.9});sig('doublex','spin','Double X',1.12,{lunge:.5,rng:1.4,push:1});sig('brushfire','knee','Brushfire',1.35,{lunge:.72,rng:1.2,push:.8});sig('sweep','low','Savoy Sweep',1.5,{lunge:.5,rng:1.3,push:.35});sig('flow','body','Flow State',1.3,{lunge:.5,rng:1.36,push:.8});
 export const SIGS=['flyknee','spin','blackout','haymaker','liver','money','cyclone','typhoon','bigd','fifth','rotation','eazy','bankroll','letter','locamotion','ransom','cashout','doublex','brushfire','sweep','flow','roo','taper','deuces','menace','destroyer','twopiece','eclipse','xspot','cobbler','sirens','freak','ring','boss','bruise','breeze','mamma','bakbak','superman'];
+// the boxer's special: jab, cross, lead hook, thrown as one. Each punch has its own moment to land (ch), and the hook is the one that puts them down
+{const J=MOVES.jab.k,C=MOVES.cross.k,H=MOVES.hook.k,G={rh:[-.07,.03,.18],re:[-.7,-.9,-.1]};
+ MOVES.triple={n:'Jab, Cross, Lead Hook',limb:'lh',at:'head',arc:1,hk:1,sp:1,fl:1,su:.72,ac:.07,rc:.44,dmg:16,rng:1.16,lunge:.62,st:0,stun:.8,push:.8,kd:1,k:[
+  [.07,0,{hip:[0,-.12,.02],hr:[-.66,.06,0],ch:[-.08,.16,0],lh:[.1,.02,.24],...G,aim:0}],
+  [.17,1,{...J[1][2],...G,hip:[.03,-.09,.12],lf:[.11,0,.28],aim:1,lt:1.3}],
+  [.215,0,{...J[2][2],...G,hip:[.03,-.09,.12],aim:.8,lt:1.3}],
+  [.31,0,{hip:[-.03,-.14,.08],hr:[-.86,.08,0],ch:[-.3,.18,-.06],lh:[.11,.03,.25],le:[.6,-1,0],rh:[-.15,.0,.08],re:[-.9,-.5,-.4],lt:.2,aim:0}],
+  [.42,1,{...C[1][2],hip:[-.01,-.1,.14],lh:[.09,.03,.18],le:[.6,-1,0],lf:[.11,0,.32]}],
+  [.47,0,{...C[2][2],hip:[-.01,-.1,.14],lh:[.1,.02,.18],aim:.7}],
+  [.57,0,{...H[0][2],hr:[-.05,.08,0],ch:[.42,.18,.06],hip:[.05,-.16,.1],rh:[-.08,.02,.2],re:[-.7,-.9,-.1],rr:[.3,-.3],aim:0,lt:.2,rt:.2}],
+  [.65,0,{...H[1][2],hip:[.05,-.14,.12]}],
+  [.72,1,{...H[2][2],hip:[.04,-.1,.15],lf:[.11,0,.34]}],
+  [.8,0,{...H[3][2],ch:[-.46,.14,-.06],hip:[.04,-.1,.14]}],
+  [.98,0,{...H[4][2]}]]}}
 for(const k in MOVES){const v=MOVES[k];v.id=k;v.dur=v.su+v.ac+v.rc;v.K=v.k.map(([t,e,o])=>[t,e,{...o,_:mk(o)},mask(o)]);
  // a round kick that lands stops on the target, wrapped round the far side, and comes back the way it went in. Only a miss swings on through
  if(v.sh){const c=v.k.findIndex(q=>q[0]>=v.su-.005),K=v.k,hit=K[c][2],R=v.dur-v.su,back=(j,q,o)=>[v.su+R*q,0,{...K[j][2],aim:0,...o}],kk=[...K.slice(0,c+1),[v.su+Math.min(.1,R*.24),0,{...hit}],back(c-1,.46,{hip:K[c][2].hip,ra:1}),...(c>2?[back(c-2,.68,{ra:1})]:[]),[v.su+R*.86,0,{...K[K.length-1][2]}]];
   v.H={...v,K:kk.map(([t,e,o])=>[t,e,{...o,_:mk(o)},mask(o)])}}}
+{const t=MOVES.triple,w=(id,su,o)=>({...MOVES[id],sp:1,mid:1,su,ac:.05,st:0,stun:.55,push:.03,rng:1.2,...o});t.ch=[w('jab',.17,{dmg:6}),w('cross',.42,{dmg:9}),t]}
 const EASE=[t=>t*t*(3-2*t),t=>t*t*(.35+.65*t),t=>1-(1-t)*(1-t)];
 // Motion curves. Every joint follows one smooth curve through its key poses, so speed carries across them instead of stopping at each one.
 // The body also moves in sequence: hips first, then chest, then the free arms, with the striking limb last, like a whip.

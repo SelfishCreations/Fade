@@ -15,10 +15,10 @@ vec3 lamps(vec3 p,vec3 n){vec3 o=vec3(0.);for(int i=0;i<${LN};i++){if(uLP[i].w<=
 `;
 export const WPOS='(cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz)';
 let L=[];
-let MX=8,FI=[];const FC=kelvin(1950);
+let MX=8,FI=[];const FC=kelvin(1950),FB=new T.Color(.16,.42,1);
 // fire carried by a fighter: up to two extra lights, after the ones that belong to the place
 export const setFire=f=>{FI=f};
 export const clearLamps=(q=1)=>{L=[];MX=q?8:4;lampU.uLP.value.forEach(v=>v.set(0,0,0,0))};
 // flick: 0 steady, 1 open flame, 2 faulty neon
 export const lamp=(x,y,z,c,i,flick=0)=>{if(L.length<MX)L.push({p:[x,y,z],c:c.isColor?c:new T.Color(c),i,flick})};
-export const tickLamps=t=>L.forEach((l,k)=>{const f=l.flick==1?.82+.12*Math.sin(t*11+k*9)+.1*Math.sin(t*23.7+k*4):l.flick==2?(Math.sin(t*2.1+k*7)>.985?.25:1):1;lampU.uLP.value[k].set(...l.p,l.i*f);lampU.uLC.value[k].copy(l.c)})||[0,1].forEach(i=>{const k=L.length+i,f=FI[i];if(k>=LN)return;if(f){lampU.uLP.value[k].set(f[0],f[1],f[2],f[3]*.42);lampU.uLC.value[k].copy(FC)}else lampU.uLP.value[k].w=0});
+export const tickLamps=t=>L.forEach((l,k)=>{const f=l.flick==1?.82+.12*Math.sin(t*11+k*9)+.1*Math.sin(t*23.7+k*4):l.flick==2?(Math.sin(t*2.1+k*7)>.985?.25:1):1;lampU.uLP.value[k].set(...l.p,l.i*f);lampU.uLC.value[k].copy(l.c)})||[0,1].forEach(i=>{const k=L.length+i,f=FI[i];if(k>=LN)return;if(f){lampU.uLP.value[k].set(f[0],f[1],f[2],f[3]*.42);lampU.uLC.value[k].copy(FC).lerp(FB,f[4]||0)}else lampU.uLP.value[k].w=0});
